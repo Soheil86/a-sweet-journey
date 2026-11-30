@@ -5,11 +5,11 @@ import { cn } from '@/lib/utils'
 import { APP_DESCRIPTION, APP_NAME, SERVER_URL } from '@/lib/constants'
 import { ThemeProvider } from 'next-themes'
 
-const inter = Inter({ subsets: ['latin'] })
+const inter = Inter({ variable: '--font-inter', subsets: ['latin'] })
 
 export const metadata: Metadata = {
 	title: {
-		template: `%s | A Sweet Journey`,
+		template: `%s | ${APP_NAME}`,
 		default: APP_NAME,
 	},
 	description: APP_DESCRIPTION,
@@ -23,7 +23,7 @@ export default function RootLayout({
 }>) {
 	return (
 		<html lang='en' suppressHydrationWarning>
-			<body className={`${inter.className}  antialiased`}>
+			<body className={`${inter.variable} font-sans antialiased`}>
 				<ThemeProvider
 					attribute='class'
 					defaultTheme='light'
