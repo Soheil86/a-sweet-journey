@@ -1,4 +1,5 @@
-const HomePage = () => {
+const HomePage = async () => {
+	
 	return <>Hellllooooo</>
 }
 
