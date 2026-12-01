@@ -8,7 +8,7 @@ const HomePage = async ({ params }: { params: Promise<{ locale: string }> }) => 
 	setRequestLocale(locale as Locale)
 	const t = await getTranslations('Home')
 
-	return <ProductList data={sampleData.products} title={t('newestArrivals')} />
+	return <ProductList data={sampleData.products} title={t('newestArrivals')} limit={8} />
 }
 
 export default HomePage
