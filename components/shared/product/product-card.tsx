@@ -1,13 +1,12 @@
 import Image from 'next/image'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { Card, CardContent } from '@/components/ui/card'
 import { Link } from '@/i18n/navigation'
-import { CURRENCY } from '@/lib/constants'
 import type { Product } from '@/types'
+import ProductPrice from './product-price'
 
 const ProductCard = ({ product }: { product: Product }) => {
 	const t = useTranslations('ProductCard')
-	const format = useFormatter()
 	const href = `/products/${product.slug}`
 	const inStock = product.stock > 0
 
@@ -32,12 +31,7 @@ const ProductCard = ({ product }: { product: Product }) => {
 				<div className='mt-auto flex-between gap-4'>
 					<p>{t('rating', { rating: product.rating })}</p>
 					{inStock ? (
-						<p className='font-bold'>
-							{format.number(Number(product.price), {
-								style: 'currency',
-								currency: CURRENCY,
-							})}
-						</p>
+						<ProductPrice value={Number(product.price)} />
 					) : (
 						<p className='text-destructive'>{t('outOfStock')}</p>
 					)}
