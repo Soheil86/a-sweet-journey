@@ -1,11 +1,12 @@
-import { Button } from '@/components/ui/button'
 import { APP_NAME } from '@/lib/constants'
-import { ShoppingCart, UserIcon } from 'lucide-react'
 import Image from 'next/image'
-import Link from 'next/link'
-import ModeToggle from './mode-toggle'
+import { Link } from '@/i18n/navigation'
+import { useTranslations } from 'next-intl'
+import Menu from './menu'
 
 const Header = () => {
+	const t = useTranslations('Header')
+
 	return (
 		<header className='w-full border-b'>
 			<div className='wrapper flex-between'>
@@ -13,7 +14,7 @@ const Header = () => {
 					<Link href='/' className='flex-start'>
 						<Image
 							src='/images/logo.svg'
-							alt={`${APP_NAME} logo`}
+							alt={t('logoAlt', { appName: APP_NAME })}
 							height={48}
 							width={48}
 							priority={true}
@@ -23,19 +24,8 @@ const Header = () => {
 						</span>
 					</Link>
 				</div>
-				<div className='space-x-2'>
-					<ModeToggle />
-					<Button
-						variant='ghost'
-						nativeButton={false}
-						render={<Link href='/cart' />}
-					>
-						<ShoppingCart /> Cart
-					</Button>
-					<Button nativeButton={false} render={<Link href='/sign-in' />}>
-						<UserIcon /> Sign In
-					</Button>
-				</div>
+
+				<Menu />
 			</div>
 		</header>
 	)

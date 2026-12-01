@@ -12,8 +12,10 @@ import {
 import { useTheme } from 'next-themes'
 import { SunIcon, MoonIcon, SunMoon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useTranslations } from 'next-intl'
 
 const ModeToggle = () => {
+	const t = useTranslations('ModeToggle')
 	const { theme, setTheme } = useTheme()
 	const [mounted, setMounted] = useState(false)
 
@@ -42,26 +44,26 @@ const ModeToggle = () => {
 			</DropdownMenuTrigger>
 			<DropdownMenuContent>
 				<DropdownMenuGroup>
-					<DropdownMenuLabel>Appearance</DropdownMenuLabel>
+					<DropdownMenuLabel>{t('appearance')}</DropdownMenuLabel>
 				</DropdownMenuGroup>
 				<DropdownMenuSeparator />
 				<DropdownMenuCheckboxItem
 					checked={theme === 'system'}
 					onClick={() => setTheme('system')}
 				>
-					System
+					{t('system')}
 				</DropdownMenuCheckboxItem>
 				<DropdownMenuCheckboxItem
 					checked={theme === 'dark'}
 					onClick={() => setTheme('dark')}
 				>
-					Dark
+					{t('dark')}
 				</DropdownMenuCheckboxItem>
 				<DropdownMenuCheckboxItem
 					checked={theme === 'light'}
 					onClick={() => setTheme('light')}
 				>
-					Light
+					{t('light')}
 				</DropdownMenuCheckboxItem>
 			</DropdownMenuContent>
 		</DropdownMenu>
