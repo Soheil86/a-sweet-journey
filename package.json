@@ -6,7 +6,8 @@
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint && npm run i18n:check",
+    "i18n:check": "node scripts/check-i18n.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
