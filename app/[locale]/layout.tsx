@@ -47,7 +47,11 @@ export default async function RootLayout({ children, params }: Props) {
 
 	return (
 		<html lang={locale} suppressHydrationWarning>
-			<body className={`${inter.variable} font-sans antialiased`}>
+			{/* suppressHydrationWarning: browser extensions (e.g. Grammarly) add attributes to <body> */}
+			<body
+				className={`${inter.variable} font-sans antialiased`}
+				suppressHydrationWarning
+			>
 				<NextIntlClientProvider>
 					<ThemeProvider
 						attribute='class'
