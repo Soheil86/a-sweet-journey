@@ -1,0 +1,64 @@
+import type { Metadata } from 'next'
+import { Inter } from 'next/font/google'
+import '@/assets/styles/globals.css'
+import { APP_NAME, SERVER_URL } from '@/lib/constants'
+import { ThemeProvider } from 'next-themes'
+import { hasLocale, NextIntlClientProvider } from 'next-intl'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { notFound } from 'next/navigation'
+import { routing } from '@/i18n/routing'
+
+const inter = Inter({ variable: '--font-inter', subsets: ['latin'] })
+
+type Props = Readonly<{
+	children: React.ReactNode
+	params: Promise<{ locale: string }>
+}>
+
+export function generateStaticParams() {
+	return routing.locales.map((locale) => ({ locale }))
+}
+
+export async function generateMetadata({
+	params,
+}: Omit<Props, 'children'>): Promise<Metadata> {
+	const { locale } = await params
+	const t = await getTranslations({
+		locale: hasLocale(routing.locales, locale) ? locale : routing.defaultLocale,
+		namespace: 'Metadata',
+	})
+
+	return {
+		title: {
+			template: `%s | ${APP_NAME}`,
+			default: APP_NAME,
+		},
+		description: t('description'),
+		metadataBase: new URL(SERVER_URL),
+	}
+}
+
+export default async function RootLayout({ children, params }: Props) {
+	const { locale } = await params
+	if (!hasLocale(routing.locales, locale)) notFound()
+
+	// Enables static rendering for this locale
+	setRequestLocale(locale)
+
+	return (
+		<html lang={locale} suppressHydrationWarning>
+			<body className={`${inter.variable} font-sans antialiased`}>
+				<NextIntlClientProvider>
+					<ThemeProvider
+						attribute='class'
+						defaultTheme='light'
+						enableSystem
+						disableTransitionOnChange
+					>
+						{children}
+					</ThemeProvider>
+				</NextIntlClientProvider>
+			</body>
+		</html>
+	)
+}

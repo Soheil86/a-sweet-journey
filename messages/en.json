@@ -1,0 +1,38 @@
+{
+	"Metadata": {
+		"description": "Online Store"
+	},
+	"Header": {
+		"logoAlt": "{appName} logo",
+		"menu": "Menu",
+		"cart": "Cart",
+		"signIn": "Sign In"
+	},
+	"ModeToggle": {
+		"appearance": "Appearance",
+		"system": "System",
+		"dark": "Dark",
+		"light": "Light"
+	},
+	"LocaleSwitcher": {
+		"label": "Language",
+		"locale": "{locale, select, en {English} de {Deutsch} other {Unknown}}"
+	},
+	"Footer": {
+		"rights": "{year} {appName}. All Rights Reserved"
+	},
+	"Home": {
+		"newestArrivals": "Newest Arrivals"
+	},
+	"ProductList": {
+		"empty": "No products available."
+	},
+	"NotFound": {
+		"title": "Not Found",
+		"description": "Could not find requested page",
+		"backHome": "Back To Home"
+	},
+	"Loading": {
+		"alt": "Loading..."
+	}
+}

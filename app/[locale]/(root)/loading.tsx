@@ -1,7 +1,10 @@
 import Image from 'next/image'
 import loader from '@/assets/loader.gif'
+import { useTranslations } from 'next-intl'
 
 const LoadingPage = () => {
+	const t = useTranslations('Loading')
+
 	return (
 		<div
 			style={{
@@ -12,7 +15,7 @@ const LoadingPage = () => {
 				width: '100vw',
 			}}
 		>
-			<Image src={loader} height={150} width={150} alt='Loading...' />
+			<Image src={loader} height={150} width={150} alt={t('alt')} />
 		</div>
 	)
 }
