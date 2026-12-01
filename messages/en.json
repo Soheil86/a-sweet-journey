@@ -27,6 +27,10 @@
 	"ProductList": {
 		"empty": "No products available."
 	},
+	"ProductCard": {
+		"outOfStock": "Out of Stock",
+		"rating": "{rating} Stars"
+	},
 	"NotFound": {
 		"title": "Not Found",
 		"description": "Could not find requested page",

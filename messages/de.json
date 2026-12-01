@@ -27,6 +27,10 @@
 	"ProductList": {
 		"empty": "Keine Produkte verfügbar."
 	},
+	"ProductCard": {
+		"outOfStock": "Ausverkauft",
+		"rating": "{rating} Sterne"
+	},
 	"NotFound": {
 		"title": "Nicht gefunden",
 		"description": "Die angeforderte Seite wurde nicht gefunden",
