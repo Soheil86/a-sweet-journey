@@ -1,3 +1,7 @@
+// Client component on purpose: loading.tsx gets no `params`, so it can't call
+// setRequestLocale. As a server component its translations would read request
+// headers and make every page under (root) dynamic.
+'use client'
 import Image from 'next/image'
 import loader from '@/assets/loader.gif'
 import { useTranslations } from 'next-intl'

@@ -1,4 +1,4 @@
-import sampleData from '@/db/sample-data'
+import type { getLatestProducts } from '@/lib/actions/product.actions'
 
-// TODO: replace with the Prisma Product type once the database is set up
-export type Product = (typeof sampleData.products)[number]
+// A product as the app receives it from the database (price and rating as numbers)
+export type Product = Awaited<ReturnType<typeof getLatestProducts>>[number]
