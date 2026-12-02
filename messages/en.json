@@ -31,6 +31,15 @@
 		"outOfStock": "Out of Stock",
 		"rating": "{rating} Stars"
 	},
+	"ProductDetail": {
+		"reviews": "{rating} Stars · {count, plural, one {# Review} other {# Reviews}}",
+		"inStock": "In Stock",
+		"outOfStock": "Out of Stock",
+		"description": "Description",
+		"price": "Price",
+		"status": "Status",
+		"addToCart": "Add to Cart"
+	},
 	"NotFound": {
 		"title": "Not Found",
 		"description": "Could not find requested page",

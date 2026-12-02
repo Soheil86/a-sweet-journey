@@ -31,6 +31,15 @@
 		"outOfStock": "Ausverkauft",
 		"rating": "{rating} Sterne"
 	},
+	"ProductDetail": {
+		"reviews": "{rating} Sterne · {count, plural, one {# Bewertung} other {# Bewertungen}}",
+		"inStock": "Auf Lager",
+		"outOfStock": "Ausverkauft",
+		"description": "Beschreibung",
+		"price": "Preis",
+		"status": "Status",
+		"addToCart": "In den Warenkorb"
+	},
 	"NotFound": {
 		"title": "Nicht gefunden",
 		"description": "Die angeforderte Seite wurde nicht gefunden",
