@@ -32,13 +32,19 @@
 		"rating": "{rating} Sterne"
 	},
 	"ProductDetail": {
-		"reviews": "{rating} Sterne · {count, plural, one {# Bewertung} other {# Bewertungen}}",
+		"reviews": "{count, plural, =0 {Noch keine Bewertungen} one {# Bewertung} other {# Bewertungen}}",
 		"inStock": "Auf Lager",
 		"outOfStock": "Ausverkauft",
 		"description": "Beschreibung",
 		"price": "Preis",
 		"status": "Status",
-		"addToCart": "In den Warenkorb"
+		"addToCart": "In den Warenkorb",
+		"ratingLabel": "{rating} von 5 Sternen",
+		"backToShop": "Zurück zum Shop"
+	},
+	"ProductImages": {
+		"imageAlt": "{name} – Bild {index} von {total}",
+		"showImage": "Bild {index} anzeigen"
 	},
 	"NotFound": {
 		"title": "Nicht gefunden",

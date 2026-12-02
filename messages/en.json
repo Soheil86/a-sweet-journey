@@ -32,13 +32,19 @@
 		"rating": "{rating} Stars"
 	},
 	"ProductDetail": {
-		"reviews": "{rating} Stars · {count, plural, one {# Review} other {# Reviews}}",
+		"reviews": "{count, plural, =0 {No reviews yet} one {# Review} other {# Reviews}}",
 		"inStock": "In Stock",
 		"outOfStock": "Out of Stock",
 		"description": "Description",
 		"price": "Price",
 		"status": "Status",
-		"addToCart": "Add to Cart"
+		"addToCart": "Add to Cart",
+		"ratingLabel": "{rating} out of 5 stars",
+		"backToShop": "Back to shop"
+	},
+	"ProductImages": {
+		"imageAlt": "{name} – image {index} of {total}",
+		"showImage": "Show image {index}"
 	},
 	"NotFound": {
 		"title": "Not Found",

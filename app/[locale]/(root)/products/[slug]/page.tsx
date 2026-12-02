@@ -6,6 +6,10 @@ import ProductPrice from '@/components/shared/product/product-price'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import ProductImages from '@/components/shared/product/product-images'
+import Rating from '@/components/shared/product/rating'
+import { Link } from '@/i18n/navigation'
+import { ArrowLeft } from 'lucide-react'
 
 const ProductDetailsPage = async ({
 	params,
@@ -30,22 +34,35 @@ const ProductDetailsPage = async ({
 	)
 
 	return (
-		<section>
-			<div className='grid grid-cols-1 md:grid-cols-5'>
+		<section className='py-6'>
+			<Link
+				href='/'
+				className='mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground'
+			>
+				<ArrowLeft className='size-4' />
+				{t('backToShop')}
+			</Link>
+
+			<div className='grid grid-cols-1 gap-8 md:grid-cols-5 md:items-start'>
 				{/* Images column */}
-				<div className='md:col-span-2'>{/* Images component */}</div>
+				<div className='md:col-span-2'>
+					<ProductImages images={product.images} name={product.name} />
+				</div>
 
 				{/* Details column */}
-				<div className='p-5 md:col-span-2'>
+				<div className='md:col-span-2'>
 					<div className='flex flex-col gap-6'>
 						<p className='text-muted-foreground'>{product.category}</p>
 						<h1 className='h3-bold'>{product.name}</h1>
-						<p>
-							{t('reviews', {
-								rating: product.rating,
-								count: product.numReviews,
-							})}
-						</p>
+						<div className='flex items-center gap-2 text-sm'>
+							<Rating
+								value={product.rating}
+								label={t('ratingLabel', { rating: product.rating })}
+							/>
+							<span className='text-muted-foreground'>
+								{t('reviews', { count: product.numReviews })}
+							</span>
+						</div>
 						<div className='flex flex-col gap-2 sm:flex-row sm:items-center'>
 							<ProductPrice
 								value={product.price}
@@ -56,12 +73,14 @@ const ProductDetailsPage = async ({
 					</div>
 					<div className='mt-10'>
 						<p className='font-semibold'>{t('description')}</p>
-						<p className='text-muted-foreground'>{product.description}</p>
+						<p className='whitespace-pre-line text-muted-foreground'>
+							{product.description}
+						</p>
 					</div>
 				</div>
 
-				{/* Action column */}
-				<div>
+				{/* Action column: stays visible while scrolling on desktop */}
+				<div className='md:sticky md:top-6'>
 					<Card>
 						<CardContent className='p-4'>
 							<div className='mb-2 flex justify-between'>
