@@ -31,7 +31,7 @@ const ProductCard = ({ product }: { product: Product }) => {
 				<div className='mt-auto flex-between gap-4'>
 					<p>{t('rating', { rating: product.rating })}</p>
 					{inStock ? (
-						<ProductPrice value={Number(product.price)} />
+						<ProductPrice value={product.price} />
 					) : (
 						<p className='text-destructive'>{t('outOfStock')}</p>
 					)}
