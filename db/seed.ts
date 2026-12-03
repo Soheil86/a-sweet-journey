@@ -5,10 +5,18 @@ import sampleData from './sample-data'
 
 async function main() {
 	await prisma.product.deleteMany()
-	const { count } = await prisma.product.createMany({
+	await prisma.account.deleteMany()
+	await prisma.session.deleteMany()
+	await prisma.verificationToken.deleteMany()
+	await prisma.user.deleteMany()
+	const { count: productCount } = await prisma.product.createMany({
 		data: sampleData.products,
 	})
-	console.log(`Database seeded successfully: ${count} products.`)
+	const { count: userCount } = await prisma.user.createMany({
+		data: sampleData.users,
+	})
+	console.log(`Database seeded successfully: ${productCount} products.`)
+	console.log(`Database seeded successfully: ${userCount} users.`)
 }
 
 main()

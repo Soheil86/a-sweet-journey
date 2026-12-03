@@ -1,7 +1,24 @@
 // A Sweet Journey – sample data (same structure as the course, so the
 // Prisma schema and seed script keep working). Prices are EXAMPLES.
 // rating/numReviews stay 0: real ratings come from real customer reviews.
+import { hashSync } from 'bcryptjs'
+import type { UserRole } from '@/lib/generated/prisma/client'
+
 const sampleData = {
+	users: [
+		{
+			name: 'Soheil Ghanbari',
+			email: 'soheilghanbari1365@gmail.com',
+			password: hashSync('123456', 10),
+			roles: ['USER', 'ADMIN'] as UserRole[],
+		},
+		{
+			name: 'Arezoo Mirzakhani',
+			email: 'arezoo.mirzakhani@example.com',
+			password: hashSync('123456', 10),
+			roles: ['USER'] as UserRole[],
+		},
+	],
 	products: [
 		{
 			name: 'Safran-Pistazien-Torte',
