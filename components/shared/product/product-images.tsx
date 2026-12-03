@@ -13,7 +13,7 @@ const ProductImages = ({ images, name }: { images: string[]; name: string }) => 
 	return (
 		<div className='space-y-4'>
 			{/* Fixed 4:5 frame (same shape as the photos) so the page never jumps when switching images */}
-			<div className='relative aspect-[4/5] w-full overflow-hidden rounded-lg bg-muted'>
+			<div className='relative aspect-4/5 w-full overflow-hidden rounded-lg bg-muted'>
 				<Image
 					src={images[current]}
 					alt={t('imageAlt', { name, index: current + 1, total: images.length })}
@@ -37,7 +37,7 @@ const ProductImages = ({ images, name }: { images: string[]; name: string }) => 
 							aria-label={t('showImage', { index: index + 1 })}
 							aria-current={current === index}
 							className={cn(
-								'relative aspect-[4/5] w-16 cursor-pointer overflow-hidden rounded-md transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+								'relative aspect-4/5 w-16 cursor-pointer overflow-hidden rounded-md transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
 								current === index
 									? 'ring-2 ring-primary'
 									: 'opacity-60 hover:opacity-100',

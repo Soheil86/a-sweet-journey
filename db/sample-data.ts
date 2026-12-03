@@ -1,7 +1,7 @@
 // A Sweet Journey – sample data (same structure as the course, so the
 // Prisma schema and seed script keep working). Prices are EXAMPLES.
 // rating/numReviews stay 0: real ratings come from real customer reviews.
-import { hashSync } from 'bcryptjs'
+import { hashSync } from 'bcrypt-ts-edge'
 import type { UserRole } from '@/lib/generated/prisma/client'
 
 const sampleData = {

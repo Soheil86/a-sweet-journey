@@ -1,0 +1,78 @@
+import NextAuth from 'next-auth'
+import type { NextAuthConfig } from 'next-auth'
+import Credentials from 'next-auth/providers/credentials'
+import { PrismaAdapter } from '@auth/prisma-adapter'
+import { compare } from 'bcrypt-ts-edge'
+import { prisma } from '@/db/prisma'
+
+export const config = {
+	pages: {
+		signIn: '/auth/signin',
+		error: '/auth/signin',
+	},
+	session: {
+		strategy: 'jwt',
+		maxAge: 30 * 24 * 60 * 60, // 30 days
+	},
+	adapter: PrismaAdapter(prisma),
+	providers: [
+		Credentials({
+			// The fields of the sign-in form
+			credentials: {
+				email: { type: 'email' },
+				password: { type: 'password' },
+			},
+			async authorize(credentials) {
+				const email = credentials?.email
+				const password = credentials?.password
+				if (typeof email !== 'string' || typeof password !== 'string') return null
+
+				// Find the user in the database by email
+				const user = await prisma.user.findUnique({ where: { email } })
+
+				// No user, or a user without a password (e.g. signed up with Google)
+				if (!user?.password) return null
+
+				// Compare the typed password with the stored hash
+				const isMatch = await compare(password, user.password)
+				if (!isMatch) return null
+
+				return {
+					id: user.id,
+					name: user.name,
+					email: user.email,
+					roles: user.roles,
+				}
+			},
+		}),
+	],
+	callbacks: {
+		// Runs when the login token is created or updated.
+		// With the JWT strategy, the token is where we keep extra data like roles.
+		async jwt({ token, user, trigger, session }) {
+			// `user` is only set right after signing in
+			if (user) {
+				token.roles = user.roles
+			}
+
+			// Called via update({ name }) from the client, e.g. after editing the profile
+			if (trigger === 'update' && session?.name) {
+				token.name = session.name
+			}
+
+			return token
+		},
+
+		// Runs whenever the app reads the session (auth(), useSession()).
+		// Copies what the app needs from the token into the session.
+		async session({ session, token }) {
+			if (token.sub) session.user.id = token.sub
+			session.user.name = token.name
+			session.user.roles = token.roles ?? []
+
+			return session
+		},
+	},
+} satisfies NextAuthConfig
+
+export const { handlers, auth, signIn, signOut } = NextAuth(config)
