@@ -7,6 +7,7 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { routing } from '@/i18n/routing'
+import { Toaster } from '@/components/ui/toast'
 
 const inter = Inter({ variable: '--font-inter', subsets: ['latin'] })
 
@@ -60,6 +61,7 @@ export default async function RootLayout({ children, params }: Props) {
 						disableTransitionOnChange
 					>
 						{children}
+						<Toaster />
 					</ThemeProvider>
 				</NextIntlClientProvider>
 			</body>

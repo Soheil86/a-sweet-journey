@@ -4,12 +4,12 @@ import type { Locale } from '@/i18n/routing'
 import { getProductBySlug } from '@/lib/actions/product.actions'
 import ProductPrice from '@/components/shared/product/product-price'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import ProductImages from '@/components/shared/product/product-images'
 import Rating from '@/components/shared/product/rating'
 import { Link } from '@/i18n/navigation'
 import { ArrowLeft } from 'lucide-react'
+import AddToCart from '@/components/shared/product/add-to-cart'
 
 const ProductDetailsPage = async ({
 	params,
@@ -91,9 +91,16 @@ const ProductDetailsPage = async ({
 								<div>{t('status')}</div>
 								{stockBadge}
 							</div>
-							<Button className='mt-4 w-full' disabled={!inStock}>
-								{t('addToCart')}
-							</Button>
+							<AddToCart
+								item={{
+									productId: product.id,
+									name: product.name,
+									slug: product.slug,
+									price: product.price,
+									qty: 1,
+									image: product.images![0],
+								}}
+							/>
 						</CardContent>
 					</Card>
 				</div>
