@@ -46,3 +46,34 @@ export const signUpUserSchema = z
 		message: 'passwordsDontMatch',
 		path: ['confirmPassword'], // Shows the error under the confirm field
 	})
+
+// Money as a number (like product.price): not negative, at most 2 decimals.
+// (Compares with a tiny tolerance, because 19.99 * 100 is 1998.9999999999998 in JavaScript.)
+const money = z
+	.number()
+	.nonnegative('Price cannot be negative')
+	.refine(
+		(val) => Math.abs(val * 100 - Math.round(val * 100)) < 1e-6,
+		'Price can have at most 2 decimal places',
+	)
+
+// One line in the cart. The price is always read from the database, never taken from the browser.
+export const cartItemSchema = z.object({
+	productId: z.uuid('Product is required'),
+	name: z.string().min(1, 'Name is required'),
+	slug: z.string().min(1, 'Slug is required'),
+	qty: z.number().int().min(1, 'Quantity must be at least 1'),
+	image: z.string().min(1, 'Image is required'),
+	price: money,
+})
+
+// A whole cart, as it is saved in the database
+export const insertCartSchema = z.object({
+	items: z.array(cartItemSchema),
+	itemsPrice: money,
+	totalPrice: money,
+	shippingPrice: money,
+	taxPrice: money,
+	sessionCartId: z.string().min(1, 'Session cart id is required'),
+	userId: z.uuid().nullish(),
+})
