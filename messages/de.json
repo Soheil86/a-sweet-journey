@@ -53,5 +53,20 @@
 	},
 	"Loading": {
 		"alt": "Wird geladen..."
+	},
+	"SignIn": {
+		"title": "Anmelden",
+		"description": "Melde dich bei deinem Konto an",
+		"email": "E-Mail",
+		"password": "Passwort",
+		"submit": "Anmelden",
+		"submitting": "Wird angemeldet...",
+		"noAccount": "Noch kein Konto?",
+		"signUp": "Registrieren",
+		"errors": {
+			"invalidEmail": "Bitte gib eine gültige E-Mail-Adresse ein",
+			"passwordTooShort": "Das Passwort muss mindestens 6 Zeichen lang sein",
+			"invalidCredentials": "E-Mail oder Passwort ist falsch"
+		}
 	}
 }

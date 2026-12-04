@@ -22,3 +22,10 @@ export const insertProductSchema = z.object({
 	stock: z.coerce.number().int().min(0, 'Stock cannot be negative'),
 	isFeatured: z.boolean(),
 })
+
+// Schema for signing in a user.
+// The messages are translation keys (SignIn.errors.*), translated in the form.
+export const signInUserSchema = z.object({
+	email: z.email('invalidEmail'),
+	password: z.string().min(6, 'passwordTooShort'),
+})

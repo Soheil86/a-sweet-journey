@@ -53,5 +53,20 @@
 	},
 	"Loading": {
 		"alt": "Loading..."
+	},
+	"SignIn": {
+		"title": "Sign In",
+		"description": "Sign in to your account",
+		"email": "Email",
+		"password": "Password",
+		"submit": "Sign In",
+		"submitting": "Signing In...",
+		"noAccount": "Don't have an account?",
+		"signUp": "Sign Up",
+		"errors": {
+			"invalidEmail": "Please enter a valid email address",
+			"passwordTooShort": "Password must be at least 6 characters",
+			"invalidCredentials": "Invalid email or password"
+		}
 	}
 }
