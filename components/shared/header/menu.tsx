@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button'
 import ModeToggle from './mode-toggle'
 import LocaleSwitcher from './locale-switcher'
-import { EllipsisVertical, ShoppingCart, UserIcon } from 'lucide-react'
+import { EllipsisVertical, ShoppingCart } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { useTranslations } from 'next-intl'
 import {
@@ -10,6 +10,7 @@ import {
 	SheetTitle,
 	SheetTrigger,
 } from '@/components/ui/sheet'
+import UserButton from './user-button'
 
 const Menu = () => {
 	const t = useTranslations('Header')
@@ -26,9 +27,7 @@ const Menu = () => {
 				>
 					<ShoppingCart /> {t('cart')}
 				</Button>
-				<Button nativeButton={false} render={<Link href='/sign-in' />}>
-					<UserIcon /> {t('signIn')}
-				</Button>
+				<UserButton />
 			</nav>
 			<nav className='md:hidden'>
 				<Sheet>
@@ -46,9 +45,7 @@ const Menu = () => {
 						>
 							<ShoppingCart /> {t('cart')}
 						</Button>
-						<Button nativeButton={false} render={<Link href='/sign-in' />}>
-							<UserIcon /> {t('signIn')}
-						</Button>
+						<UserButton />
 					</SheetContent>
 				</Sheet>
 			</nav>

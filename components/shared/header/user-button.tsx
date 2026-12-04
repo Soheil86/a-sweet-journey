@@ -1,0 +1,76 @@
+import { getTranslations } from 'next-intl/server'
+import { LogOut, UserIcon } from 'lucide-react'
+import { auth } from '@/auth'
+import { Link } from '@/i18n/navigation'
+import { Button } from '@/components/ui/button'
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuGroup,
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { signOutUser } from '@/lib/actions/user.actions'
+
+// Server component: reads the session on the server, so there is no "flash"
+// of the wrong button while the page loads.
+const UserButton = async () => {
+	const t = await getTranslations('Header')
+	const session = await auth()
+
+	// Not signed in: show the Sign In button
+	if (!session?.user) {
+		return (
+			<Button nativeButton={false} render={<Link href='/sign-in' />}>
+				<UserIcon /> {t('signIn')}
+			</Button>
+		)
+	}
+
+	const { name, email } = session.user
+	const initial = (name?.[0] ?? email?.[0] ?? '?').toUpperCase()
+
+	// Signed in: a round button with the first letter, which opens a menu
+	return (
+		<DropdownMenu>
+			<DropdownMenuTrigger
+				render={
+					<Button
+						variant='secondary'
+						size='icon'
+						className='rounded-full font-semibold'
+						aria-label={t('userMenu')}
+					/>
+				}
+			>
+				{initial}
+			</DropdownMenuTrigger>
+			<DropdownMenuContent align='end' className='w-56'>
+				<DropdownMenuGroup>
+					<DropdownMenuLabel className='flex flex-col gap-0.5'>
+						{name && (
+							<span className='text-sm text-foreground'>{name}</span>
+						)}
+						<span className='truncate'>{email}</span>
+					</DropdownMenuLabel>
+				</DropdownMenuGroup>
+				<DropdownMenuSeparator />
+				{/* Signing out must run on the server, so it is a form with a server action.
+				    closeOnClick={false} keeps the form on the page until it is submitted. */}
+				<form action={signOutUser}>
+					<DropdownMenuItem
+						closeOnClick={false}
+						nativeButton
+						render={<button type='submit' className='w-full' />}
+					>
+						<LogOut /> {t('signOut')}
+					</DropdownMenuItem>
+				</form>
+			</DropdownMenuContent>
+		</DropdownMenu>
+	)
+}
+
+export default UserButton

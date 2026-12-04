@@ -6,7 +6,9 @@
 		"logoAlt": "{appName} Logo",
 		"menu": "Menü",
 		"cart": "Warenkorb",
-		"signIn": "Anmelden"
+		"signIn": "Anmelden",
+		"signOut": "Abmelden",
+		"userMenu": "Kontomenü"
 	},
 	"ModeToggle": {
 		"appearance": "Darstellung",
