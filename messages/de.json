@@ -70,5 +70,26 @@
 			"passwordTooShort": "Das Passwort muss mindestens 6 Zeichen lang sein",
 			"invalidCredentials": "E-Mail oder Passwort ist falsch"
 		}
+	},
+	"SignUp": {
+		"title": "Konto erstellen",
+		"description": "Gib deine Daten ein, um dich zu registrieren",
+		"name": "Name",
+		"email": "E-Mail",
+		"password": "Passwort",
+		"confirmPassword": "Passwort bestätigen",
+		"submit": "Registrieren",
+		"submitting": "Wird registriert...",
+		"haveAccount": "Schon ein Konto?",
+		"signIn": "Anmelden",
+		"errors": {
+			"nameTooShort": "Der Name muss mindestens 3 Zeichen lang sein",
+			"invalidEmail": "Bitte gib eine gültige E-Mail-Adresse ein",
+			"passwordTooShort": "Das Passwort muss mindestens 6 Zeichen lang sein",
+			"confirmPasswordRequired": "Bitte bestätige dein Passwort",
+			"passwordsDontMatch": "Die Passwörter stimmen nicht überein",
+			"emailTaken": "Es gibt bereits ein Konto mit dieser E-Mail",
+			"unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+		}
 	}
 }

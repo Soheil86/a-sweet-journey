@@ -3,8 +3,11 @@
 import { z } from 'zod'
 import { AuthError } from 'next-auth'
 import { signIn, signOut } from '@/auth'
-import { signInUserSchema } from '@/lib/validators'
+import { signInUserSchema, signUpUserSchema } from '@/lib/validators'
 import { toLocalPath } from '@/lib/utils'
+import { prisma } from '@/db/prisma'
+import { Prisma } from '@/lib/generated/prisma/client'
+import { hash } from 'bcrypt-ts-edge'
 
 // What the sign-in form gets back. Messages are translation keys (SignIn.errors.*).
 export type SignInState = {
@@ -50,4 +53,66 @@ export async function signInUser(
 // Sign out and go back to the home page
 export async function signOutUser() {
 	await signOut({ redirectTo: '/' })
+}
+
+// What the sign-up form gets back. Messages are translation keys (SignUp.errors.*).
+export type SignUpState = {
+	message?: string
+	errors?: {
+		name?: string[]
+		email?: string[]
+		password?: string[]
+		confirmPassword?: string[]
+	}
+	// What the user typed, so the form can keep it after an error (never the passwords)
+	values?: { name: string; email: string }
+}
+
+// Create a new account, then sign the user in (used with useActionState in the sign-up form)
+export async function signUpUser(
+	_prevState: SignUpState,
+	formData: FormData,
+): Promise<SignUpState> {
+	const values = {
+		name: String(formData.get('name') ?? ''),
+		email: String(formData.get('email') ?? ''),
+	}
+	const parsed = signUpUserSchema.safeParse({
+		...values,
+		password: formData.get('password'),
+		confirmPassword: formData.get('confirmPassword'),
+	})
+
+	if (!parsed.success) {
+		return { errors: z.flattenError(parsed.error).fieldErrors, values }
+	}
+
+	const { name, email, password } = parsed.data
+
+	try {
+		// Only the hash is stored. `password` stays the typed one for signing in below.
+		await prisma.user.create({
+			data: { name, email, password: await hash(password, 10) },
+		})
+	} catch (error) {
+		// P2002 = unique constraint failed, i.e. this email already has an account
+		if (
+			error instanceof Prisma.PrismaClientKnownRequestError &&
+			error.code === 'P2002'
+		) {
+			return { errors: { email: ['emailTaken'] }, values }
+		}
+		console.error('Sign up failed:', error)
+		return { message: 'unknown', values }
+	}
+
+	// Sign in with the TYPED password (authorize() compares it with the stored hash).
+	// On success this redirects by throwing, so it must stay outside a try/catch.
+	await signIn('credentials', {
+		email,
+		password,
+		redirectTo: toLocalPath(formData.get('callbackUrl')),
+	})
+
+	return {}
 }

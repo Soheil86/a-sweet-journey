@@ -70,5 +70,26 @@
 			"passwordTooShort": "Password must be at least 6 characters",
 			"invalidCredentials": "Invalid email or password"
 		}
+	},
+	"SignUp": {
+		"title": "Create Account",
+		"description": "Enter your details to sign up",
+		"name": "Name",
+		"email": "Email",
+		"password": "Password",
+		"confirmPassword": "Confirm Password",
+		"submit": "Sign Up",
+		"submitting": "Signing up...",
+		"haveAccount": "Already have an account?",
+		"signIn": "Sign In",
+		"errors": {
+			"nameTooShort": "Name must be at least 3 characters",
+			"invalidEmail": "Please enter a valid email address",
+			"passwordTooShort": "Password must be at least 6 characters",
+			"confirmPasswordRequired": "Please confirm your password",
+			"passwordsDontMatch": "Passwords don't match",
+			"emailTaken": "An account with this email already exists",
+			"unknown": "Something went wrong. Please try again."
+		}
 	}
 }

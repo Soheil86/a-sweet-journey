@@ -25,7 +25,8 @@ export const config = {
 			async authorize(credentials) {
 				const email = credentials?.email
 				const password = credentials?.password
-				if (typeof email !== 'string' || typeof password !== 'string') return null
+				if (typeof email !== 'string' || typeof password !== 'string')
+					return null
 
 				// Find the user in the database by email
 				const user = await prisma.user.findUnique({ where: { email } })

@@ -23,9 +23,26 @@ export const insertProductSchema = z.object({
 	isFeatured: z.boolean(),
 })
 
+// Email: trimmed and lowercased, so "Soheil@X.com " and "soheil@x.com" are the same account
+const email = z.string().trim().toLowerCase().pipe(z.email('invalidEmail'))
+
 // Schema for signing in a user.
 // The messages are translation keys (SignIn.errors.*), translated in the form.
 export const signInUserSchema = z.object({
-	email: z.email('invalidEmail'),
+	email,
 	password: z.string().min(6, 'passwordTooShort'),
 })
+
+// Schema for signing up a user.
+// The messages are translation keys (SignUp.errors.*), translated in the form.
+export const signUpUserSchema = z
+	.object({
+		name: z.string().trim().min(3, 'nameTooShort'),
+		email,
+		password: z.string().min(6, 'passwordTooShort'),
+		confirmPassword: z.string().min(1, 'confirmPasswordRequired'),
+	})
+	.refine((data) => data.password === data.confirmPassword, {
+		message: 'passwordsDontMatch',
+		path: ['confirmPassword'], // Shows the error under the confirm field
+	})
