@@ -91,5 +91,17 @@
 			"emailTaken": "An account with this email already exists",
 			"unknown": "Something went wrong. Please try again."
 		}
+	},
+	"Cart": {
+		"title": "Shopping Cart",
+		"empty": "Your cart is empty.",
+		"goShopping": "Go Shopping",
+		"item": "Item",
+		"quantity": "Quantity",
+		"price": "Price",
+		"subtotal": "Subtotal ({count, plural, one {# item} other {# items}})",
+		"checkout": "Proceed to Checkout",
+		"removeOne": "Remove one",
+		"addOne": "Add one"
 	}
 }

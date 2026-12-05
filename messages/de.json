@@ -91,5 +91,17 @@
 			"emailTaken": "Es gibt bereits ein Konto mit dieser E-Mail",
 			"unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
 		}
+	},
+	"Cart": {
+		"title": "Warenkorb",
+		"empty": "Ihr Warenkorb ist leer.",
+		"goShopping": "Weiter einkaufen",
+		"item": "Artikel",
+		"quantity": "Menge",
+		"price": "Preis",
+		"subtotal": "Zwischensumme ({count, plural, one {# Artikel} other {# Artikel}})",
+		"checkout": "Zur Kasse",
+		"removeOne": "Eins entfernen",
+		"addOne": "Eins hinzufügen"
 	}
 }
