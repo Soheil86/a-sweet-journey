@@ -151,3 +151,49 @@ export async function getMyCart() {
 		taxPrice: cart.taxPrice.toNumber(),
 	}
 }
+
+export async function removeItemFromCart(productId: string) {
+	try {
+		// Get product
+		const product = await prisma.product.findUnique({
+			where: { id: productId },
+		})
+		if (!product) throw new Error('Product not found')
+
+		// Get user cart (getMyCart also checks the sessionCartId cookie)
+		const cart = await getMyCart()
+		if (!cart) throw new Error('Cart not found')
+
+		// Check for item
+		const exist = cart.items.find((x) => x.productId === productId)
+		if (!exist) throw new Error('Item not found')
+
+		const removed = exist.qty === 1
+
+		if (removed) {
+			// Last one: remove the line from the cart
+			cart.items = cart.items.filter((x) => x.productId !== productId)
+		} else {
+			// Decrease the quantity (exist points into cart.items)
+			exist.qty -= 1
+		}
+
+		// Update cart in database
+		await prisma.cart.update({
+			where: { id: cart.id },
+			data: {
+				items: cart.items as Prisma.InputJsonValue[],
+				...calcPrice(cart.items),
+			},
+		})
+
+		revalidatePath('/[locale]/products/[slug]', 'page')
+
+		return {
+			success: true,
+			message: `${product.name} ${removed ? 'removed from' : 'updated in'} cart`,
+		}
+	} catch (error) {
+		return { success: false, message: formatError(error) }
+	}
+}

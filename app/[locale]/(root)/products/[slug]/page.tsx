@@ -10,6 +10,7 @@ import Rating from '@/components/shared/product/rating'
 import { Link } from '@/i18n/navigation'
 import { ArrowLeft } from 'lucide-react'
 import AddToCart from '@/components/shared/product/add-to-cart'
+import { getMyCart } from '@/lib/actions/cart.actions'
 
 const ProductDetailsPage = async ({
 	params,
@@ -23,6 +24,8 @@ const ProductDetailsPage = async ({
 	// Unknown slug (e.g. /products/xyz) → show the 404 page.
 	// After this line TypeScript knows product is not null.
 	if (!product) notFound()
+	
+	const cart = await getMyCart()
 
 	const t = await getTranslations('ProductDetail')
 	const inStock = product.stock > 0
@@ -92,6 +95,7 @@ const ProductDetailsPage = async ({
 								{stockBadge}
 							</div>
 							<AddToCart
+								cart= {cart}
 								item={{
 									productId: product.id,
 									name: product.name,
