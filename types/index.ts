@@ -3,6 +3,7 @@ import type {
 	insertProductSchema,
 	insertCartSchema,
 	cartItemSchema,
+	shippingAddressSchema,
 } from '@/lib/validators'
 import type { getLatestProducts } from '@/lib/actions/product.actions'
 import type { getMyCart } from '@/lib/actions/cart.actions'
@@ -21,3 +22,5 @@ export type InsertCart = z.infer<typeof insertCartSchema>
 
 // A cart read from the database (prices as numbers), as getMyCart() returns it
 export type Cart = NonNullable<Awaited<ReturnType<typeof getMyCart>>>
+
+export type ShippingAddress = z.infer<typeof shippingAddressSchema>

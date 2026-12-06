@@ -1,172 +1,172 @@
-"use client";
+'use client'
 
-import { useTransition } from "react";
-import Image from "next/image";
-import { useTranslations } from "next-intl";
-import { ArrowRight, Loader, Minus, Plus } from "lucide-react";
-import { Link, useRouter } from "@/i18n/navigation";
-import { Cart, CartItem } from "@/types";
-import { addItemToCart, removeItemFromCart } from "@/lib/actions/cart.actions";
-import { toast } from "@/components/ui/toast";
-import { Button } from "@/components/ui/button";
+import { useTransition } from 'react'
+import Image from 'next/image'
+import { useTranslations } from 'next-intl'
+import { ArrowRight, Loader, Minus, Plus } from 'lucide-react'
+import { Link, useRouter } from '@/i18n/navigation'
+import { Cart, CartItem } from '@/types'
+import { addItemToCart, removeItemFromCart } from '@/lib/actions/cart.actions'
+import { toast } from '@/components/ui/toast'
+import { Button } from '@/components/ui/button'
 import {
-  Table,
-  TableBody,
-  TableHead,
-  TableHeader,
-  TableRow,
-  TableCell,
-} from "@/components/ui/table";
-import { Card, CardContent } from "@/components/ui/card";
-import ProductPrice from "@/components/shared/product/product-price";
+	Table,
+	TableBody,
+	TableHead,
+	TableHeader,
+	TableRow,
+	TableCell,
+} from '@/components/ui/table'
+import { Card, CardContent } from '@/components/ui/card'
+import ProductPrice from '@/components/shared/product/product-price'
 
 // "−" button: removes one of this item from the cart
 const RemoveButton = ({ item, label }: { item: CartItem; label: string }) => {
-  const [isPending, startTransition] = useTransition();
+	const [isPending, startTransition] = useTransition()
 
-  return (
-    <Button
-      type="button"
-      variant="outline"
-      disabled={isPending}
-      aria-label={label}
-      onClick={() =>
-        startTransition(async () => {
-          const res = await removeItemFromCart(item.productId);
-          if (!res.success) {
-            toast.add({ type: "error", description: res.message });
-          }
-        })
-      }
-    >
-      {isPending ? (
-        <Loader className="size-4 animate-spin" />
-      ) : (
-        <Minus className="size-4" />
-      )}
-    </Button>
-  );
-};
+	return (
+		<Button
+			type='button'
+			variant='outline'
+			disabled={isPending}
+			aria-label={label}
+			onClick={() =>
+				startTransition(async () => {
+					const res = await removeItemFromCart(item.productId)
+					if (!res.success) {
+						toast.add({ type: 'error', description: res.message })
+					}
+				})
+			}
+		>
+			{isPending ? (
+				<Loader className='size-4 animate-spin' />
+			) : (
+				<Minus className='size-4' />
+			)}
+		</Button>
+	)
+}
 
 // "+" button: adds one more of this item to the cart
 const AddButton = ({ item, label }: { item: CartItem; label: string }) => {
-  const [isPending, startTransition] = useTransition();
+	const [isPending, startTransition] = useTransition()
 
-  return (
-    <Button
-      type="button"
-      variant="outline"
-      disabled={isPending}
-      aria-label={label}
-      onClick={() =>
-        startTransition(async () => {
-          const res = await addItemToCart({ ...item, qty: 1 });
-          if (!res.success) {
-            toast.add({ type: "error", description: res.message });
-          }
-        })
-      }
-    >
-      {isPending ? (
-        <Loader className="size-4 animate-spin" />
-      ) : (
-        <Plus className="size-4" />
-      )}
-    </Button>
-  );
-};
+	return (
+		<Button
+			type='button'
+			variant='outline'
+			disabled={isPending}
+			aria-label={label}
+			onClick={() =>
+				startTransition(async () => {
+					const res = await addItemToCart({ ...item, qty: 1 })
+					if (!res.success) {
+						toast.add({ type: 'error', description: res.message })
+					}
+				})
+			}
+		>
+			{isPending ? (
+				<Loader className='size-4 animate-spin' />
+			) : (
+				<Plus className='size-4' />
+			)}
+		</Button>
+	)
+}
 
 const CartTable = ({ cart }: { cart?: Cart }) => {
-  const t = useTranslations("Cart");
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+	const t = useTranslations('Cart')
+	const router = useRouter()
+	const [isPending, startTransition] = useTransition()
 
-  return (
-    <>
-      <h1 className="py-4 h2-bold">{t("title")}</h1>
-      {!cart || cart.items.length === 0 ? (
-        <div>
-          {t("empty")}{" "}
-          <Link href="/" className="underline">
-            {t("goShopping")}
-          </Link>
-        </div>
-      ) : (
-        <div className="grid md:grid-cols-4 md:gap-5">
-          <div className="overflow-x-auto md:col-span-3">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("item")}</TableHead>
-                  <TableHead className="text-center">{t("quantity")}</TableHead>
-                  <TableHead className="text-right">{t("price")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {cart.items.map((item) => (
-                  <TableRow key={item.productId}>
-                    <TableCell>
-                      <Link
-                        href={`/products/${item.slug}`}
-                        className="flex items-center"
-                      >
-                        <Image
-                          src={item.image}
-                          alt={item.name}
-                          width={50}
-                          height={50}
-                        />
-                        <span className="px-2">{item.name}</span>
-                      </Link>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex-center gap-2">
-                        <RemoveButton item={item} label={t("removeOne")} />
-                        <span>{item.qty}</span>
-                        <AddButton item={item} label={t("addOne")} />
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <ProductPrice value={item.price} className="text-base" />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-          <Card>
-            <CardContent className="flex flex-col gap-4 p-4">
-              <div className="flex items-baseline justify-between gap-2 text-xl">
-                <span>
-                  {t("subtotal", {
-                    count: cart.items.reduce((a, c) => a + c.qty, 0),
-                  })}
-                </span>
-                <ProductPrice
-                  value={cart.itemsPrice}
-                  className="text-xl font-bold"
-                />
-              </div>
-              <Button
-                className="w-full"
-                disabled={isPending}
-                onClick={() =>
-                  startTransition(() => router.push("/shipping-address"))
-                }
-              >
-                {isPending ? (
-                  <Loader className="size-4 animate-spin" />
-                ) : (
-                  <ArrowRight className="size-4" />
-                )}
-                {t("checkout")}
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      )}
-    </>
-  );
-};
+	return (
+		<>
+			<h1 className='py-4 h2-bold'>{t('title')}</h1>
+			{!cart || cart.items.length === 0 ? (
+				<div>
+					{t('empty')}{' '}
+					<Link href='/' className='underline'>
+						{t('goShopping')}
+					</Link>
+				</div>
+			) : (
+				<div className='grid md:grid-cols-4 md:gap-5'>
+					<div className='overflow-x-auto md:col-span-3'>
+						<Table>
+							<TableHeader>
+								<TableRow>
+									<TableHead>{t('item')}</TableHead>
+									<TableHead className='text-center'>{t('quantity')}</TableHead>
+									<TableHead className='text-right'>{t('price')}</TableHead>
+								</TableRow>
+							</TableHeader>
+							<TableBody>
+								{cart.items.map((item) => (
+									<TableRow key={item.productId}>
+										<TableCell>
+											<Link
+												href={`/products/${item.slug}`}
+												className='flex items-center'
+											>
+												<Image
+													src={item.image}
+													alt={item.name}
+													width={50}
+													height={50}
+												/>
+												<span className='px-2'>{item.name}</span>
+											</Link>
+										</TableCell>
+										<TableCell>
+											<div className='flex-center gap-2'>
+												<RemoveButton item={item} label={t('removeOne')} />
+												<span>{item.qty}</span>
+												<AddButton item={item} label={t('addOne')} />
+											</div>
+										</TableCell>
+										<TableCell className='text-right'>
+											<ProductPrice value={item.price} className='text-base' />
+										</TableCell>
+									</TableRow>
+								))}
+							</TableBody>
+						</Table>
+					</div>
+					<Card>
+						<CardContent className='flex flex-col gap-4 p-4'>
+							<div className='flex items-baseline justify-between gap-2 text-xl'>
+								<span>
+									{t('subtotal', {
+										count: cart.items.reduce((a, c) => a + c.qty, 0),
+									})}
+								</span>
+								<ProductPrice
+									value={cart.itemsPrice}
+									className='text-xl font-bold'
+								/>
+							</div>
+							<Button
+								className='w-full'
+								disabled={isPending}
+								onClick={() =>
+									startTransition(() => router.push('/shipping-address'))
+								}
+							>
+								{isPending ? (
+									<Loader className='size-4 animate-spin' />
+								) : (
+									<ArrowRight className='size-4' />
+								)}
+								{t('checkout')}
+							</Button>
+						</CardContent>
+					</Card>
+				</div>
+			)}
+		</>
+	)
+}
 
-export default CartTable;
+export default CartTable
