@@ -103,5 +103,30 @@
 		"checkout": "Proceed to Checkout",
 		"removeOne": "Remove one",
 		"addOne": "Add one"
+	},
+	"ShippingAddress": {
+		"title": "Shipping Address",
+		"description": "Please enter an address to ship to",
+		"fullName": "Full Name",
+		"fullNamePlaceholder": "Enter full name",
+		"streetAddress": "Address",
+		"streetAddressPlaceholder": "Enter address",
+		"city": "City",
+		"cityPlaceholder": "Enter city",
+		"postalCode": "Postal Code",
+		"postalCodePlaceholder": "Enter postal code",
+		"country": "Country",
+		"countryPlaceholder": "Enter country",
+		"continue": "Continue",
+		"errors": {
+			"fullNameTooShort": "Name must be at least 3 characters",
+			"streetAddressTooShort": "Address must be at least 3 characters",
+			"cityTooShort": "City must be at least 3 characters",
+			"postalCodeTooShort": "Postal code must be at least 3 characters",
+			"countryTooShort": "Country must be at least 3 characters",
+			"notSignedIn": "Please sign in to continue",
+			"invalidAddress": "Please check your address",
+			"unknown": "Something went wrong. Please try again."
+		}
 	}
 }

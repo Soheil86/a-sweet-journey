@@ -1,0 +1,167 @@
+'use client'
+
+import { useTransition } from 'react'
+import { useTranslations, type Messages } from 'next-intl'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { ArrowRight, Loader } from 'lucide-react'
+import { useRouter } from '@/i18n/navigation'
+import { ShippingAddress } from '@/types'
+import { shippingAddressSchema } from '@/lib/validators'
+import { updateUserAddress } from '@/lib/actions/user.actions'
+import { toast } from '@/components/ui/toast'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import {
+	Form,
+	FormControl,
+	FormField,
+	FormItem,
+	FormLabel,
+	FormMessage,
+} from '@/components/ui/form'
+
+// Message keys from shippingAddressSchema and updateUserAddress (ShippingAddress.errors.*)
+type ErrorCode = keyof Messages['ShippingAddress']['errors']
+
+const ShippingAddressForm = ({ address }: { address: ShippingAddress | null }) => {
+	const router = useRouter()
+	const t = useTranslations('ShippingAddress')
+	const translateError = (code: string) => t(`errors.${code as ErrorCode}`)
+
+	const form = useForm<ShippingAddress>({
+		resolver: zodResolver(shippingAddressSchema),
+		// A new user has no saved address yet, so start with empty fields
+		defaultValues: address ?? {
+			fullName: '',
+			streetAddress: '',
+			city: '',
+			postalCode: '',
+			country: '',
+		},
+	})
+
+	const [isPending, startTransition] = useTransition()
+
+	const onSubmit = (values: ShippingAddress) => {
+		startTransition(async () => {
+			const res = await updateUserAddress(values)
+
+			if (!res.success) {
+				toast.add({ type: 'error', description: translateError(res.message) })
+				return
+			}
+
+			router.push('/payment-method')
+		})
+	}
+
+	return (
+		<div className='max-w-md mx-auto space-y-4'>
+			<h1 className='h2-bold mt-4'>{t('title')}</h1>
+			<p className='text-sm text-muted-foreground'>{t('description')}</p>
+			<Form {...form}>
+				<form className='space-y-4' onSubmit={form.handleSubmit(onSubmit)}>
+					<FormField
+						control={form.control}
+						name='fullName'
+						render={({ field }) => (
+							<FormItem>
+								<FormLabel>{t('fullName')}</FormLabel>
+								<FormControl>
+									<Input
+										placeholder={t('fullNamePlaceholder')}
+										autoComplete='name'
+										{...field}
+									/>
+								</FormControl>
+								<FormMessage formatMessage={translateError} />
+							</FormItem>
+						)}
+					/>
+					<FormField
+						control={form.control}
+						name='streetAddress'
+						render={({ field }) => (
+							<FormItem>
+								<FormLabel>{t('streetAddress')}</FormLabel>
+								<FormControl>
+									<Input
+										placeholder={t('streetAddressPlaceholder')}
+										autoComplete='street-address'
+										{...field}
+									/>
+								</FormControl>
+								<FormMessage formatMessage={translateError} />
+							</FormItem>
+						)}
+					/>
+					{/* City and postal code share a row on wider screens */}
+					<div className='flex flex-col md:flex-row gap-5'>
+						<FormField
+							control={form.control}
+							name='city'
+							render={({ field }) => (
+								<FormItem className='w-full'>
+									<FormLabel>{t('city')}</FormLabel>
+									<FormControl>
+										<Input
+											placeholder={t('cityPlaceholder')}
+											autoComplete='address-level2'
+											{...field}
+										/>
+									</FormControl>
+									<FormMessage formatMessage={translateError} />
+								</FormItem>
+							)}
+						/>
+						<FormField
+							control={form.control}
+							name='postalCode'
+							render={({ field }) => (
+								<FormItem className='w-full'>
+									<FormLabel>{t('postalCode')}</FormLabel>
+									<FormControl>
+										<Input
+											placeholder={t('postalCodePlaceholder')}
+											autoComplete='postal-code'
+											{...field}
+										/>
+									</FormControl>
+									<FormMessage formatMessage={translateError} />
+								</FormItem>
+							)}
+						/>
+					</div>
+					<FormField
+						control={form.control}
+						name='country'
+						render={({ field }) => (
+							<FormItem>
+								<FormLabel>{t('country')}</FormLabel>
+								<FormControl>
+									<Input
+										placeholder={t('countryPlaceholder')}
+										autoComplete='country-name'
+										{...field}
+									/>
+								</FormControl>
+								<FormMessage formatMessage={translateError} />
+							</FormItem>
+						)}
+					/>
+					<Button type='submit' disabled={isPending}>
+						{isPending ? (
+							<Loader className='w-4 h-4 animate-spin' />
+						) : (
+							<ArrowRight className='w-4 h-4' />
+						)}
+						{t('continue')}
+					</Button>
+				</form>
+			</Form>
+		</div>
+	)
+}
+
+export default ShippingAddressForm

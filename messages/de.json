@@ -103,5 +103,30 @@
 		"checkout": "Zur Kasse",
 		"removeOne": "Eins entfernen",
 		"addOne": "Eins hinzufügen"
+	},
+	"ShippingAddress": {
+		"title": "Lieferadresse",
+		"description": "Bitte gib eine Lieferadresse ein",
+		"fullName": "Vollständiger Name",
+		"fullNamePlaceholder": "Vollständigen Namen eingeben",
+		"streetAddress": "Adresse",
+		"streetAddressPlaceholder": "Adresse eingeben",
+		"city": "Stadt",
+		"cityPlaceholder": "Stadt eingeben",
+		"postalCode": "Postleitzahl",
+		"postalCodePlaceholder": "Postleitzahl eingeben",
+		"country": "Land",
+		"countryPlaceholder": "Land eingeben",
+		"continue": "Weiter",
+		"errors": {
+			"fullNameTooShort": "Der Name muss mindestens 3 Zeichen lang sein",
+			"streetAddressTooShort": "Die Adresse muss mindestens 3 Zeichen lang sein",
+			"cityTooShort": "Die Stadt muss mindestens 3 Zeichen lang sein",
+			"postalCodeTooShort": "Die Postleitzahl muss mindestens 3 Zeichen lang sein",
+			"countryTooShort": "Das Land muss mindestens 3 Zeichen lang sein",
+			"notSignedIn": "Bitte melde dich an, um fortzufahren",
+			"invalidAddress": "Bitte überprüfe deine Adresse",
+			"unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+		}
 	}
 }

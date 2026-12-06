@@ -2,8 +2,14 @@
 
 import { z } from 'zod'
 import { AuthError } from 'next-auth'
-import { signIn, signOut } from '@/auth'
-import { signInUserSchema, signUpUserSchema } from '@/lib/validators'
+import type { Messages } from 'next-intl'
+import { auth, signIn, signOut } from '@/auth'
+import {
+	shippingAddressSchema,
+	signInUserSchema,
+	signUpUserSchema,
+} from '@/lib/validators'
+import { ShippingAddress } from '@/types'
 import { toLocalPath } from '@/lib/utils'
 import { prisma } from '@/db/prisma'
 import { Prisma } from '@/lib/generated/prisma/client'
@@ -124,4 +130,27 @@ export async function getUserById(userId: string) {
   });
   if (!user) throw new Error('User not found');
   return user;
+}
+
+// Save the signed-in user's shipping address.
+// On failure, message is a translation key (ShippingAddress.errors.*).
+export async function updateUserAddress(
+	data: ShippingAddress,
+): Promise<
+	{ success: true } | { success: false; message: keyof Messages['ShippingAddress']['errors'] }
+> {
+	const session = await auth()
+	const userId = session?.user?.id
+	if (!userId) return { success: false, message: 'notSignedIn' }
+
+	const parsed = shippingAddressSchema.safeParse(data)
+	if (!parsed.success) return { success: false, message: 'invalidAddress' }
+
+	try {
+		await prisma.user.update({ where: { id: userId }, data: { address: parsed.data } })
+		return { success: true }
+	} catch (error) {
+		console.error('Updating the address failed:', error)
+		return { success: false, message: 'unknown' }
+	}
 }

@@ -1,13 +1,25 @@
 import { Metadata } from 'next'
-import { setRequestLocale } from 'next-intl/server'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { auth } from '@/auth'
 import { redirect } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import { getMyCart } from '@/lib/actions/cart.actions'
 import { getUserById } from '@/lib/actions/user.actions'
+import { shippingAddressSchema } from '@/lib/validators'
+import ShippingAddressForm from './shipping-address-form'
 
-export const metadata: Metadata = {
-	title: 'Shipping Address',
+export async function generateMetadata({
+	params,
+}: {
+	params: Promise<{ locale: string }>
+}): Promise<Metadata> {
+	const { locale } = await params
+	const t = await getTranslations({
+		locale: locale as Locale,
+		namespace: 'ShippingAddress',
+	})
+
+	return { title: t('title') }
 }
 
 const ShippingAddressPage = async ({
@@ -38,8 +50,10 @@ const ShippingAddressPage = async ({
 	}
 
 	const user = await getUserById(userId)
+	// The address is stored as JSON, so check its shape before using it
+	const address = shippingAddressSchema.safeParse(user.address).data ?? null
 
-	return <>Address</>
+	return <ShippingAddressForm address={address} />
 }
 
 export default ShippingAddressPage

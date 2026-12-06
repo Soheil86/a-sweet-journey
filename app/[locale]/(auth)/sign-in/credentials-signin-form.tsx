@@ -2,14 +2,14 @@
 
 import { useActionState } from 'react'
 import { useFormStatus } from 'react-dom'
-import { useTranslations } from 'next-intl'
+import { useTranslations, type Messages } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { signInUser, type SignInState } from '@/lib/actions/user.actions'
 
-type ErrorCode = 'invalidEmail' | 'passwordTooShort' | 'invalidCredentials'
+type ErrorCode = keyof Messages['SignIn']['errors']
 
 // Defined outside the form, so React keeps the same button between renders.
 // useFormStatus only works in a component rendered INSIDE the <form>.
