@@ -7,6 +7,7 @@ import { getMyCart } from '@/lib/actions/cart.actions'
 import { getUserById } from '@/lib/actions/user.actions'
 import { shippingAddressSchema } from '@/lib/validators'
 import ShippingAddressForm from './shipping-address-form'
+import CheckoutSteps from '@/components/shared/checkout-steps'
 
 export async function generateMetadata({
 	params,
@@ -53,7 +54,12 @@ const ShippingAddressPage = async ({
 	// The address is stored as JSON, so check its shape before using it
 	const address = shippingAddressSchema.safeParse(user.address).data ?? null
 
-	return <ShippingAddressForm address={address} />
+	return (
+		<>
+			<CheckoutSteps current={1} />
+			<ShippingAddressForm address={address} />
+		</>
+	)
 }
 
 export default ShippingAddressPage

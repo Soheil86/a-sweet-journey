@@ -3,7 +3,31 @@ import type { NextAuthConfig } from 'next-auth'
 import Credentials from 'next-auth/providers/credentials'
 import { PrismaAdapter } from '@auth/prisma-adapter'
 import { compare } from 'bcrypt-ts-edge'
+import { cookies } from 'next/headers'
 import { prisma } from '@/db/prisma'
+
+// After signing in, the guest cart (found by the sessionCartId cookie) becomes the user's cart.
+// If the guest cart is empty or missing, the user's saved cart is kept as it is.
+async function claimGuestCart(userId: string) {
+	try {
+		const sessionCartId = (await cookies()).get('sessionCartId')?.value
+		if (!sessionCartId) return
+
+		const guestCart = await prisma.cart.findFirst({
+			where: { sessionCartId, userId: null },
+		})
+		if (!guestCart || guestCart.items.length === 0) return
+
+		// A user has one cart: the guest cart replaces the old one
+		await prisma.$transaction([
+			prisma.cart.deleteMany({ where: { userId } }),
+			prisma.cart.update({ where: { id: guestCart.id }, data: { userId } }),
+		])
+	} catch (error) {
+		// A cart problem must never stop the user from signing in
+		console.error('Moving the guest cart to the user failed:', error)
+	}
+}
 
 export const config = {
 	pages: {
@@ -54,6 +78,11 @@ export const config = {
 			// `user` is only set right after signing in
 			if (user) {
 				token.roles = user.roles
+
+				// Bring the cart the user filled as a guest into their account
+				if (user.id && (trigger === 'signIn' || trigger === 'signUp')) {
+					await claimGuestCart(user.id)
+				}
 			}
 
 			// Called via update({ name }) from the client, e.g. after editing the profile

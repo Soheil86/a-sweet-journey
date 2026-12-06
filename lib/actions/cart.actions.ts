@@ -133,9 +133,10 @@ export async function getMyCart() {
 	const session = await auth()
 	const userId = session?.user?.id
 
-	// Get user cart from database
+	// Signed in: the user's cart. Guest: the cookie's cart, but never one that
+	// belongs to a user (e.g. after signing out on this browser).
 	const cart = await prisma.cart.findFirst({
-		where: userId ? { userId } : { sessionCartId },
+		where: userId ? { userId } : { sessionCartId, userId: null },
 	})
 
 	if (!cart) return undefined
