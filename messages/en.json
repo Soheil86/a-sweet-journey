@@ -128,5 +128,18 @@
 			"invalidAddress": "Please check your address",
 			"unknown": "Something went wrong. Please try again."
 		}
+	},
+	"PaymentMethod": {
+		"errors": {
+			"invalidPaymentMethod": "Please choose a valid payment method",
+			"notSignedIn": "Please sign in to continue",
+			"unknown": "Something went wrong. Please try again."
+		}
+	},
+	"CheckoutSteps": {
+		"userLogin": "User Login",
+		"shippingAddress": "Shipping Address",
+		"paymentMethod": "Payment Method",
+		"placeOrder": "Place Order"
 	}
 }

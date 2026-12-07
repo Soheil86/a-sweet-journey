@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { formatNumberWithDecimal } from './utils'
+import { PAYMENT_METHODS } from './constants'
 
 const currency = z
 	.string()
@@ -88,4 +89,12 @@ export const shippingAddressSchema = z.object({
 	country: z.string().min(3, 'countryTooShort'),
 	lat: z.number().optional(),
 	lng: z.number().optional(),
+})
+
+// Schema for the payment method.
+// The messages are translation keys (PaymentMethod.errors.*), translated in the form.
+export const paymentMethodSchema = z.object({
+	type: z
+		.string()
+		.refine((type) => PAYMENT_METHODS.includes(type), 'invalidPaymentMethod'),
 })

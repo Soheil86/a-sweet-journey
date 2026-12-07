@@ -5,6 +5,7 @@ import { AuthError } from 'next-auth'
 import type { Messages } from 'next-intl'
 import { auth, signIn, signOut } from '@/auth'
 import {
+	paymentMethodSchema,
 	shippingAddressSchema,
 	signInUserSchema,
 	signUpUserSchema,
@@ -151,6 +152,32 @@ export async function updateUserAddress(
 		return { success: true }
 	} catch (error) {
 		console.error('Updating the address failed:', error)
+		return { success: false, message: 'unknown' }
+	}
+}
+
+// Save the signed-in user's payment method.
+// On failure, message is a translation key (PaymentMethod.errors.*).
+export async function updateUserPaymentMethod(
+	data: z.infer<typeof paymentMethodSchema>,
+): Promise<
+	{ success: true } | { success: false; message: keyof Messages['PaymentMethod']['errors'] }
+> {
+	const session = await auth()
+	const userId = session?.user?.id
+	if (!userId) return { success: false, message: 'notSignedIn' }
+
+	const parsed = paymentMethodSchema.safeParse(data)
+	if (!parsed.success) return { success: false, message: 'invalidPaymentMethod' }
+
+	try {
+		await prisma.user.update({
+			where: { id: userId },
+			data: { paymentMethod: parsed.data.type },
+		})
+		return { success: true }
+	} catch (error) {
+		console.error('Updating the payment method failed:', error)
 		return { success: false, message: 'unknown' }
 	}
 }

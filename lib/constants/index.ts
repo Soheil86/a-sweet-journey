@@ -6,3 +6,12 @@ export const SERVER_URL =
 export const CURRENCY = process.env.NEXT_PUBLIC_CURRENCY || 'EUR'
 export const LATEST_PRODUCTS_LIMIT =
 	Number(process.env.LATEST_PRODUCTS_LIMIT) || 8
+
+// NEXT_PUBLIC_ so the browser (form validation) and the server use the same list
+export const PAYMENT_METHODS = process.env.NEXT_PUBLIC_PAYMENT_METHODS
+	? process.env.NEXT_PUBLIC_PAYMENT_METHODS.split(',')
+			.map((method) => method.trim())
+			.filter(Boolean)
+	: ['PayPal', 'Stripe', 'CashOnDelivery']
+export const DEFAULT_PAYMENT_METHOD =
+	process.env.NEXT_PUBLIC_DEFAULT_PAYMENT_METHOD || 'PayPal'

@@ -1,28 +1,33 @@
-import React from 'react';
-import { cn } from '@/lib/utils';
+import { Fragment } from 'react'
+import { useTranslations } from 'next-intl'
+import { cn } from '@/lib/utils'
 
-const CheckoutSteps = ({ current = 0 }) => {
-  return (
-    <div className='flex-between flex-col md:flex-row space-x-2 space-y-2 mb-10'>
-      {['User Login', 'Shipping Address', 'Payment Method', 'Place Order'].map(
-        (step, index) => (
-          <React.Fragment key={step}>
-            <div
-              className={cn(
-                'p-2 w-56 rounded-full text-center text-sm',
-                index === current ? 'bg-secondary' : ''
-              )}
-            >
-              {step}
-            </div>
-            {step !== 'Place Order' && (
-              <hr className='w-16 border-t border-gray-300 mx-2' />
-            )}
-          </React.Fragment>
-        )
-      )}
-    </div>
-  );
-};
+const steps = ['userLogin', 'shippingAddress', 'paymentMethod', 'placeOrder'] as const
 
-export default CheckoutSteps;
+// The checkout progress bar. `current` is the index of the active step.
+const CheckoutSteps = ({ current = 0 }: { current?: number }) => {
+	const t = useTranslations('CheckoutSteps')
+
+	return (
+		<div className='flex-between flex-col md:flex-row gap-2 mb-10'>
+			{steps.map((step, index) => (
+				<Fragment key={step}>
+					<div
+						aria-current={index === current ? 'step' : undefined}
+						className={cn(
+							'p-2 w-56 rounded-full text-center text-sm',
+							index === current && 'bg-secondary',
+						)}
+					>
+						{t(step)}
+					</div>
+					{index < steps.length - 1 && (
+						<hr className='w-16 border-t border-gray-300 mx-2' />
+					)}
+				</Fragment>
+			))}
+		</div>
+	)
+}
+
+export default CheckoutSteps

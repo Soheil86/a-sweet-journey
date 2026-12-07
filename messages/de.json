@@ -128,5 +128,18 @@
 			"invalidAddress": "Bitte überprüfe deine Adresse",
 			"unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
 		}
+	},
+	"PaymentMethod": {
+		"errors": {
+			"invalidPaymentMethod": "Bitte wähle eine gültige Zahlungsart",
+			"notSignedIn": "Bitte melde dich an, um fortzufahren",
+			"unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+		}
+	},
+	"CheckoutSteps": {
+		"userLogin": "Anmeldung",
+		"shippingAddress": "Lieferadresse",
+		"paymentMethod": "Zahlungsart",
+		"placeOrder": "Bestellung aufgeben"
 	}
 }
