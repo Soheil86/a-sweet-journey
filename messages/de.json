@@ -130,6 +130,15 @@
 		}
 	},
 	"PaymentMethod": {
+		"title": "Zahlungsart",
+		"description": "Bitte wähle eine Zahlungsart",
+		"label": "Zahlungsart",
+		"continue": "Weiter",
+		"methods": {
+			"PayPal": "PayPal",
+			"Stripe": "Kreditkarte (Stripe)",
+			"CashOnDelivery": "Nachnahme"
+		},
 		"errors": {
 			"invalidPaymentMethod": "Bitte wähle eine gültige Zahlungsart",
 			"notSignedIn": "Bitte melde dich an, um fortzufahren",

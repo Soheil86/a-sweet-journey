@@ -130,6 +130,15 @@
 		}
 	},
 	"PaymentMethod": {
+		"title": "Payment Method",
+		"description": "Please select a payment method",
+		"label": "Payment method",
+		"continue": "Continue",
+		"methods": {
+			"PayPal": "PayPal",
+			"Stripe": "Credit card (Stripe)",
+			"CashOnDelivery": "Cash on delivery"
+		},
 		"errors": {
 			"invalidPaymentMethod": "Please choose a valid payment method",
 			"notSignedIn": "Please sign in to continue",
