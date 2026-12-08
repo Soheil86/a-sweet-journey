@@ -57,11 +57,13 @@ const ShippingAddressForm = ({ address }: { address: ShippingAddress | null }) =
 	}
 
 	return (
-		<div className='max-w-md mx-auto space-y-4'>
-			<h1 className='h2-bold mt-4'>{t('title')}</h1>
-			<p className='text-sm text-muted-foreground'>{t('description')}</p>
+		<div className='max-w-md mx-auto space-y-6'>
+			<div className='space-y-2'>
+				<h1 className='h2-bold mt-4'>{t('title')}</h1>
+				<p className='text-sm text-muted-foreground'>{t('description')}</p>
+			</div>
 			<Form {...form}>
-				<form className='space-y-4' onSubmit={form.handleSubmit(onSubmit)}>
+				<form className='space-y-5' onSubmit={form.handleSubmit(onSubmit)}>
 					<FormField
 						control={form.control}
 						name='fullName'
@@ -150,7 +152,7 @@ const ShippingAddressForm = ({ address }: { address: ShippingAddress | null }) =
 							</FormItem>
 						)}
 					/>
-					<Button type='submit' disabled={isPending}>
+					<Button type='submit' disabled={isPending} className='mt-3'>
 						{isPending ? (
 							<Loader className='w-4 h-4 animate-spin' />
 						) : (

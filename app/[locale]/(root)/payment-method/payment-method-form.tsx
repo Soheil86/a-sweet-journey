@@ -63,26 +63,33 @@ const PaymentMethodForm = ({
 	}
 
 	return (
-		<div className='max-w-md mx-auto space-y-4'>
-			<h1 className='h2-bold mt-4'>{t('title')}</h1>
-			<p className='text-sm text-muted-foreground'>{t('description')}</p>
+		<div className='max-w-md mx-auto space-y-6'>
+			<div className='space-y-2'>
+				<h1 className='h2-bold mt-4'>{t('title')}</h1>
+				<p className='text-sm text-muted-foreground'>{t('description')}</p>
+			</div>
 			<Form {...form}>
-				<form className='space-y-4' onSubmit={form.handleSubmit(onSubmit)}>
+				<form className='space-y-8' onSubmit={form.handleSubmit(onSubmit)}>
 					<FormField
 						control={form.control}
 						name='type'
 						render={({ field }) => (
-							<FormItem className='space-y-3'>
+							<FormItem className='gap-3'>
 								<FormLabel>{t('label')}</FormLabel>
 								<FormControl>
 									<RadioGroup
 										aria-label={t('label')}
+										className='gap-3'
 										value={field.value}
 										onValueChange={(value) => field.onChange(value)}
 									>
 										{PAYMENT_METHODS.map((method) => (
-											// The radio sits inside its label, so clicking the text selects it
-											<Label key={method} className='font-normal'>
+											// The radio sits inside its label, so clicking anywhere on the card selects it.
+											// The card is highlighted while its radio is checked.
+											<Label
+												key={method}
+												className='cursor-pointer gap-3 rounded-lg border p-4 font-normal transition-colors hover:bg-accent/50 has-[[data-checked]]:border-primary has-[[data-checked]]:bg-accent'
+											>
 												<RadioGroupItem value={method} />
 												{t(`methods.${method as MethodName}`)}
 											</Label>
