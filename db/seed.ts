@@ -4,6 +4,9 @@ import { prisma } from './prisma'
 import sampleData from './sample-data'
 
 async function main() {
+	// Orders first: products and users that have orders can't be deleted (onDelete: Restrict).
+	// Deleting an order also deletes its items (onDelete: Cascade).
+	await prisma.order.deleteMany()
 	await prisma.product.deleteMany()
 	await prisma.account.deleteMany()
 	await prisma.session.deleteMany()
