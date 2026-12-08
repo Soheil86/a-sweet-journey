@@ -172,6 +172,15 @@
 		"shipping": "Versand",
 		"total": "Gesamt",
 		"placeOrder": "Bestellung aufgeben",
-		"orderSummary": "Bestellübersicht"
+		"orderSummary": "Bestellübersicht",
+		"errors": {
+			"notSignedIn": "Bitte melde dich an, um fortzufahren",
+			"emptyCart": "Dein Warenkorb ist leer",
+			"noAddress": "Bitte gib eine Lieferadresse ein",
+			"noPaymentMethod": "Bitte wähle eine Zahlungsart",
+			"outOfStock": "Einige Artikel sind in dieser Menge nicht mehr verfügbar. Bitte prüfe deinen Warenkorb.",
+			"cartChanged": "Dein Warenkorb hat sich geändert. Bitte prüfe deine Bestellung erneut.",
+			"unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+		}
 	}
 }

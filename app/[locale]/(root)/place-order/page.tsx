@@ -8,6 +8,7 @@ import { getCheckoutData } from '@/lib/checkout'
 import { paymentMethodSchema } from '@/lib/validators'
 import { cn } from '@/lib/utils'
 import CheckoutSteps from '@/components/shared/checkout-steps'
+import PlaceOrderForm from './place-order-form'
 import ProductPrice from '@/components/shared/product/product-price'
 import { Button } from '@/components/ui/button'
 import { Banknote, CreditCard, MapPin, Pencil, Wallet, type LucideIcon } from 'lucide-react'
@@ -187,10 +188,7 @@ const PlaceOrderPage = async ({
 							<SummaryRow label={t('shipping')} value={cart.shippingPrice} />
 							<div className='my-1 border-t' />
 							<SummaryRow label={t('total')} value={cart.totalPrice} isTotal />
-							{/* TODO: replace with <PlaceOrderForm /> once the createOrder action exists */}
-							<Button size='lg' className='mt-2 w-full' disabled>
-								{t('placeOrder')}
-							</Button>
+							<PlaceOrderForm />
 						</CardContent>
 					</Card>
 				</div>

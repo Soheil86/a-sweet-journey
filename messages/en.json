@@ -172,6 +172,15 @@
 		"shipping": "Shipping",
 		"total": "Total",
 		"placeOrder": "Place Order",
-		"orderSummary": "Order Summary"
+		"orderSummary": "Order Summary",
+		"errors": {
+			"notSignedIn": "Please sign in to continue",
+			"emptyCart": "Your cart is empty",
+			"noAddress": "Please enter a shipping address",
+			"noPaymentMethod": "Please choose a payment method",
+			"outOfStock": "Some items are no longer available in this quantity. Please check your cart.",
+			"cartChanged": "Your cart has changed. Please check your order again.",
+			"unknown": "Something went wrong. Please try again."
+		}
 	}
 }
