@@ -91,10 +91,28 @@ export const shippingAddressSchema = z.object({
 	lng: z.number().optional(),
 })
 
-// Schema for the payment method.
-// The messages are translation keys (PaymentMethod.errors.*), translated in the form.
+// A payment method we offer. Shared by paymentMethodSchema and insertOrderSchema.
+// The message is a translation key (PaymentMethod.errors.*).
+const paymentMethodType = z
+	.string()
+	.refine((type) => PAYMENT_METHODS.includes(type), 'invalidPaymentMethod')
+
+// Schema for the payment method form
 export const paymentMethodSchema = z.object({
-	type: z
-		.string()
-		.refine((type) => PAYMENT_METHODS.includes(type), 'invalidPaymentMethod'),
+	type: paymentMethodType,
 })
+
+// Schema for creating an order from the cart. Prices are numbers, like in the cart.
+export const insertOrderSchema = z.object({
+	userId: z.uuid(),
+	itemsPrice: money,
+	shippingPrice: money,
+	taxPrice: money,
+	totalPrice: money,
+	paymentMethod: paymentMethodType,
+	shippingAddress: shippingAddressSchema,
+})
+
+// One line of an order: a copy of the cart line at the moment of ordering,
+// so the order keeps its name, image and price even if the product changes later
+export const insertOrderItemSchema = cartItemSchema
