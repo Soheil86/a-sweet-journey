@@ -102,7 +102,14 @@
 		"subtotal": "Subtotal ({count, plural, one {# item} other {# items}})",
 		"checkout": "Proceed to Checkout",
 		"removeOne": "Remove one",
-		"addOne": "Add one"
+		"addOne": "Add one",
+		"orderSummary": "Order Summary",
+		"shipping": "Shipping",
+		"free": "Free",
+		"tax": "Tax",
+		"total": "Total",
+		"freeShippingHint": "Add {amount} more for free shipping",
+		"freeShippingReached": "You get free shipping!"
 	},
 	"ShippingAddress": {
 		"title": "Shipping Address",
@@ -150,5 +157,21 @@
 		"shippingAddress": "Shipping Address",
 		"paymentMethod": "Payment Method",
 		"placeOrder": "Place Order"
+	},
+	"PlaceOrder": {
+		"title": "Place Order",
+		"shippingAddress": "Shipping Address",
+		"paymentMethod": "Payment Method",
+		"orderItems": "Order Items",
+		"edit": "Edit",
+		"item": "Item",
+		"quantity": "Quantity",
+		"price": "Price",
+		"itemsPrice": "Items",
+		"tax": "Tax",
+		"shipping": "Shipping",
+		"total": "Total",
+		"placeOrder": "Place Order",
+		"orderSummary": "Order Summary"
 	}
 }

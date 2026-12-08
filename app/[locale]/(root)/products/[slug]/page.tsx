@@ -83,19 +83,19 @@ const ProductDetailsPage = async ({
 				</div>
 
 				{/* Action column: stays visible while scrolling on desktop */}
-				<div className='md:sticky md:top-6'>
+				<div className='md:sticky md:top-6 md:self-start'>
 					<Card>
-						<CardContent className='p-4'>
-							<div className='mb-2 flex justify-between'>
-								<div>{t('price')}</div>
-								<ProductPrice value={product.price} className='font-semibold' />
+						<CardContent className='flex flex-col gap-3'>
+							<div className='flex items-center justify-between'>
+								<span className='text-muted-foreground'>{t('price')}</span>
+								<ProductPrice plain value={product.price} className='font-semibold' />
 							</div>
-							<div className='mb-2 flex justify-between'>
-								<div>{t('status')}</div>
+							<div className='flex items-center justify-between'>
+								<span className='text-muted-foreground'>{t('status')}</span>
 								{stockBadge}
 							</div>
 							<AddToCart
-								cart= {cart}
+								cart={cart}
 								item={{
 									productId: product.id,
 									name: product.name,

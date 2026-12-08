@@ -8,13 +8,16 @@ import { prisma } from '@/db/prisma'
 import { Prisma } from '@/lib/generated/prisma/client'
 import { cartItemSchema, insertCartSchema } from '../validators'
 import { formatError, round2 } from '../utils'
+import { FREE_SHIPPING_THRESHOLD, SHIPPING_PRICE } from '../constants'
 
 // Calculate cart prices (plain numbers, as insertCartSchema expects)
 const calcPrice = (items: CartItem[]) => {
 	const itemsPrice = round2(
 		items.reduce((acc, item) => acc + item.price * item.qty, 0),
 	)
-	const shippingPrice = round2(itemsPrice > 100 ? 0 : 10)
+	const shippingPrice = round2(
+		itemsPrice >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_PRICE,
+	)
 	const taxPrice = round2(0.15 * itemsPrice)
 	const totalPrice = round2(itemsPrice + taxPrice + shippingPrice)
 

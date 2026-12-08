@@ -2,8 +2,8 @@
 
 import { useTransition } from 'react'
 import Image from 'next/image'
-import { useTranslations } from 'next-intl'
-import { ArrowRight, Loader, Minus, Plus } from 'lucide-react'
+import { useFormatter, useTranslations } from 'next-intl'
+import { ArrowRight, Loader, Minus, Plus, Truck } from 'lucide-react'
 import { Link, useRouter } from '@/i18n/navigation'
 import { Cart, CartItem } from '@/types'
 import { addItemToCart, removeItemFromCart } from '@/lib/actions/cart.actions'
@@ -17,8 +17,31 @@ import {
 	TableRow,
 	TableCell,
 } from '@/components/ui/table'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { cn } from '@/lib/utils'
+import { CURRENCY, FREE_SHIPPING_THRESHOLD } from '@/lib/constants'
 import ProductPrice from '@/components/shared/product/product-price'
+
+// One row of the order summary. The total is bigger and bold.
+const SummaryRow = ({
+	label,
+	children,
+	isTotal,
+}: {
+	label: string
+	children: React.ReactNode
+	isTotal?: boolean
+}) => (
+	<div
+		className={cn(
+			'flex items-baseline justify-between gap-2',
+			isTotal ? 'text-lg font-semibold' : 'text-muted-foreground',
+		)}
+	>
+		<span>{label}</span>
+		<span className='text-foreground'>{children}</span>
+	</div>
+)
 
 // "−" button: removes one of this item from the cart
 const RemoveButton = ({ item, label }: { item: CartItem; label: string }) => {
@@ -78,6 +101,7 @@ const AddButton = ({ item, label }: { item: CartItem; label: string }) => {
 
 const CartTable = ({ cart }: { cart?: Cart }) => {
 	const t = useTranslations('Cart')
+	const format = useFormatter()
 	const router = useRouter()
 	const [isPending, startTransition] = useTransition()
 
@@ -92,7 +116,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
 					</Link>
 				</div>
 			) : (
-				<div className='grid md:grid-cols-4 md:gap-5'>
+				<div className='grid gap-6 md:grid-cols-4'>
 					<div className='overflow-x-auto md:col-span-3'>
 						<Table>
 							<TableHeader>
@@ -127,42 +151,93 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
 											</div>
 										</TableCell>
 										<TableCell className='text-right'>
-											<ProductPrice value={item.price} className='text-base' />
+											<ProductPrice plain value={item.price} />
 										</TableCell>
 									</TableRow>
 								))}
 							</TableBody>
 						</Table>
 					</div>
-					<Card>
-						<CardContent className='flex flex-col gap-4 p-4'>
-							<div className='flex items-baseline justify-between gap-2 text-xl'>
-								<span>
-									{t('subtotal', {
+					{/* Order summary: stays in view while scrolling on wider screens */}
+					<div className='md:sticky md:top-6 md:self-start'>
+						<Card>
+							<CardHeader>
+								<CardTitle className='text-lg font-semibold'>{t('orderSummary')}</CardTitle>
+							</CardHeader>
+							<CardContent className='flex flex-col gap-3'>
+								<SummaryRow
+									label={t('subtotal', {
 										count: cart.items.reduce((a, c) => a + c.qty, 0),
 									})}
-								</span>
-								<ProductPrice
-									value={cart.itemsPrice}
-									className='text-xl font-bold'
-								/>
-							</div>
-							<Button
-								className='w-full'
-								disabled={isPending}
-								onClick={() =>
-									startTransition(() => router.push('/shipping-address'))
-								}
-							>
-								{isPending ? (
-									<Loader className='size-4 animate-spin' />
-								) : (
-									<ArrowRight className='size-4' />
-								)}
-								{t('checkout')}
-							</Button>
-						</CardContent>
-					</Card>
+								>
+									<ProductPrice plain value={cart.itemsPrice} />
+								</SummaryRow>
+								<SummaryRow label={t('shipping')}>
+									{cart.shippingPrice === 0 ? (
+										<span className='font-medium text-green-600 dark:text-green-500'>
+											{t('free')}
+										</span>
+									) : (
+										<ProductPrice plain value={cart.shippingPrice} />
+									)}
+								</SummaryRow>
+								<SummaryRow label={t('tax')}>
+									<ProductPrice plain value={cart.taxPrice} />
+								</SummaryRow>
+								<div className='my-1 border-t' />
+								<SummaryRow label={t('total')} isTotal>
+									<ProductPrice plain value={cart.totalPrice} />
+								</SummaryRow>
+
+								{/* How far the cart is from free shipping */}
+								<div className='flex flex-col gap-2 rounded-lg bg-muted p-3 text-sm'>
+									<div className='flex items-center gap-2'>
+										<Truck className='size-4 shrink-0 text-muted-foreground' />
+										<span>
+											{cart.shippingPrice === 0
+												? t('freeShippingReached')
+												: t('freeShippingHint', {
+														amount: format.number(
+															FREE_SHIPPING_THRESHOLD - cart.itemsPrice,
+															{ style: 'currency', currency: CURRENCY },
+														),
+													})}
+										</span>
+									</div>
+									<div
+										role='progressbar'
+										aria-valuemin={0}
+										aria-valuemax={FREE_SHIPPING_THRESHOLD}
+										aria-valuenow={Math.min(cart.itemsPrice, FREE_SHIPPING_THRESHOLD)}
+										className='h-1.5 overflow-hidden rounded-full bg-background'
+									>
+										<div
+											className='h-full rounded-full bg-primary transition-all'
+											style={{
+												width: `${Math.min(100, (cart.itemsPrice / FREE_SHIPPING_THRESHOLD) * 100)}%`,
+											}}
+										/>
+									</div>
+								</div>
+
+								<Button
+									size='lg'
+									className='mt-1 w-full'
+									disabled={isPending}
+									onClick={() =>
+										startTransition(() => router.push('/shipping-address'))
+									}
+								>
+									{isPending ? (
+										<Loader className='size-4 animate-spin' />
+									) : (
+										<ArrowRight className='size-4' />
+									)}
+									{t('checkout')}
+								</Button>
+							</CardContent>
+						</Card>
+					</div>
 				</div>
 			)}
 		</>

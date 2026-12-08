@@ -4,6 +4,9 @@ export const APP_DESCRIPTION =
 export const SERVER_URL =
 	process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 export const CURRENCY = process.env.NEXT_PUBLIC_CURRENCY || 'EUR'
+// Orders with items worth at least this much ship for free (otherwise SHIPPING_PRICE)
+export const FREE_SHIPPING_THRESHOLD = 100
+export const SHIPPING_PRICE = 10
 export const LATEST_PRODUCTS_LIMIT =
 	Number(process.env.LATEST_PRODUCTS_LIMIT) || 8
 

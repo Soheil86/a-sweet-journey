@@ -102,7 +102,14 @@
 		"subtotal": "Zwischensumme ({count, plural, one {# Artikel} other {# Artikel}})",
 		"checkout": "Zur Kasse",
 		"removeOne": "Eins entfernen",
-		"addOne": "Eins hinzufügen"
+		"addOne": "Eins hinzufügen",
+		"orderSummary": "Bestellübersicht",
+		"shipping": "Versand",
+		"free": "Kostenlos",
+		"tax": "Steuer",
+		"total": "Gesamt",
+		"freeShippingHint": "Noch {amount} bis zum kostenlosen Versand",
+		"freeShippingReached": "Dein Versand ist kostenlos!"
 	},
 	"ShippingAddress": {
 		"title": "Lieferadresse",
@@ -150,5 +157,21 @@
 		"shippingAddress": "Lieferadresse",
 		"paymentMethod": "Zahlungsart",
 		"placeOrder": "Bestellung aufgeben"
+	},
+	"PlaceOrder": {
+		"title": "Bestellung aufgeben",
+		"shippingAddress": "Lieferadresse",
+		"paymentMethod": "Zahlungsart",
+		"orderItems": "Artikel",
+		"edit": "Bearbeiten",
+		"item": "Artikel",
+		"quantity": "Menge",
+		"price": "Preis",
+		"itemsPrice": "Artikel",
+		"tax": "Steuer",
+		"shipping": "Versand",
+		"total": "Gesamt",
+		"placeOrder": "Bestellung aufgeben",
+		"orderSummary": "Bestellübersicht"
 	}
 }
