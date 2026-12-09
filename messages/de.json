@@ -194,6 +194,8 @@
 	},
 	"Payment": {
 		"paid": "Danke! Deine Bestellung wurde bezahlt.",
+		"loading": "PayPal wird geladen…",
+		"loadError": "PayPal konnte nicht geladen werden. Bitte lade die Seite neu.",
 		"errors": {
 			"notSignedIn": "Bitte melde dich an, um fortzufahren",
 			"orderNotFound": "Bestellung nicht gefunden",

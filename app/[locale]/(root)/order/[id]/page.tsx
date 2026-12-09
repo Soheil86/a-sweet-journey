@@ -13,7 +13,10 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
 	const { locale } = await params
-	const t = await getTranslations({ locale: locale as Locale, namespace: 'OrderDetails' })
+	const t = await getTranslations({
+		locale: locale as Locale,
+		namespace: 'OrderDetails',
+	})
 
 	return { title: t('title') }
 }
@@ -26,7 +29,10 @@ const OrderDetailsPage = async ({ params }: Props) => {
 	const session = await auth()
 	if (!session?.user?.id) {
 		return redirect({
-			href: { pathname: '/sign-in', query: { callbackUrl: `/${locale}/order/${id}` } },
+			href: {
+				pathname: '/sign-in',
+				query: { callbackUrl: `/${locale}/order/${id}` },
+			},
 			locale: locale as Locale,
 		})
 	}
@@ -36,7 +42,26 @@ const OrderDetailsPage = async ({ params }: Props) => {
 	const order = await getOrderById(id)
 	if (!order) notFound()
 
-	return <OrderDetailsTable order={order} />
+	// PayPal buttons only for the owner of an unpaid PayPal order. Admins can
+	// open other people's orders, but only the owner may pay for one.
+	const canPayWithPayPal =
+		order.userId === session.user.id &&
+		!order.isPaid &&
+		order.paymentMethod === 'PayPal'
+
+	// The client id is public (the PayPal button in the browser needs it);
+	// the secret stays on the server. No fallback: a missing key should be loud.
+	const paypalClientId = process.env.PAYPAL_CLIENT_ID
+	if (canPayWithPayPal && !paypalClientId) {
+		throw new Error('PAYPAL_CLIENT_ID is missing')
+	}
+
+	return (
+		<OrderDetailsTable
+			order={order}
+			paypalClientId={canPayWithPayPal ? paypalClientId : undefined}
+		/>
+	)
 }
 
 export default OrderDetailsPage

@@ -194,6 +194,8 @@
 	},
 	"Payment": {
 		"paid": "Thank you! Your order has been paid.",
+		"loading": "Loading PayPal…",
+		"loadError": "PayPal could not be loaded. Please refresh the page.",
 		"errors": {
 			"notSignedIn": "Please sign in to continue",
 			"orderNotFound": "Order not found",
