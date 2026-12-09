@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server'
-import { LogOut, UserIcon } from 'lucide-react'
+import { LogOut, Package, UserIcon } from 'lucide-react'
 import { auth } from '@/auth'
 import { Link } from '@/i18n/navigation'
 import { Button } from '@/components/ui/button'
@@ -56,6 +56,10 @@ const UserButton = async () => {
 						<span className='truncate'>{email}</span>
 					</DropdownMenuLabel>
 				</DropdownMenuGroup>
+				<DropdownMenuSeparator />
+				<DropdownMenuItem render={<Link href='/orders' />}>
+					<Package /> {t('myOrders')}
+				</DropdownMenuItem>
 				<DropdownMenuSeparator />
 				{/* Signing out must run on the server, so it is a form with a server action.
 				    closeOnClick={false} keeps the form on the page until it is submitted. */}

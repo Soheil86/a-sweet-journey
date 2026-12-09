@@ -3,8 +3,9 @@ import Logo from '@/components/shared/logo'
 import Menu from './menu'
 
 const Header = () => {
+	// Sticky: stays at the top while scrolling, slightly see-through
 	return (
-		<header className='w-full border-b'>
+		<header className='sticky top-0 z-40 w-full border-b bg-background/85 backdrop-blur-md'>
 			<div className='wrapper flex-between'>
 				<div className='flex-start'>
 					<Link href='/' className='flex-start py-2'>

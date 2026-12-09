@@ -18,3 +18,17 @@ export const PAYMENT_METHODS = process.env.NEXT_PUBLIC_PAYMENT_METHODS
 	: ['PayPal', 'Stripe', 'CashOnDelivery']
 export const DEFAULT_PAYMENT_METHOD =
 	process.env.NEXT_PUBLIC_DEFAULT_PAYMENT_METHOD || 'PayPal'
+
+// The shop's Instagram page (footer and info pages)
+export const INSTAGRAM_URL = 'https://www.instagram.com/a.sweetjourney/'
+export const INSTAGRAM_HANDLE = '@a.sweetjourney'
+
+// Simple content pages under /info/<slug>: help pages and the legal pages
+// German shops must link from every page (Impressum, Datenschutz, AGB, Widerruf)
+export const HELP_PAGES = ['shipping', 'contact'] as const
+export const LEGAL_PAGES = ['imprint', 'privacy', 'terms', 'withdrawal'] as const
+export const INFO_PAGES = [...HELP_PAGES, ...LEGAL_PAGES]
+export type InfoPage = (typeof INFO_PAGES)[number]
+
+// Shown for products that have no photo (yet)
+export const PRODUCT_PLACEHOLDER_IMAGE = '/images/placeholder-product.jpg'

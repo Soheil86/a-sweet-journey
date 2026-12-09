@@ -1,14 +1,27 @@
 'use server'
 
 import { cookies } from 'next/headers'
+import type { Messages } from 'next-intl'
 import { revalidatePath } from 'next/cache'
 import { CartItem } from '@/types'
 import { auth } from '@/auth'
 import { prisma } from '@/db/prisma'
 import { Prisma } from '@/lib/generated/prisma/client'
 import { cartItemSchema, insertCartSchema } from '../validators'
-import { formatError, round2 } from '../utils'
-import { FREE_SHIPPING_THRESHOLD, SHIPPING_PRICE } from '../constants'
+import { round2 } from '../utils'
+import {
+	FREE_SHIPPING_THRESHOLD,
+	PRODUCT_PLACEHOLDER_IMAGE,
+	SHIPPING_PRICE,
+} from '../constants'
+
+type CartError = keyof Messages['CartActions']['errors']
+
+// message is a translation key: CartActions.toast.* on success (with the
+// product name for the text), CartActions.errors.* on failure
+export type CartActionResult =
+	| { success: true; message: 'added' | 'updated' | 'removed'; name: string }
+	| { success: false; message: CartError }
 
 // Calculate cart prices (plain numbers, as insertCartSchema expects)
 const calcPrice = (items: CartItem[]) => {
@@ -24,11 +37,11 @@ const calcPrice = (items: CartItem[]) => {
 	return { itemsPrice, shippingPrice, taxPrice, totalPrice }
 }
 
-export async function addItemToCart(data: CartItem) {
+export async function addItemToCart(data: CartItem): Promise<CartActionResult> {
 	try {
 		// Check for cart cookie (set by middleware.ts)
 		const sessionCartId = (await cookies()).get('sessionCartId')?.value
-		if (!sessionCartId) throw new Error('Cart session not found')
+		if (!sessionCartId) return { success: false, message: 'noSession' }
 
 		// Get session and user ID
 		const session = await auth()
@@ -41,7 +54,7 @@ export async function addItemToCart(data: CartItem) {
 		const product = await prisma.product.findUnique({
 			where: { id: input.productId },
 		})
-		if (!product) throw new Error('Product not found')
+		if (!product) return { success: false, message: 'productNotFound' }
 
 		// Only trust productId and qty from the browser.
 		// Price, name, slug and image come from the database so they can't be faked.
@@ -49,7 +62,7 @@ export async function addItemToCart(data: CartItem) {
 			productId: product.id,
 			name: product.name,
 			slug: product.slug,
-			image: product.images[0],
+			image: product.images[0] ?? PRODUCT_PLACEHOLDER_IMAGE,
 			price: product.price.toNumber(),
 			qty: input.qty,
 		}
@@ -57,10 +70,13 @@ export async function addItemToCart(data: CartItem) {
 		// Get cart
 		const cart = await getMyCart()
 
-		if (!cart) {
-			// Check stock
-			if (product.stock < item.qty) throw new Error('Not enough stock')
+		// How many the cart will hold afterwards: never more than in stock
+		const existItem = cart?.items.find((x) => x.productId === item.productId)
+		if (product.stock < (existItem?.qty ?? 0) + item.qty) {
+			return { success: false, message: 'notEnoughStock' }
+		}
 
+		if (!cart) {
 			// Create new cart object
 			const newCart = insertCartSchema.parse({
 				userId,
@@ -76,54 +92,29 @@ export async function addItemToCart(data: CartItem) {
 					items: newCart.items as Prisma.InputJsonValue[],
 				},
 			})
-
-			revalidatePath('/[locale]/products/[slug]', 'page')
-
-			return {
-				success: true,
-				message: `${product.name} added to cart`,
-			}
-		}
-
-		// Check if item is already in cart
-		const existItem = cart.items.find((x) => x.productId === item.productId)
-
-		if (existItem) {
-			// Check stock
-			if (product.stock < existItem.qty + item.qty) {
-				throw new Error('Not enough stock')
-			}
-
-			// Increase the quantity (existItem points into cart.items)
-			existItem.qty += item.qty
 		} else {
-			// Check stock
-			if (product.stock < item.qty) throw new Error('Not enough stock')
+			if (existItem) {
+				// Increase the quantity (existItem points into cart.items)
+				existItem.qty += item.qty
+			} else {
+				cart.items.push(item)
+			}
 
-			// Add item to the cart
-			cart.items.push(item)
+			// Save to database
+			await prisma.cart.update({
+				where: { id: cart.id },
+				data: {
+					items: cart.items as Prisma.InputJsonValue[],
+					...calcPrice(cart.items),
+				},
+			})
 		}
-
-		// Save to database
-		await prisma.cart.update({
-			where: { id: cart.id },
-			data: {
-				items: cart.items as Prisma.InputJsonValue[],
-				...calcPrice(cart.items),
-			},
-		})
 
 		revalidatePath('/[locale]/products/[slug]', 'page')
-
-		return {
-			success: true,
-			message: `${product.name} ${existItem ? 'updated in' : 'added to'} cart`,
-		}
+		return { success: true, message: existItem ? 'updated' : 'added', name: product.name }
 	} catch (error) {
-		return {
-			success: false,
-			message: formatError(error),
-		}
+		console.error('Adding to the cart failed:', error)
+		return { success: false, message: 'unknown' }
 	}
 }
 
@@ -156,21 +147,21 @@ export async function getMyCart() {
 	}
 }
 
-export async function removeItemFromCart(productId: string) {
+export async function removeItemFromCart(productId: string): Promise<CartActionResult> {
 	try {
 		// Get product
 		const product = await prisma.product.findUnique({
 			where: { id: productId },
 		})
-		if (!product) throw new Error('Product not found')
+		if (!product) return { success: false, message: 'productNotFound' }
 
 		// Get user cart (getMyCart also checks the sessionCartId cookie)
 		const cart = await getMyCart()
-		if (!cart) throw new Error('Cart not found')
+		if (!cart) return { success: false, message: 'itemNotFound' }
 
 		// Check for item
 		const exist = cart.items.find((x) => x.productId === productId)
-		if (!exist) throw new Error('Item not found')
+		if (!exist) return { success: false, message: 'itemNotFound' }
 
 		const removed = exist.qty === 1
 
@@ -192,12 +183,9 @@ export async function removeItemFromCart(productId: string) {
 		})
 
 		revalidatePath('/[locale]/products/[slug]', 'page')
-
-		return {
-			success: true,
-			message: `${product.name} ${removed ? 'removed from' : 'updated in'} cart`,
-		}
+		return { success: true, message: removed ? 'removed' : 'updated', name: product.name }
 	} catch (error) {
-		return { success: false, message: formatError(error) }
+		console.error('Removing from the cart failed:', error)
+		return { success: false, message: 'unknown' }
 	}
 }

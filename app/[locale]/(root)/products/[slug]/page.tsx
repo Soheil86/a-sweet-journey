@@ -8,9 +8,10 @@ import { Card, CardContent } from '@/components/ui/card'
 import ProductImages from '@/components/shared/product/product-images'
 import Rating from '@/components/shared/product/rating'
 import { Link } from '@/i18n/navigation'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Ban, CircleCheck } from 'lucide-react'
 import AddToCart from '@/components/shared/product/add-to-cart'
 import { getMyCart } from '@/lib/actions/cart.actions'
+import { PRODUCT_PLACEHOLDER_IMAGE } from '@/lib/constants'
 
 const ProductDetailsPage = async ({
 	params,
@@ -30,10 +31,17 @@ const ProductDetailsPage = async ({
 	const t = await getTranslations('ProductDetail')
 	const inStock = product.stock > 0
 
+	// Green when it can be bought, red when it can't
 	const stockBadge = inStock ? (
-		<Badge variant='secondary'>{t('inStock')}</Badge>
+		<Badge variant='success'>
+			<CircleCheck />
+			{t('inStock')}
+		</Badge>
 	) : (
-		<Badge variant='destructive'>{t('outOfStock')}</Badge>
+		<Badge variant='destructive'>
+			<Ban />
+			{t('outOfStock')}
+		</Badge>
 	)
 
 	return (
@@ -69,7 +77,7 @@ const ProductDetailsPage = async ({
 						<div className='flex flex-col gap-2 sm:flex-row sm:items-center'>
 							<ProductPrice
 								value={product.price}
-								className='w-fit rounded-full bg-green-100 px-5 py-2 font-semibold text-green-700'
+								className='w-fit rounded-full bg-success/10 px-5 py-2 font-semibold text-success'
 							/>
 							{stockBadge}
 						</div>
@@ -96,13 +104,14 @@ const ProductDetailsPage = async ({
 							</div>
 							<AddToCart
 								cart={cart}
+								stock={product.stock}
 								item={{
 									productId: product.id,
 									name: product.name,
 									slug: product.slug,
 									price: product.price,
 									qty: 1,
-									image: product.images![0],
+									image: product.images[0] ?? PRODUCT_PLACEHOLDER_IMAGE,
 								}}
 							/>
 						</CardContent>

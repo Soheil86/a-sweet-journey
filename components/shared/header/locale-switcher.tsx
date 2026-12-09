@@ -2,7 +2,6 @@
 import { useTransition } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useParams } from 'next/navigation'
-import { Languages } from 'lucide-react'
 import {
 	DropdownMenu,
 	DropdownMenuCheckboxItem,
@@ -15,6 +14,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { usePathname, useRouter } from '@/i18n/navigation'
 import { routing, type Locale } from '@/i18n/routing'
+import { LocaleFlag } from './flags'
 
 const LocaleSwitcher = () => {
 	const t = useTranslations('LocaleSwitcher')
@@ -47,7 +47,8 @@ const LocaleSwitcher = () => {
 					/>
 				}
 			>
-				<Languages /> {locale.toUpperCase()}
+				<LocaleFlag locale={locale as Locale} />
+				{locale.toUpperCase()}
 			</DropdownMenuTrigger>
 			<DropdownMenuContent>
 				<DropdownMenuGroup>
@@ -59,7 +60,11 @@ const LocaleSwitcher = () => {
 						key={cur}
 						checked={locale === cur}
 						onClick={() => changeLocale(cur)}
+						className='gap-2'
 					>
+						{/* The flag helps find the language; the name (in its own
+						    language: "Deutsch", "English") makes it unambiguous */}
+						<LocaleFlag locale={cur} />
 						{t('locale', { locale: cur })}
 					</DropdownMenuCheckboxItem>
 				))}

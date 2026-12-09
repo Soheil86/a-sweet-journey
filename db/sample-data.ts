@@ -26,12 +26,23 @@ const sampleData = {
 			category: 'Torten',
 			description:
 				'Luftiger Biskuit mit Safrancreme, gerösteten Pistazien und Rosenblüten. Ø 20 cm.',
-			images: [
-				'/images/sample-products/safran-torte-1.jpg',
-				'/images/sample-products/safran-torte-2.jpg',
-			],
+			images: ['/images/sample-products/safran-pistazien-torte-1.jpg'],
 			price: 45.0,
 			rating: 4,
+			numReviews: 0,
+			stock: 5,
+			isFeatured: true,
+		},
+		{
+			// Placeholder name, description and price: replace with the real ones
+			name: 'Schokoladentorte mit Blüten',
+			slug: 'schokoladentorte-mit-blueten',
+			category: 'Torten',
+			description:
+				'Saftige Schokoladentorte mit Schokoladenglasur, verziert mit kleinen Blüten. Ø 20 cm.',
+			images: ['/images/sample-products/schokoladentorte-1.jpg'],
+			price: 38.0,
+			rating: 0,
 			numReviews: 0,
 			stock: 5,
 			isFeatured: true,
@@ -42,10 +53,8 @@ const sampleData = {
 			category: 'Gebäck',
 			description:
 				'Saftige Kardamom-Cupcakes mit leichtem Rosenwasser-Frosting und Pistaziensplittern.',
-			images: [
-				'/images/sample-products/cupcakes-1.jpg',
-				'/images/sample-products/cupcakes-2.jpg',
-			],
+			// No photo yet: the branded placeholder (replace with real photos)
+			images: ['/images/placeholder-product.jpg'],
 			price: 24.0,
 			rating: 0,
 			numReviews: 0,
@@ -58,10 +67,8 @@ const sampleData = {
 			category: 'Gebäck',
 			description:
 				'Klassische persische Reismehlkekse mit Rosenwasser und Mohn, die auf der Zunge zergehen.',
-			images: [
-				'/images/sample-products/nan-e-berenji-1.jpg',
-				'/images/sample-products/nan-e-berenji-2.jpg',
-			],
+			// No photo yet: the branded placeholder (replace with real photos)
+			images: ['/images/placeholder-product.jpg'],
 			price: 12.0,
 			rating: 0,
 			numReviews: 0,
@@ -74,10 +81,8 @@ const sampleData = {
 			category: 'Geschenkboxen',
 			description:
 				'Feine persische Baklava nach Yazd-Art mit Mandeln, Pistazien und Rosenwasser – ideal als Mitbringsel.',
-			images: [
-				'/images/sample-products/baklava-1.jpg',
-				'/images/sample-products/baklava-2.jpg',
-			],
+			// No photo yet: the branded placeholder (replace with real photos)
+			images: ['/images/placeholder-product.jpg'],
 			price: 18.0,
 			rating: 0,
 			numReviews: 0,
@@ -90,10 +95,8 @@ const sampleData = {
 			category: 'Gebäck',
 			description:
 				'Weiche persische Rosinenkekse mit einem Hauch Vanille – perfekt zum Tee.',
-			images: [
-				'/images/sample-products/keshmeshi-1.jpg',
-				'/images/sample-products/keshmeshi-2.jpg',
-			],
+			// No photo yet: the branded placeholder (replace with real photos)
+			images: ['/images/placeholder-product.jpg'],
 			price: 10.0,
 			rating: 0,
 			numReviews: 0,
@@ -107,8 +110,9 @@ const sampleData = {
 			description:
 				'Knusprige Mini-Tartes mit Safran-Vanillecreme und frischen Früchten.',
 			images: [
-				'/images/sample-products/mini-tartes-1.jpg',
-				'/images/sample-products/mini-tartes-2.jpg',
+				'/images/sample-products/mini-tartes-3.jpg',
+				'/images/sample-products/safran-torte-2.jpg',
+				'/images/sample-products/safran-torte-1.jpg',
 			],
 			price: 22.0,
 			rating: 0,

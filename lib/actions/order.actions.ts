@@ -143,6 +143,30 @@ export async function getOrderById(orderId: string) {
 	}
 }
 
+// The signed-in user's orders, newest first, with only what the list shows.
+// Empty for signed-out callers (server actions can be called by anyone).
+export async function getMyOrders() {
+	const session = await auth()
+	const userId = session?.user?.id
+	if (!userId) return []
+
+	const orders = await prisma.order.findMany({
+		where: { userId },
+		orderBy: { createdAt: 'desc' },
+		select: {
+			id: true,
+			createdAt: true,
+			totalPrice: true,
+			isPaid: true,
+			paidAt: true,
+			isDelivered: true,
+			deliveredAt: true,
+		},
+	})
+
+	return orders.map((order) => ({ ...order, totalPrice: order.totalPrice.toNumber() }))
+}
+
 // ---------------------------------------------------------------------------
 // PayPal payment
 // ---------------------------------------------------------------------------

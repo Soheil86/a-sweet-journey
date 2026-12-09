@@ -8,7 +8,9 @@
 		"cart": "Cart",
 		"signIn": "Sign In",
 		"signOut": "Sign Out",
-		"userMenu": "Account menu"
+		"userMenu": "Account menu",
+		"myOrders": "My Orders",
+		"cartWithCount": "Cart, {count, plural, =0 {empty} one {# item} other {# items}}"
 	},
 	"ModeToggle": {
 		"appearance": "Appearance",
@@ -21,7 +23,16 @@
 		"locale": "{locale, select, en {English} de {Deutsch} other {Unknown}}"
 	},
 	"Footer": {
-		"rights": "{year} {appName}. All Rights Reserved"
+		"rights": "© {year} {appName}. All rights reserved.",
+		"tagline": "Sweet treats from our kitchen to your table.",
+		"instagram": "Follow us on Instagram",
+		"shop": "Shop",
+		"help": "Help",
+		"legal": "Legal",
+		"allProducts": "All products",
+		"cart": "Cart",
+		"myOrders": "My Orders",
+		"weAccept": "We accept"
 	},
 	"Home": {
 		"newestArrivals": "Newest Arrivals"
@@ -40,7 +51,6 @@
 		"description": "Description",
 		"price": "Price",
 		"status": "Status",
-		"addToCart": "Add to Cart",
 		"ratingLabel": "{rating} out of 5 stars",
 		"backToShop": "Back to shop"
 	},
@@ -208,6 +218,50 @@
 			"alreadyPaid": "This order has already been paid",
 			"notPayPal": "This order is not paid with PayPal",
 			"paymentFailed": "The payment could not be completed. Please try again.",
+			"unknown": "Something went wrong. Please try again."
+		}
+	},
+	"Info": {
+		"comingSoon": "We are preparing this page. In the meantime, you can reach us on Instagram.",
+		"pages": {
+			"shipping": "Shipping & Delivery",
+			"contact": "Contact",
+			"imprint": "Imprint",
+			"privacy": "Privacy Policy",
+			"terms": "Terms & Conditions",
+			"withdrawal": "Right of Withdrawal"
+		}
+	},
+	"Orders": {
+		"title": "My Orders",
+		"empty": "You haven't ordered anything yet.",
+		"goShopping": "Start shopping",
+		"order": "Order",
+		"date": "Date",
+		"payment": "Payment",
+		"delivery": "Delivery",
+		"total": "Total",
+		"details": "Details",
+		"notPaid": "Not paid",
+		"notDelivered": "Not delivered"
+	},
+	"CartActions": {
+		"addToCart": "Add to cart",
+		"outOfStock": "Out of stock",
+		"goToCart": "Go to cart",
+		"addOne": "Add one",
+		"removeOne": "Remove one",
+		"maxReached": "Only {stock} available",
+		"toast": {
+			"added": "{name} added to cart",
+			"updated": "{name} updated in cart",
+			"removed": "{name} removed from cart"
+		},
+		"errors": {
+			"noSession": "Your cart could not be loaded. Please reload the page.",
+			"productNotFound": "This product is no longer available.",
+			"itemNotFound": "This item is no longer in your cart.",
+			"notEnoughStock": "Sorry, there are not enough of these in stock.",
 			"unknown": "Something went wrong. Please try again."
 		}
 	}

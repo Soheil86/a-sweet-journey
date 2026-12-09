@@ -22,7 +22,14 @@ const ModeToggle = () => {
 	// The theme is only known in the browser, so wait until mounted
 	useEffect(() => setMounted(true), [])
 
-	if (!mounted) return null
+	// Until then, an invisible button of the same size, so the header doesn't jump
+	if (!mounted) {
+		return (
+			<Button variant='ghost' disabled aria-hidden tabIndex={-1}>
+				<SunMoon className='opacity-0' />
+			</Button>
+		)
+	}
 
 	return (
 		<DropdownMenu>
@@ -30,6 +37,7 @@ const ModeToggle = () => {
 				render={
 					<Button
 						variant='ghost'
+						aria-label={t('appearance')}
 						className='focus-visible:ring-0 focus-visible:ring-offset-0'
 					/>
 				}

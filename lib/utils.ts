@@ -1,5 +1,10 @@
 export { cn } from 'cn'
 
+// A short, readable order number: the last 8 characters of the id, e.g. "74375653"
+export function formatOrderNumber(orderId: string): string {
+	return orderId.slice(-8).toUpperCase()
+}
+
 // Format number with decimal places
 
 export function formatNumberWithDecimal(num: number): string {

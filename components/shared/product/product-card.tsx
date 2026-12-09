@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl'
 import { Card, CardContent } from '@/components/ui/card'
 import { Link } from '@/i18n/navigation'
 import type { Product } from '@/types'
+import { PRODUCT_PLACEHOLDER_IMAGE } from '@/lib/constants'
 import ProductPrice from './product-price'
 
 const ProductCard = ({ product }: { product: Product }) => {
@@ -15,7 +16,7 @@ const ProductCard = ({ product }: { product: Product }) => {
 			{/* Image link is hidden from keyboard/screen readers: the name link below goes to the same page */}
 			<Link href={href} tabIndex={-1} aria-hidden='true'>
 				<Image
-					src={product.images[0]}
+					src={product.images[0] ?? PRODUCT_PLACEHOLDER_IMAGE}
 					alt={product.name}
 					width={300}
 					height={300}

@@ -1,6 +1,14 @@
 import Image from 'next/image'
 import { useFormatter, useTranslations, type Messages } from 'next-intl'
-import { Banknote, CreditCard, MapPin, Wallet, type LucideIcon } from 'lucide-react'
+import {
+	Banknote,
+	CircleCheck,
+	Clock,
+	CreditCard,
+	MapPin,
+	Wallet,
+	type LucideIcon,
+} from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { cn } from '@/lib/utils'
 import { CURRENCY } from '@/lib/constants'
@@ -199,3 +207,17 @@ export const OrderSummaryCard = ({
 		</Card>
 	)
 }
+
+// A small "done" (green, with date) or "pending" (amber) label,
+// e.g. for paid and delivered in the orders list
+export const StatusPill = ({ doneLabel, pendingLabel }: { doneLabel?: string; pendingLabel: string }) => (
+	<span
+		className={cn(
+			'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap',
+			doneLabel ? 'bg-success/10 text-success' : 'bg-warning/10 text-warning',
+		)}
+	>
+		{doneLabel ? <CircleCheck className='size-3.5' /> : <Clock className='size-3.5' />}
+		{doneLabel ?? pendingLabel}
+	</span>
+)

@@ -1,50 +1,38 @@
+import { useTranslations } from 'next-intl'
+import { EllipsisVertical } from 'lucide-react'
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
 import ModeToggle from './mode-toggle'
 import LocaleSwitcher from './locale-switcher'
-import { EllipsisVertical, ShoppingCart } from 'lucide-react'
-import { Link } from '@/i18n/navigation'
-import { useTranslations } from 'next-intl'
-import {
-	Sheet,
-	SheetContent,
-	SheetTitle,
-	SheetTrigger,
-} from '@/components/ui/sheet'
+import CartButton from './cart-button'
 import UserButton from './user-button'
 
 const Menu = () => {
 	const t = useTranslations('Header')
 
 	return (
-		<div className='flex justify-end gap-3'>
-			<nav className='hidden md:flex w-full max-w-sm gap-1'>
+		<div className='flex items-center justify-end gap-1'>
+			{/* Wide screens: everything in one row */}
+			<nav className='hidden items-center gap-1 md:flex'>
 				<LocaleSwitcher />
 				<ModeToggle />
-				<Button
-					variant='ghost'
-					nativeButton={false}
-					render={<Link href='/cart' />}
-				>
-					<ShoppingCart /> {t('cart')}
-				</Button>
+				<CartButton />
 				<UserButton />
 			</nav>
-			<nav className='md:hidden'>
+
+			{/* Phones: the cart stays visible (one tap away), the rest is in the menu */}
+			<nav className='flex items-center gap-1 md:hidden'>
+				<CartButton />
 				<Sheet>
-					<SheetTrigger className='align-middle'>
+					<SheetTrigger
+						render={<Button variant='ghost' size='icon' aria-label={t('menu')} />}
+					>
 						<EllipsisVertical />
 					</SheetTrigger>
-					<SheetContent className='flex flex-col items-start px-6 pt-4 gap-3'>
+					<SheetContent className='flex flex-col items-start gap-3 px-6 pt-4'>
 						<SheetTitle>{t('menu')}</SheetTitle>
 						<LocaleSwitcher />
 						<ModeToggle />
-						<Button
-							variant='ghost'
-							nativeButton={false}
-							render={<Link href='/cart' />}
-						>
-							<ShoppingCart /> {t('cart')}
-						</Button>
 						<UserButton />
 					</SheetContent>
 				</Sheet>

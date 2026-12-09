@@ -8,7 +8,9 @@
 		"cart": "Warenkorb",
 		"signIn": "Anmelden",
 		"signOut": "Abmelden",
-		"userMenu": "Kontomenü"
+		"userMenu": "Kontomenü",
+		"myOrders": "Meine Bestellungen",
+		"cartWithCount": "Warenkorb, {count, plural, =0 {leer} one {# Artikel} other {# Artikel}}"
 	},
 	"ModeToggle": {
 		"appearance": "Darstellung",
@@ -21,7 +23,16 @@
 		"locale": "{locale, select, en {English} de {Deutsch} other {Unbekannt}}"
 	},
 	"Footer": {
-		"rights": "{year} {appName}. Alle Rechte vorbehalten"
+		"rights": "© {year} {appName}. Alle Rechte vorbehalten.",
+		"tagline": "Süße Leckereien aus unserer Küche auf deinen Tisch.",
+		"instagram": "Folge uns auf Instagram",
+		"shop": "Shop",
+		"help": "Hilfe",
+		"legal": "Rechtliches",
+		"allProducts": "Alle Produkte",
+		"cart": "Warenkorb",
+		"myOrders": "Meine Bestellungen",
+		"weAccept": "Wir akzeptieren"
 	},
 	"Home": {
 		"newestArrivals": "Neuheiten"
@@ -40,7 +51,6 @@
 		"description": "Beschreibung",
 		"price": "Preis",
 		"status": "Status",
-		"addToCart": "In den Warenkorb",
 		"ratingLabel": "{rating} von 5 Sternen",
 		"backToShop": "Zurück zum Shop"
 	},
@@ -208,6 +218,50 @@
 			"alreadyPaid": "Diese Bestellung wurde bereits bezahlt",
 			"notPayPal": "Diese Bestellung wird nicht mit PayPal bezahlt",
 			"paymentFailed": "Die Zahlung konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
+			"unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+		}
+	},
+	"Info": {
+		"comingSoon": "Diese Seite ist in Vorbereitung. Bis dahin erreichst du uns auf Instagram.",
+		"pages": {
+			"shipping": "Versand & Lieferung",
+			"contact": "Kontakt",
+			"imprint": "Impressum",
+			"privacy": "Datenschutzerklärung",
+			"terms": "AGB",
+			"withdrawal": "Widerrufsbelehrung"
+		}
+	},
+	"Orders": {
+		"title": "Meine Bestellungen",
+		"empty": "Du hast noch nichts bestellt.",
+		"goShopping": "Jetzt einkaufen",
+		"order": "Bestellung",
+		"date": "Datum",
+		"payment": "Zahlung",
+		"delivery": "Lieferung",
+		"total": "Gesamt",
+		"details": "Details",
+		"notPaid": "Nicht bezahlt",
+		"notDelivered": "Nicht geliefert"
+	},
+	"CartActions": {
+		"addToCart": "In den Warenkorb",
+		"outOfStock": "Ausverkauft",
+		"goToCart": "Zum Warenkorb",
+		"addOne": "Eins mehr",
+		"removeOne": "Eins weniger",
+		"maxReached": "Nur {stock} verfügbar",
+		"toast": {
+			"added": "{name} wurde in den Warenkorb gelegt",
+			"updated": "{name} im Warenkorb aktualisiert",
+			"removed": "{name} aus dem Warenkorb entfernt"
+		},
+		"errors": {
+			"noSession": "Dein Warenkorb konnte nicht geladen werden. Bitte lade die Seite neu.",
+			"productNotFound": "Dieses Produkt ist nicht mehr verfügbar.",
+			"itemNotFound": "Dieser Artikel ist nicht mehr in deinem Warenkorb.",
+			"notEnoughStock": "Leider ist nicht genug davon auf Lager.",
 			"unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
 		}
 	}

@@ -29,6 +29,7 @@ import {
 // "−" button: removes one of this item from the cart
 const RemoveButton = ({ item, label }: { item: CartItem; label: string }) => {
 	const [isPending, startTransition] = useTransition()
+	const tActions = useTranslations('CartActions')
 
 	return (
 		<Button
@@ -40,7 +41,7 @@ const RemoveButton = ({ item, label }: { item: CartItem; label: string }) => {
 				startTransition(async () => {
 					const res = await removeItemFromCart(item.productId)
 					if (!res.success) {
-						toast.add({ type: 'error', description: res.message })
+						toast.add({ type: 'error', description: tActions(`errors.${res.message}`) })
 					}
 				})
 			}
@@ -57,6 +58,7 @@ const RemoveButton = ({ item, label }: { item: CartItem; label: string }) => {
 // "+" button: adds one more of this item to the cart
 const AddButton = ({ item, label }: { item: CartItem; label: string }) => {
 	const [isPending, startTransition] = useTransition()
+	const tActions = useTranslations('CartActions')
 
 	return (
 		<Button
@@ -68,7 +70,7 @@ const AddButton = ({ item, label }: { item: CartItem; label: string }) => {
 				startTransition(async () => {
 					const res = await addItemToCart({ ...item, qty: 1 })
 					if (!res.success) {
-						toast.add({ type: 'error', description: res.message })
+						toast.add({ type: 'error', description: tActions(`errors.${res.message}`) })
 					}
 				})
 			}

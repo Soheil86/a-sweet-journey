@@ -3,12 +3,20 @@ import { useState } from 'react'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
+import { PRODUCT_PLACEHOLDER_IMAGE } from '@/lib/constants'
 
-const ProductImages = ({ images, name }: { images: string[]; name: string }) => {
+const ProductImages = ({
+	images: productImages,
+	name,
+}: {
+	images: string[]
+	name: string
+}) => {
 	const t = useTranslations('ProductImages')
 	const [current, setCurrent] = useState(0)
 
-	if (images.length === 0) return null
+	// No photo yet: show the branded placeholder instead of nothing
+	const images = productImages.length > 0 ? productImages : [PRODUCT_PLACEHOLDER_IMAGE]
 
 	return (
 		<div className='space-y-4'>

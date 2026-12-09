@@ -1,7 +1,7 @@
 import { useFormatter, useTranslations } from 'next-intl'
 import { CircleCheck, Clock } from 'lucide-react'
 import type { Order } from '@/types'
-import { cn } from '@/lib/utils'
+import { cn, formatOrderNumber } from '@/lib/utils'
 import {
 	type MethodName,
 	OrderItemsTable,
@@ -86,8 +86,7 @@ const OrderDetailsTable = ({
 	const formatDate = (date: Date) =>
 		format.dateTime(date, { dateStyle: 'medium', timeStyle: 'short' })
 
-	// Short, readable order number: the last 8 characters of the id
-	const orderNumber = order.id.slice(-8).toUpperCase()
+	const orderNumber = formatOrderNumber(order.id)
 
 	return (
 		<div className='flex flex-col gap-6'>
