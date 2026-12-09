@@ -42,7 +42,7 @@ const Footer = () => {
 	const currentYear = new Date().getFullYear()
 
 	return (
-		<footer className='mt-12 border-t bg-muted/50'>
+		<footer className='mt-12 border-t bg-muted/50 dark:bg-card'>
 			<div className='wrapper grid grid-cols-2 gap-x-6 gap-y-10 py-10 lg:grid-cols-[2fr_1fr_1fr_1fr]'>
 				{/* Brand: logo, one sentence, Instagram (full width until the 4-column layout) */}
 				<div className='col-span-2 flex flex-col gap-4 lg:col-span-1'>
@@ -83,7 +83,20 @@ const Footer = () => {
 			{/* Bottom line: copyright and the payment methods we accept */}
 			<div className='border-t'>
 				<div className='wrapper flex flex-col items-center justify-between gap-3 py-5 text-sm text-muted-foreground sm:flex-row'>
-					<p>{t('rights', { year: currentYear, appName: APP_NAME })}</p>
+					<div className='flex flex-col items-center gap-1 sm:items-start'>
+						<p>{t('rights', { year: currentYear, appName: APP_NAME })}</p>
+						{/* German price rules: say once for the whole shop that prices include
+						    VAT and that shipping comes on top (covers the product cards too) */}
+						<p className='text-xs'>
+							{t.rich('prices', {
+								shipping: (chunks) => (
+									<Link href='/info/shipping' className='underline hover:text-foreground'>
+										{chunks}
+									</Link>
+								),
+							})}
+						</p>
+					</div>
 					<div className='flex flex-wrap items-center justify-center gap-2'>
 						<span>{t('weAccept')}</span>
 						{PAYMENT_METHODS.map((method) => (

@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { cn } from '@/lib/utils'
-import { CURRENCY } from '@/lib/constants'
+import { CURRENCY, TAX_RATE } from '@/lib/constants'
 import type { OrderItem, ShippingAddress } from '@/types'
 import ProductPrice from '@/components/shared/product/product-price'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -164,6 +164,18 @@ export const SummaryRow = ({
 	</div>
 )
 
+// The VAT contained in the total, as a small line under it ("incl. 7% VAT  3,14 €").
+// Prices include VAT, so this is information only: it is not added to the total.
+export const VatRow = ({ label, value }: { label: string; value: number }) => (
+	<div className='-mt-2 flex items-baseline justify-between gap-2 text-xs text-muted-foreground'>
+		<span>{label}</span>
+		<ProductPrice plain value={value} />
+	</div>
+)
+
+// "7 %" / "7%" in the reader's language
+export const useVatRate = () => useFormatter().number(TAX_RATE, { style: 'percent' })
+
 // Shipping price, or a green "Free" when it costs nothing
 export const ShippingPrice = ({ value, freeLabel }: { value: number; freeLabel: string }) =>
 	value === 0 ? (
@@ -173,7 +185,7 @@ export const ShippingPrice = ({ value, freeLabel }: { value: number; freeLabel: 
 	)
 
 // The "Order Summary" card. `children` goes under the total (e.g. a button).
-// Same rows in the same order as the cart: subtotal, shipping, tax, total.
+// Same rows in the same order as the cart: subtotal, shipping, total (incl. VAT).
 export const OrderSummaryCard = ({
 	prices,
 	children,
@@ -182,6 +194,7 @@ export const OrderSummaryCard = ({
 	children?: React.ReactNode
 }) => {
 	const t = useTranslations('PlaceOrder')
+	const vatRate = useVatRate()
 
 	return (
 		<Card>
@@ -195,13 +208,11 @@ export const OrderSummaryCard = ({
 				<SummaryRow label={t('shipping')}>
 					<ShippingPrice value={prices.shippingPrice} freeLabel={t('free')} />
 				</SummaryRow>
-				<SummaryRow label={t('tax')}>
-					<ProductPrice plain value={prices.taxPrice} />
-				</SummaryRow>
 				<div className='my-1 border-t' />
 				<SummaryRow label={t('total')} isTotal>
 					<ProductPrice plain value={prices.totalPrice} />
 				</SummaryRow>
+				<VatRow label={t('vatIncluded', { rate: vatRate })} value={prices.taxPrice} />
 				{children}
 			</CardContent>
 		</Card>

@@ -3,6 +3,7 @@ import { ShoppingCart } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { Button } from '@/components/ui/button'
 import { getMyCart } from '@/lib/actions/cart.actions'
+import { cn } from '@/lib/utils'
 
 // The cart link with a small badge showing how many items are in the cart.
 // Server component: the count is read on the server, so it is right on first
@@ -21,7 +22,8 @@ const CartButton = async () => {
 			nativeButton={false}
 			render={<Link href='/cart' aria-label={t('cartWithCount', { count })} />}
 		>
-			<span className='relative'>
+			{/* mr: room for the badge, so it doesn't cover the word "Cart" */}
+			<span className={cn('relative', count > 0 && 'mr-1.5')}>
 				<ShoppingCart />
 				{count > 0 && (
 					<span

@@ -32,7 +32,8 @@
 		"allProducts": "Alle Produkte",
 		"cart": "Warenkorb",
 		"myOrders": "Meine Bestellungen",
-		"weAccept": "Wir akzeptieren"
+		"weAccept": "Wir akzeptieren",
+		"prices": "Alle Preise inkl. MwSt., zzgl. <shipping>Versand</shipping>"
 	},
 	"Home": {
 		"newestArrivals": "Neuheiten"
@@ -52,7 +53,9 @@
 		"price": "Preis",
 		"status": "Status",
 		"ratingLabel": "{rating} von 5 Sternen",
-		"backToShop": "Zurück zum Shop"
+		"backToShop": "Zurück zum Shop",
+		"vatIncluded": "inkl. MwSt.",
+		"plusShipping": "zzgl. Versand"
 	},
 	"ProductImages": {
 		"imageAlt": "{name} – Bild {index} von {total}",
@@ -115,11 +118,12 @@
 		"orderSummary": "Bestellübersicht",
 		"shipping": "Versand",
 		"free": "Kostenlos",
-		"tax": "Steuer",
 		"total": "Gesamt",
 		"freeShippingHint": "Noch {amount} bis zum kostenlosen Versand",
 		"freeShippingReached": "Dein Versand ist kostenlos!",
-		"each": "{price} pro Stück"
+		"each": "{price} pro Stück",
+		"vatIncluded": "inkl. {rate} MwSt.",
+		"items": "Artikel ({count})"
 	},
 	"ShippingAddress": {
 		"title": "Lieferadresse",
@@ -177,7 +181,6 @@
 		"item": "Artikel",
 		"quantity": "Menge",
 		"itemsPrice": "Zwischensumme",
-		"tax": "Steuer",
 		"shipping": "Versand",
 		"total": "Gesamt",
 		"placeOrder": "Bestellung aufgeben",
@@ -192,7 +195,8 @@
 			"unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
 		},
 		"free": "Kostenlos",
-		"each": "{price} pro Stück"
+		"each": "{price} pro Stück",
+		"vatIncluded": "inkl. {rate} MwSt."
 	},
 	"OrderDetails": {
 		"title": "Bestelldetails",

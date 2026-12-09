@@ -17,6 +17,7 @@ import {
 	TableCell,
 } from '@/components/ui/table'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import QuantityStepper, { stepperButton } from '@/components/shared/quantity-stepper'
 import { CURRENCY, FREE_SHIPPING_THRESHOLD } from '@/lib/constants'
 import ProductPrice from '@/components/shared/product/product-price'
 import {
@@ -24,6 +25,8 @@ import {
 	LineTotal,
 	ShippingPrice,
 	SummaryRow,
+	useVatRate,
+	VatRow,
 } from '@/components/shared/order/order-parts'
 
 // "−" button: removes one of this item from the cart
@@ -34,7 +37,9 @@ const RemoveButton = ({ item, label }: { item: CartItem; label: string }) => {
 	return (
 		<Button
 			type='button'
-			variant='outline'
+			variant='ghost'
+			size='icon'
+			className={stepperButton}
 			disabled={isPending}
 			aria-label={label}
 			onClick={() =>
@@ -63,7 +68,9 @@ const AddButton = ({ item, label }: { item: CartItem; label: string }) => {
 	return (
 		<Button
 			type='button'
-			variant='outline'
+			variant='ghost'
+			size='icon'
+			className={stepperButton}
 			disabled={isPending}
 			aria-label={label}
 			onClick={() =>
@@ -87,12 +94,13 @@ const AddButton = ({ item, label }: { item: CartItem; label: string }) => {
 const CartTable = ({ cart }: { cart?: Cart }) => {
 	const t = useTranslations('Cart')
 	const format = useFormatter()
+	const vatRate = useVatRate()
 	const router = useRouter()
 	const [isPending, startTransition] = useTransition()
 
 	return (
 		<>
-			<h1 className='py-4 h2-bold'>{t('title')}</h1>
+			<h1 className='h2-bold mb-6'>{t('title')}</h1>
 			{!cart || cart.items.length === 0 ? (
 				<div>
 					{t('empty')}{' '}
@@ -102,45 +110,55 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
 				</div>
 			) : (
 				<div className='grid gap-6 md:grid-cols-4'>
-					<div className='overflow-x-auto md:col-span-3'>
-						<Table>
-							<TableHeader>
-								<TableRow>
-									<TableHead>{t('item')}</TableHead>
-									<TableHead className='text-center'>{t('quantity')}</TableHead>
-									<TableHead className='text-right'>{t('total')}</TableHead>
-								</TableRow>
-							</TableHeader>
-							<TableBody>
-								{cart.items.map((item) => (
-									<TableRow key={item.productId}>
-										<TableCell>
-											<ItemLink item={item} />
-										</TableCell>
-										<TableCell>
-											<div className='flex-center gap-2'>
-												<RemoveButton item={item} label={t('removeOne')} />
-												<span className='w-6 text-center tabular-nums'>{item.qty}</span>
-												<AddButton item={item} label={t('addOne')} />
-											</div>
-										</TableCell>
-										<TableCell className='text-right'>
-											<LineTotal
-												price={item.price}
-												qty={item.qty}
-												eachLabel={t('each', {
-													price: format.number(item.price, {
-														style: 'currency',
-														currency: CURRENCY,
-													}),
-												})}
-											/>
-										</TableCell>
+					{/* The items in a card, like on the place order and order pages */}
+					<Card className='md:col-span-3 md:self-start'>
+						<CardHeader>
+							<CardTitle className='text-lg font-semibold'>
+								{t('items', { count: cart.items.reduce((a, c) => a + c.qty, 0) })}
+							</CardTitle>
+						</CardHeader>
+						<CardContent className='overflow-x-auto'>
+							<Table>
+								<TableHeader>
+									<TableRow>
+										<TableHead>{t('item')}</TableHead>
+										<TableHead className='text-center'>{t('quantity')}</TableHead>
+										<TableHead className='text-right'>{t('total')}</TableHead>
 									</TableRow>
-								))}
-							</TableBody>
-						</Table>
-					</div>
+								</TableHeader>
+								<TableBody>
+									{cart.items.map((item) => (
+										<TableRow key={item.productId}>
+											<TableCell>
+												<ItemLink item={item} />
+											</TableCell>
+											<TableCell>
+												<div className='flex justify-center'>
+													<QuantityStepper
+														qty={item.qty}
+														decrease={<RemoveButton item={item} label={t('removeOne')} />}
+														increase={<AddButton item={item} label={t('addOne')} />}
+													/>
+												</div>
+											</TableCell>
+											<TableCell className='text-right'>
+												<LineTotal
+													price={item.price}
+													qty={item.qty}
+													eachLabel={t('each', {
+														price: format.number(item.price, {
+															style: 'currency',
+															currency: CURRENCY,
+														}),
+													})}
+												/>
+											</TableCell>
+										</TableRow>
+									))}
+								</TableBody>
+							</Table>
+						</CardContent>
+					</Card>
 					{/* Order summary: stays in view while scrolling on wider screens */}
 					<div className='md:sticky md:top-6 md:self-start'>
 						<Card>
@@ -158,13 +176,11 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
 								<SummaryRow label={t('shipping')}>
 									<ShippingPrice value={cart.shippingPrice} freeLabel={t('free')} />
 								</SummaryRow>
-								<SummaryRow label={t('tax')}>
-									<ProductPrice plain value={cart.taxPrice} />
-								</SummaryRow>
 								<div className='my-1 border-t' />
 								<SummaryRow label={t('total')} isTotal>
 									<ProductPrice plain value={cart.totalPrice} />
 								</SummaryRow>
+								<VatRow label={t('vatIncluded', { rate: vatRate })} value={cart.taxPrice} />
 
 								{/* How far the cart is from free shipping */}
 								<div className='flex flex-col gap-2 rounded-lg bg-muted p-3 text-sm'>
@@ -186,7 +202,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
 										aria-valuemin={0}
 										aria-valuemax={FREE_SHIPPING_THRESHOLD}
 										aria-valuenow={Math.min(cart.itemsPrice, FREE_SHIPPING_THRESHOLD)}
-										className='h-1.5 overflow-hidden rounded-full bg-background'
+										className='h-1.5 overflow-hidden rounded-full bg-foreground/10'
 									>
 										<div
 											className='h-full rounded-full bg-primary transition-all'

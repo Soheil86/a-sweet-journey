@@ -12,6 +12,7 @@ import {
 import { useRouter } from '@/i18n/navigation'
 import { toast } from '@/components/ui/toast'
 import { Button } from '@/components/ui/button'
+import QuantityStepper, { stepperButton } from '@/components/shared/quantity-stepper'
 
 // "Add to cart" on the product page. Once the product is in the cart it turns
 // into − qty + buttons. `stock` limits how many can be added: sold out shows a
@@ -79,35 +80,36 @@ const AddToCart = ({
 
 		return (
 			<div className='flex flex-col gap-2'>
-				<div className='flex items-center gap-2'>
-					<Button
-						type='button'
-						variant='outline'
-						onClick={handleRemoveFromCart}
-						disabled={isPending}
-						aria-label={t('removeOne')}
-					>
-						{isPending ? (
-							<Loader className='size-4 animate-spin' />
-						) : (
-							<Minus className='size-4' />
-						)}
-					</Button>
-					<span className='w-8 text-center tabular-nums'>{existItem.qty}</span>
-					<Button
-						type='button'
-						variant='outline'
-						onClick={handleAddToCart}
-						disabled={isPending || reachedStock}
-						aria-label={t('addOne')}
-					>
-						{isPending ? (
-							<Loader className='size-4 animate-spin' />
-						) : (
-							<Plus className='size-4' />
-						)}
-					</Button>
-				</div>
+				<QuantityStepper
+					className='w-full justify-between'
+					qty={existItem.qty}
+					decrease={
+						<Button
+							type='button'
+							variant='ghost'
+							size='icon'
+							className={stepperButton}
+							onClick={handleRemoveFromCart}
+							disabled={isPending}
+							aria-label={t('removeOne')}
+						>
+							{isPending ? <Loader className='size-4 animate-spin' /> : <Minus className='size-4' />}
+						</Button>
+					}
+					increase={
+						<Button
+							type='button'
+							variant='ghost'
+							size='icon'
+							className={stepperButton}
+							onClick={handleAddToCart}
+							disabled={isPending || reachedStock}
+							aria-label={t('addOne')}
+						>
+							{isPending ? <Loader className='size-4 animate-spin' /> : <Plus className='size-4' />}
+						</Button>
+					}
+				/>
 				{reachedStock && (
 					<p className='text-xs text-muted-foreground'>{t('maxReached', { stock })}</p>
 				)}

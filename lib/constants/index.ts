@@ -7,6 +7,8 @@ export const CURRENCY = process.env.NEXT_PUBLIC_CURRENCY || 'EUR'
 // Orders with items worth at least this much ship for free (otherwise SHIPPING_PRICE)
 export const FREE_SHIPPING_THRESHOLD = 100
 export const SHIPPING_PRICE = 10
+// VAT included in all prices (7%: reduced German rate for food such as cakes)
+export const TAX_RATE = 0.07
 export const LATEST_PRODUCTS_LIMIT =
 	Number(process.env.LATEST_PRODUCTS_LIMIT) || 8
 

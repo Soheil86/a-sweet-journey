@@ -32,7 +32,8 @@
 		"allProducts": "All products",
 		"cart": "Cart",
 		"myOrders": "My Orders",
-		"weAccept": "We accept"
+		"weAccept": "We accept",
+		"prices": "All prices include VAT, plus <shipping>shipping</shipping>"
 	},
 	"Home": {
 		"newestArrivals": "Newest Arrivals"
@@ -52,7 +53,9 @@
 		"price": "Price",
 		"status": "Status",
 		"ratingLabel": "{rating} out of 5 stars",
-		"backToShop": "Back to shop"
+		"backToShop": "Back to shop",
+		"vatIncluded": "incl. VAT",
+		"plusShipping": "plus shipping"
 	},
 	"ProductImages": {
 		"imageAlt": "{name} – image {index} of {total}",
@@ -115,11 +118,12 @@
 		"orderSummary": "Order Summary",
 		"shipping": "Shipping",
 		"free": "Free",
-		"tax": "Tax",
 		"total": "Total",
 		"freeShippingHint": "Add {amount} more for free shipping",
 		"freeShippingReached": "You get free shipping!",
-		"each": "{price} each"
+		"each": "{price} each",
+		"vatIncluded": "incl. {rate} VAT",
+		"items": "Items ({count})"
 	},
 	"ShippingAddress": {
 		"title": "Shipping Address",
@@ -177,7 +181,6 @@
 		"item": "Item",
 		"quantity": "Quantity",
 		"itemsPrice": "Subtotal",
-		"tax": "Tax",
 		"shipping": "Shipping",
 		"total": "Total",
 		"placeOrder": "Place Order",
@@ -192,7 +195,8 @@
 			"unknown": "Something went wrong. Please try again."
 		},
 		"free": "Free",
-		"each": "{price} each"
+		"each": "{price} each",
+		"vatIncluded": "incl. {rate} VAT"
 	},
 	"OrderDetails": {
 		"title": "Order Details",

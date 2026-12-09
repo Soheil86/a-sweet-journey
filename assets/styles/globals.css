@@ -122,23 +122,23 @@
 .dark {
   --background: oklch(0.18 0.012 50); /* espresso */
   --foreground: oklch(0.95 0.015 75); /* cream */
-  --card: oklch(0.22 0.014 50);
+  --card: oklch(0.235 0.016 50); /* a clear step lighter than the page */
   --card-foreground: oklch(0.95 0.015 75);
-  --popover: oklch(0.22 0.014 50);
+  --popover: oklch(0.235 0.016 50);
   --popover-foreground: oklch(0.95 0.015 75);
   --primary: oklch(0.78 0.085 65); /* gold, like the dark-mode logo */
   --primary-foreground: oklch(0.2 0.02 50);
   --secondary: oklch(0.28 0.018 50);
   --secondary-foreground: oklch(0.95 0.015 75);
-  --muted: oklch(0.27 0.015 50);
-  --muted-foreground: oklch(0.72 0.025 70);
+  --muted: oklch(0.285 0.017 50); /* boxes inside cards (e.g. free-shipping hint) */
+  --muted-foreground: oklch(0.74 0.025 70);
   --accent: oklch(0.3 0.03 55);
   --accent-foreground: oklch(0.95 0.015 75);
   --destructive: oklch(0.704 0.191 22.216);
   --success: oklch(0.76 0.13 150);
   --warning: oklch(0.8 0.11 75);
-  --border: oklch(0.95 0.02 75 / 12%);
-  --input: oklch(0.95 0.02 75 / 16%);
+  --border: oklch(0.95 0.02 75 / 14%);
+  --input: oklch(0.95 0.02 75 / 20%);
   --ring: oklch(0.65 0.08 60);
   --chart-1: oklch(0.78 0.085 65);
   --chart-2: oklch(0.65 0.1 50);

@@ -81,6 +81,14 @@ const ProductDetailsPage = async ({
 							/>
 							{stockBadge}
 						</div>
+						{/* German shops must say next to the price that VAT is included
+						    and whether shipping comes on top */}
+						<p className='text-xs text-muted-foreground'>
+							{t('vatIncluded')},{' '}
+							<Link href='/info/shipping' className='underline hover:text-foreground'>
+								{t('plusShipping')}
+							</Link>
+						</p>
 					</div>
 					<div className='mt-10'>
 						<p className='font-semibold'>{t('description')}</p>

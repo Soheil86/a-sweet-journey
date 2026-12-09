@@ -8,12 +8,8 @@ import { auth } from '@/auth'
 import { prisma } from '@/db/prisma'
 import { Prisma } from '@/lib/generated/prisma/client'
 import { cartItemSchema, insertCartSchema } from '../validators'
-import { round2 } from '../utils'
-import {
-	FREE_SHIPPING_THRESHOLD,
-	PRODUCT_PLACEHOLDER_IMAGE,
-	SHIPPING_PRICE,
-} from '../constants'
+import { PRODUCT_PLACEHOLDER_IMAGE } from '../constants'
+import { calcPrice } from '../pricing'
 
 type CartError = keyof Messages['CartActions']['errors']
 
@@ -22,20 +18,6 @@ type CartError = keyof Messages['CartActions']['errors']
 export type CartActionResult =
 	| { success: true; message: 'added' | 'updated' | 'removed'; name: string }
 	| { success: false; message: CartError }
-
-// Calculate cart prices (plain numbers, as insertCartSchema expects)
-const calcPrice = (items: CartItem[]) => {
-	const itemsPrice = round2(
-		items.reduce((acc, item) => acc + item.price * item.qty, 0),
-	)
-	const shippingPrice = round2(
-		itemsPrice >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_PRICE,
-	)
-	const taxPrice = round2(0.15 * itemsPrice)
-	const totalPrice = round2(itemsPrice + taxPrice + shippingPrice)
-
-	return { itemsPrice, shippingPrice, taxPrice, totalPrice }
-}
 
 export async function addItemToCart(data: CartItem): Promise<CartActionResult> {
 	try {
@@ -135,16 +117,12 @@ export async function getMyCart() {
 
 	if (!cart) return undefined
 
-	// Prisma returns Decimal objects; convert them to plain numbers
-	// so the cart can be passed to any component (including Client Components)
-	return {
-		...cart,
-		items: cart.items as CartItem[],
-		itemsPrice: cart.itemsPrice.toNumber(),
-		totalPrice: cart.totalPrice.toNumber(),
-		shippingPrice: cart.shippingPrice.toNumber(),
-		taxPrice: cart.taxPrice.toNumber(),
-	}
+	// Plain numbers instead of Prisma's Decimal objects, so the cart can be
+	// passed to any component (including Client Components).
+	// Prices are recalculated from the items on every read, so a change in the
+	// price rules (e.g. the VAT rate) applies to existing carts right away
+	const items = cart.items as CartItem[]
+	return { ...cart, items, ...calcPrice(items) }
 }
 
 export async function removeItemFromCart(productId: string): Promise<CartActionResult> {
