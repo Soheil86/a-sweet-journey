@@ -98,7 +98,6 @@
 		"goShopping": "Go Shopping",
 		"item": "Item",
 		"quantity": "Quantity",
-		"price": "Price",
 		"subtotal": "Subtotal ({count, plural, one {# item} other {# items}})",
 		"checkout": "Proceed to Checkout",
 		"removeOne": "Remove one",
@@ -109,7 +108,8 @@
 		"tax": "Tax",
 		"total": "Total",
 		"freeShippingHint": "Add {amount} more for free shipping",
-		"freeShippingReached": "You get free shipping!"
+		"freeShippingReached": "You get free shipping!",
+		"each": "{price} each"
 	},
 	"ShippingAddress": {
 		"title": "Shipping Address",
@@ -166,8 +166,7 @@
 		"edit": "Edit",
 		"item": "Item",
 		"quantity": "Quantity",
-		"price": "Price",
-		"itemsPrice": "Items",
+		"itemsPrice": "Subtotal",
 		"tax": "Tax",
 		"shipping": "Shipping",
 		"total": "Total",
@@ -181,16 +180,23 @@
 			"outOfStock": "Some items are no longer available in this quantity. Please check your cart.",
 			"cartChanged": "Your cart has changed. Please check your order again.",
 			"unknown": "Something went wrong. Please try again."
-		}
+		},
+		"free": "Free",
+		"each": "{price} each"
 	},
 	"OrderDetails": {
 		"title": "Order Details",
 		"orderNumber": "Order #{id}",
 		"placedAt": "Placed on {date}",
-		"paidAt": "Paid on {date}",
-		"notPaid": "Not paid",
-		"deliveredAt": "Delivered on {date}",
-		"notDelivered": "Not delivered"
+		"copy": "Copy order number",
+		"copied": "Copied!",
+		"steps": {
+			"placed": "Placed",
+			"paid": "Paid",
+			"delivered": "Delivered"
+		},
+		"pending": "Pending",
+		"paidWith": "Paid with {method}. Thank you!"
 	},
 	"Payment": {
 		"paid": "Thank you! Your order has been paid.",

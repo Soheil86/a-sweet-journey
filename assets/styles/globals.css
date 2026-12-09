@@ -23,6 +23,8 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -96,6 +98,8 @@
   --accent: oklch(0.94 0.03 70); /* light cream highlight (hover, selected) */
   --accent-foreground: oklch(0.3 0.06 45);
   --destructive: oklch(0.577 0.245 27.325);
+  --success: oklch(0.52 0.12 150); /* done: paid, delivered, free shipping */
+  --warning: oklch(0.56 0.12 65); /* waiting: not paid / not delivered yet */
   --border: oklch(0.905 0.018 70);
   --input: oklch(0.88 0.02 70);
   --ring: oklch(0.62 0.1 50);
@@ -131,6 +135,8 @@
   --accent: oklch(0.3 0.03 55);
   --accent-foreground: oklch(0.95 0.015 75);
   --destructive: oklch(0.704 0.191 22.216);
+  --success: oklch(0.76 0.13 150);
+  --warning: oklch(0.8 0.11 75);
   --border: oklch(0.95 0.02 75 / 12%);
   --input: oklch(0.95 0.02 75 / 16%);
   --ring: oklch(0.65 0.08 60);
@@ -159,10 +165,13 @@
   html {
     @apply font-sans;
   }
-  /* Headings use the serif font, like the logo */
+  /* Headings use the serif font, like the logo.
+     lining-nums: Playfair draws digits "old-style" by default (3, 4, 5, 7 drop
+     below the line), which looks messy in numbers like "Order #74375653" */
   h1,
   h2,
   h3 {
     @apply font-heading;
+    font-variant-numeric: lining-nums;
   }
 }

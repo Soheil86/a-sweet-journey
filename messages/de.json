@@ -98,7 +98,6 @@
 		"goShopping": "Weiter einkaufen",
 		"item": "Artikel",
 		"quantity": "Menge",
-		"price": "Preis",
 		"subtotal": "Zwischensumme ({count, plural, one {# Artikel} other {# Artikel}})",
 		"checkout": "Zur Kasse",
 		"removeOne": "Eins entfernen",
@@ -109,7 +108,8 @@
 		"tax": "Steuer",
 		"total": "Gesamt",
 		"freeShippingHint": "Noch {amount} bis zum kostenlosen Versand",
-		"freeShippingReached": "Dein Versand ist kostenlos!"
+		"freeShippingReached": "Dein Versand ist kostenlos!",
+		"each": "{price} pro Stück"
 	},
 	"ShippingAddress": {
 		"title": "Lieferadresse",
@@ -166,8 +166,7 @@
 		"edit": "Bearbeiten",
 		"item": "Artikel",
 		"quantity": "Menge",
-		"price": "Preis",
-		"itemsPrice": "Artikel",
+		"itemsPrice": "Zwischensumme",
 		"tax": "Steuer",
 		"shipping": "Versand",
 		"total": "Gesamt",
@@ -181,16 +180,23 @@
 			"outOfStock": "Einige Artikel sind in dieser Menge nicht mehr verfügbar. Bitte prüfe deinen Warenkorb.",
 			"cartChanged": "Dein Warenkorb hat sich geändert. Bitte prüfe deine Bestellung erneut.",
 			"unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
-		}
+		},
+		"free": "Kostenlos",
+		"each": "{price} pro Stück"
 	},
 	"OrderDetails": {
 		"title": "Bestelldetails",
 		"orderNumber": "Bestellung #{id}",
 		"placedAt": "Bestellt am {date}",
-		"paidAt": "Bezahlt am {date}",
-		"notPaid": "Nicht bezahlt",
-		"deliveredAt": "Geliefert am {date}",
-		"notDelivered": "Nicht geliefert"
+		"copy": "Bestellnummer kopieren",
+		"copied": "Kopiert!",
+		"steps": {
+			"placed": "Bestellt",
+			"paid": "Bezahlt",
+			"delivered": "Geliefert"
+		},
+		"pending": "Ausstehend",
+		"paidWith": "Bezahlt mit {method}. Vielen Dank!"
 	},
 	"Payment": {
 		"paid": "Danke! Deine Bestellung wurde bezahlt.",

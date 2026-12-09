@@ -1,8 +1,9 @@
 import Image from 'next/image'
-import { useTranslations, type Messages } from 'next-intl'
+import { useFormatter, useTranslations, type Messages } from 'next-intl'
 import { Banknote, CreditCard, MapPin, Wallet, type LucideIcon } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { cn } from '@/lib/utils'
+import { CURRENCY } from '@/lib/constants'
 import type { OrderItem, ShippingAddress } from '@/types'
 import ProductPrice from '@/components/shared/product/product-price'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -18,7 +19,7 @@ import {
 // Building blocks shared by the place order page and the order details page.
 // No 'use client': they work in server and client components alike.
 
-type MethodName = keyof Messages['PaymentMethod']['methods']
+export type MethodName = keyof Messages['PaymentMethod']['methods']
 
 // An icon for each payment method (a card icon for anything new)
 const methodIcons: Record<string, LucideIcon> = {
@@ -56,9 +57,11 @@ export const PaymentMethodDetails = ({ method }: { method: string }) => {
 	)
 }
 
-// The products with image, quantity and price
+// The products with image, quantity and line total ("€90.00", with "€45.00 each"
+// underneath when there is more than one), so the column adds up to the subtotal
 export const OrderItemsTable = ({ items }: { items: OrderItem[] }) => {
 	const t = useTranslations('PlaceOrder')
+	const format = useFormatter()
 
 	return (
 		<Table>
@@ -66,30 +69,24 @@ export const OrderItemsTable = ({ items }: { items: OrderItem[] }) => {
 				<TableRow>
 					<TableHead>{t('item')}</TableHead>
 					<TableHead className='text-center'>{t('quantity')}</TableHead>
-					<TableHead className='text-right'>{t('price')}</TableHead>
+					<TableHead className='text-right'>{t('total')}</TableHead>
 				</TableRow>
 			</TableHeader>
 			<TableBody>
 				{items.map((item) => (
 					<TableRow key={item.productId}>
 						<TableCell>
-							<Link
-								href={`/products/${item.slug}`}
-								className='flex items-center gap-3 font-medium hover:underline'
-							>
-								<Image
-									src={item.image}
-									alt={item.name}
-									width={56}
-									height={56}
-									className='size-14 rounded-md border object-cover'
-								/>
-								<span>{item.name}</span>
-							</Link>
+							<ItemLink item={item} />
 						</TableCell>
-						<TableCell className='text-center'>{item.qty}</TableCell>
+						<TableCell className='text-center tabular-nums'>{item.qty}</TableCell>
 						<TableCell className='text-right'>
-							<ProductPrice plain value={item.price} />
+							<LineTotal
+								price={item.price}
+								qty={item.qty}
+								eachLabel={t('each', {
+									price: format.number(item.price, { style: 'currency', currency: CURRENCY }),
+								})}
+							/>
 						</TableCell>
 					</TableRow>
 				))}
@@ -98,28 +95,77 @@ export const OrderItemsTable = ({ items }: { items: OrderItem[] }) => {
 	)
 }
 
-// One row of the price summary. The total is bigger and bold.
-const SummaryRow = ({
+// Product image and name, linking to the product page (cart and order tables)
+export const ItemLink = ({
+	item,
+}: {
+	item: { slug: string; image: string; name: string }
+}) => (
+	<Link
+		href={`/products/${item.slug}`}
+		className='flex items-center gap-3 font-medium hover:underline'
+	>
+		<Image
+			src={item.image}
+			alt={item.name}
+			width={56}
+			height={56}
+			className='size-14 shrink-0 rounded-md border object-cover'
+		/>
+		<span>{item.name}</span>
+	</Link>
+)
+
+// Price x quantity in bold; the single price in small grey text if qty > 1
+export const LineTotal = ({
+	price,
+	qty,
+	eachLabel,
+}: {
+	price: number
+	qty: number
+	eachLabel: string
+}) => (
+	<div className='flex flex-col items-end'>
+		<ProductPrice plain value={price * qty} className='font-medium' />
+		{qty > 1 && (
+			<span className='text-xs text-muted-foreground tabular-nums'>{eachLabel}</span>
+		)}
+	</div>
+)
+
+// One row of a price summary (cart, place order, order details).
+// The total row is bigger and bold.
+export const SummaryRow = ({
 	label,
-	value,
+	children,
 	isTotal,
 }: {
 	label: string
-	value: number
+	children: React.ReactNode
 	isTotal?: boolean
 }) => (
 	<div
 		className={cn(
-			'flex items-baseline justify-between',
-			isTotal ? 'text-base font-semibold' : 'text-muted-foreground',
+			'flex items-baseline justify-between gap-2',
+			isTotal ? 'text-lg font-semibold' : 'text-muted-foreground',
 		)}
 	>
 		<span>{label}</span>
-		<ProductPrice plain value={value} className={cn('text-foreground', isTotal && 'text-lg')} />
+		<span className='text-foreground'>{children}</span>
 	</div>
 )
 
+// Shipping price, or a green "Free" when it costs nothing
+export const ShippingPrice = ({ value, freeLabel }: { value: number; freeLabel: string }) =>
+	value === 0 ? (
+		<span className='font-medium text-success'>{freeLabel}</span>
+	) : (
+		<ProductPrice plain value={value} />
+	)
+
 // The "Order Summary" card. `children` goes under the total (e.g. a button).
+// Same rows in the same order as the cart: subtotal, shipping, tax, total.
 export const OrderSummaryCard = ({
 	prices,
 	children,
@@ -135,11 +181,19 @@ export const OrderSummaryCard = ({
 				<CardTitle className='text-lg font-semibold'>{t('orderSummary')}</CardTitle>
 			</CardHeader>
 			<CardContent className='flex flex-col gap-3'>
-				<SummaryRow label={t('itemsPrice')} value={prices.itemsPrice} />
-				<SummaryRow label={t('tax')} value={prices.taxPrice} />
-				<SummaryRow label={t('shipping')} value={prices.shippingPrice} />
+				<SummaryRow label={t('itemsPrice')}>
+					<ProductPrice plain value={prices.itemsPrice} />
+				</SummaryRow>
+				<SummaryRow label={t('shipping')}>
+					<ShippingPrice value={prices.shippingPrice} freeLabel={t('free')} />
+				</SummaryRow>
+				<SummaryRow label={t('tax')}>
+					<ProductPrice plain value={prices.taxPrice} />
+				</SummaryRow>
 				<div className='my-1 border-t' />
-				<SummaryRow label={t('total')} value={prices.totalPrice} isTotal />
+				<SummaryRow label={t('total')} isTotal>
+					<ProductPrice plain value={prices.totalPrice} />
+				</SummaryRow>
 				{children}
 			</CardContent>
 		</Card>

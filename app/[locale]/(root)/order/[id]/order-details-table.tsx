@@ -1,45 +1,74 @@
 import { useFormatter, useTranslations } from 'next-intl'
-import { CircleCheck, CircleX } from 'lucide-react'
+import { CircleCheck, Clock } from 'lucide-react'
 import type { Order } from '@/types'
+import { cn } from '@/lib/utils'
 import {
+	type MethodName,
 	OrderItemsTable,
 	OrderSummaryCard,
 	PaymentMethodDetails,
 	ShippingAddressDetails,
 } from '@/components/shared/order/order-parts'
-import { Badge } from '@/components/ui/badge'
-import {
-	Card,
-	CardAction,
-	CardContent,
-	CardHeader,
-	CardTitle,
-} from '@/components/ui/card'
+import CopyButton from '@/components/shared/copy-button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import PayPalPayment from './paypal-payment'
 
-// A "done on <date>" or "not done" badge, e.g. for paid and delivered
-const StatusBadge = ({
-	doneLabel,
-	notDoneLabel,
-	doneAt,
-}: {
-	doneLabel: string
-	notDoneLabel: string
-	doneAt: Date | null
-}) =>
-	doneAt ? (
-		<Badge variant='secondary'>
-			<CircleCheck />
-			{doneLabel}
-		</Badge>
-	) : (
-		<Badge variant='destructive'>
-			<CircleX />
-			{notDoneLabel}
-		</Badge>
-	)
+type Step = { label: string; doneAt: Date | null }
 
-// The details of one order: payment, delivery, items and totals
+// Placed → Paid → Delivered, so the whole status can be read at a glance.
+// Done steps are green with their date; waiting steps are amber ("Pending").
+const OrderStatusTimeline = ({
+	steps,
+	pendingLabel,
+	formatDate,
+}: {
+	steps: Step[]
+	pendingLabel: string
+	formatDate: (date: Date) => string
+}) => (
+	<ol className='grid grid-cols-3'>
+		{steps.map((step, i) => {
+			const done = step.doneAt !== null
+			const Icon = done ? CircleCheck : Clock
+
+			return (
+				<li key={step.label} className='relative flex flex-col items-center gap-2 text-center'>
+					{/* The line to the previous step: green once this step is done */}
+					{i > 0 && (
+						<span
+							aria-hidden
+							className={cn(
+								'absolute top-5 right-1/2 h-0.5 w-full -translate-y-1/2',
+								done ? 'bg-success' : 'bg-border',
+							)}
+						/>
+					)}
+					<span
+						className={cn(
+							'relative z-10 flex size-10 items-center justify-center rounded-full border-2 bg-card',
+							done ? 'border-success text-success' : 'border-warning/60 text-warning',
+						)}
+					>
+						<Icon className='size-5' />
+					</span>
+					<div className='flex flex-col'>
+						<span className='text-sm font-medium'>{step.label}</span>
+						<span
+							className={cn(
+								'text-xs tabular-nums',
+								done ? 'text-muted-foreground' : 'text-warning',
+							)}
+						>
+							{step.doneAt ? formatDate(step.doneAt) : pendingLabel}
+						</span>
+					</div>
+				</li>
+			)
+		})}
+	</ol>
+)
+
+// The details of one order: status, payment, delivery, items and totals.
 // paypalClientId is only set when the viewer can pay this order with PayPal
 // (the page decides: own order, not paid yet, paid with PayPal)
 const OrderDetailsTable = ({
@@ -51,19 +80,44 @@ const OrderDetailsTable = ({
 }) => {
 	const t = useTranslations('OrderDetails')
 	const tOrder = useTranslations('PlaceOrder')
+	const tMethods = useTranslations('PaymentMethod.methods')
 	const format = useFormatter()
 
 	const formatDate = (date: Date) =>
 		format.dateTime(date, { dateStyle: 'medium', timeStyle: 'short' })
 
+	// Short, readable order number: the last 8 characters of the id
+	const orderNumber = order.id.slice(-8).toUpperCase()
+
 	return (
-		<>
-			<h1 className='h2-bold mb-2'>
-				{t('orderNumber', { id: order.id.slice(-8).toUpperCase() })}
-			</h1>
-			<p className='mb-6 text-sm text-muted-foreground'>
-				{t('placedAt', { date: formatDate(order.createdAt) })}
-			</p>
+		<div className='flex flex-col gap-6'>
+			<div className='flex flex-col gap-1'>
+				<div className='flex items-center gap-1'>
+					<h1 className='h3-bold'>{t('orderNumber', { id: orderNumber })}</h1>
+					<CopyButton value={orderNumber} label={t('copy')} copiedLabel={t('copied')} />
+				</div>
+				<p className='text-sm text-muted-foreground'>
+					{t('placedAt', { date: formatDate(order.createdAt) })}
+				</p>
+			</div>
+
+			<Card>
+				<CardContent>
+					<OrderStatusTimeline
+						steps={[
+							{ label: t('steps.placed'), doneAt: order.createdAt },
+							{ label: t('steps.paid'), doneAt: order.isPaid ? order.paidAt : null },
+							{
+								label: t('steps.delivered'),
+								doneAt: order.isDelivered ? order.deliveredAt : null,
+							},
+						]}
+						pendingLabel={t('pending')}
+						formatDate={formatDate}
+					/>
+				</CardContent>
+			</Card>
+
 			<div className='grid gap-6 md:grid-cols-3'>
 				<div className='flex flex-col gap-6 md:col-span-2'>
 					<Card>
@@ -71,17 +125,6 @@ const OrderDetailsTable = ({
 							<CardTitle className='text-lg font-semibold'>
 								{tOrder('paymentMethod')}
 							</CardTitle>
-							<CardAction>
-								<StatusBadge
-									doneAt={order.isPaid ? order.paidAt : null}
-									doneLabel={
-										order.paidAt
-											? t('paidAt', { date: formatDate(order.paidAt) })
-											: ''
-									}
-									notDoneLabel={t('notPaid')}
-								/>
-							</CardAction>
 						</CardHeader>
 						<CardContent>
 							<PaymentMethodDetails method={order.paymentMethod} />
@@ -93,19 +136,6 @@ const OrderDetailsTable = ({
 							<CardTitle className='text-lg font-semibold'>
 								{tOrder('shippingAddress')}
 							</CardTitle>
-							<CardAction>
-								<StatusBadge
-									doneAt={order.isDelivered ? order.deliveredAt : null}
-									doneLabel={
-										order.deliveredAt
-											? t('deliveredAt', {
-													date: formatDate(order.deliveredAt),
-												})
-											: ''
-									}
-									notDoneLabel={t('notDelivered')}
-								/>
-							</CardAction>
 						</CardHeader>
 						<CardContent>
 							<ShippingAddressDetails address={order.shippingAddress} />
@@ -126,13 +156,22 @@ const OrderDetailsTable = ({
 
 				<div className='md:sticky md:top-6 md:self-start'>
 					<OrderSummaryCard prices={order}>
+						{/* Paid: a short confirmation instead of the pay buttons */}
+						{order.isPaid && (
+							<p className='mt-1 flex items-center gap-2 rounded-lg bg-success/10 p-3 text-sm font-medium text-success'>
+								<CircleCheck className='size-4 shrink-0' />
+								{t('paidWith', {
+									method: tMethods(order.paymentMethod as MethodName),
+								})}
+							</p>
+						)}
 						{paypalClientId && (
 							<PayPalPayment orderId={order.id} paypalClientId={paypalClientId} />
 						)}
 					</OrderSummaryCard>
 				</div>
 			</div>
-		</>
+		</div>
 	)
 }
 

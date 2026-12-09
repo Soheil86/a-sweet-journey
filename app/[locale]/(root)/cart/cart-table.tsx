@@ -1,7 +1,6 @@
 'use client'
 
 import { useTransition } from 'react'
-import Image from 'next/image'
 import { useFormatter, useTranslations } from 'next-intl'
 import { ArrowRight, Loader, Minus, Plus, Truck } from 'lucide-react'
 import { Link, useRouter } from '@/i18n/navigation'
@@ -18,30 +17,14 @@ import {
 	TableCell,
 } from '@/components/ui/table'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { cn } from '@/lib/utils'
 import { CURRENCY, FREE_SHIPPING_THRESHOLD } from '@/lib/constants'
 import ProductPrice from '@/components/shared/product/product-price'
-
-// One row of the order summary. The total is bigger and bold.
-const SummaryRow = ({
-	label,
-	children,
-	isTotal,
-}: {
-	label: string
-	children: React.ReactNode
-	isTotal?: boolean
-}) => (
-	<div
-		className={cn(
-			'flex items-baseline justify-between gap-2',
-			isTotal ? 'text-lg font-semibold' : 'text-muted-foreground',
-		)}
-	>
-		<span>{label}</span>
-		<span className='text-foreground'>{children}</span>
-	</div>
-)
+import {
+	ItemLink,
+	LineTotal,
+	ShippingPrice,
+	SummaryRow,
+} from '@/components/shared/order/order-parts'
 
 // "−" button: removes one of this item from the cart
 const RemoveButton = ({ item, label }: { item: CartItem; label: string }) => {
@@ -123,35 +106,33 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
 								<TableRow>
 									<TableHead>{t('item')}</TableHead>
 									<TableHead className='text-center'>{t('quantity')}</TableHead>
-									<TableHead className='text-right'>{t('price')}</TableHead>
+									<TableHead className='text-right'>{t('total')}</TableHead>
 								</TableRow>
 							</TableHeader>
 							<TableBody>
 								{cart.items.map((item) => (
 									<TableRow key={item.productId}>
 										<TableCell>
-											<Link
-												href={`/products/${item.slug}`}
-												className='flex items-center'
-											>
-												<Image
-													src={item.image}
-													alt={item.name}
-													width={50}
-													height={50}
-												/>
-												<span className='px-2'>{item.name}</span>
-											</Link>
+											<ItemLink item={item} />
 										</TableCell>
 										<TableCell>
 											<div className='flex-center gap-2'>
 												<RemoveButton item={item} label={t('removeOne')} />
-												<span>{item.qty}</span>
+												<span className='w-6 text-center tabular-nums'>{item.qty}</span>
 												<AddButton item={item} label={t('addOne')} />
 											</div>
 										</TableCell>
 										<TableCell className='text-right'>
-											<ProductPrice plain value={item.price} />
+											<LineTotal
+												price={item.price}
+												qty={item.qty}
+												eachLabel={t('each', {
+													price: format.number(item.price, {
+														style: 'currency',
+														currency: CURRENCY,
+													}),
+												})}
+											/>
 										</TableCell>
 									</TableRow>
 								))}
@@ -173,13 +154,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
 									<ProductPrice plain value={cart.itemsPrice} />
 								</SummaryRow>
 								<SummaryRow label={t('shipping')}>
-									{cart.shippingPrice === 0 ? (
-										<span className='font-medium text-green-600 dark:text-green-500'>
-											{t('free')}
-										</span>
-									) : (
-										<ProductPrice plain value={cart.shippingPrice} />
-									)}
+									<ShippingPrice value={cart.shippingPrice} freeLabel={t('free')} />
 								</SummaryRow>
 								<SummaryRow label={t('tax')}>
 									<ProductPrice plain value={cart.taxPrice} />
