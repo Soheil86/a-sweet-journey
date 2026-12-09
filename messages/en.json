@@ -191,5 +191,16 @@
 		"notPaid": "Not paid",
 		"deliveredAt": "Delivered on {date}",
 		"notDelivered": "Not delivered"
+	},
+	"Payment": {
+		"paid": "Thank you! Your order has been paid.",
+		"errors": {
+			"notSignedIn": "Please sign in to continue",
+			"orderNotFound": "Order not found",
+			"alreadyPaid": "This order has already been paid",
+			"notPayPal": "This order is not paid with PayPal",
+			"paymentFailed": "The payment could not be completed. Please try again.",
+			"unknown": "Something went wrong. Please try again."
+		}
 	}
 }

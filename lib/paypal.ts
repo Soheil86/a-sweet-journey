@@ -25,6 +25,16 @@ export function getPayPalBaseUrl() {
 type PayPalToken = { access_token: string }
 export type PayPalOrder = { id: string; status: string }
 
+// capturePayment() also returns who paid and how much was captured
+export type PayPalCapture = PayPalOrder & {
+	payer?: { email_address?: string }
+	purchase_units: {
+		payments?: {
+			captures?: { amount: { value: string; currency_code: string } }[]
+		}
+	}[]
+}
+
 export const paypal = {
 	// Creates a PayPal order and returns its id, which the PayPal button needs
 	async createOrder(price: number) {
@@ -68,7 +78,7 @@ export const paypal = {
 			},
 		)
 
-		return handleResponse<PayPalOrder>(response)
+		return handleResponse<PayPalCapture>(response)
 	},
 }
 

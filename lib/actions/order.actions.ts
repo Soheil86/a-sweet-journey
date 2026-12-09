@@ -1,6 +1,7 @@
 'use server'
 
 import { z } from 'zod'
+import { revalidatePath } from 'next/cache'
 import type { Messages } from 'next-intl'
 import { auth } from '@/auth'
 import { prisma } from '@/db/prisma'
@@ -10,8 +11,13 @@ import {
 	insertOrderItemSchema,
 	insertOrderSchema,
 	paymentMethodSchema,
+	paymentResultSchema,
+	pendingPaymentSchema,
 	shippingAddressSchema,
 } from '../validators'
+import { paypal } from '../paypal'
+import { CURRENCY } from '../constants'
+import type { PaymentResult } from '@/types'
 
 type PlaceOrderError = keyof Messages['PlaceOrder']['errors']
 
@@ -135,4 +141,158 @@ export async function getOrderById(orderId: string) {
 		totalPrice: order.totalPrice.toNumber(),
 		orderItems: order.orderItems.map((item) => ({ ...item, price: item.price.toNumber() })),
 	}
+}
+
+// ---------------------------------------------------------------------------
+// PayPal payment
+// ---------------------------------------------------------------------------
+
+type PaymentError = keyof Messages['Payment']['errors']
+
+// On failure, message is a translation key (Payment.errors.*)
+export type CreatePayPalOrderResult =
+	| { success: true; paypalOrderId: string }
+	| { success: false; message: PaymentError }
+export type ApprovePayPalOrderResult =
+	| { success: true }
+	| { success: false; message: PaymentError }
+
+// Thrown inside the transaction when another request already marked the order paid
+class AlreadyPaidError extends Error {}
+
+// The checks both PayPal actions need. Server actions can be called directly
+// from the browser, so we never trust the orderId alone: the caller must be
+// signed in, own the order, and the order must be an unpaid PayPal order.
+async function getPayableOrder(orderId: string) {
+	if (!z.uuid().safeParse(orderId).success) {
+		return { success: false, message: 'orderNotFound' } as const
+	}
+
+	const session = await auth()
+	const userId = session?.user?.id
+	if (!userId) return { success: false, message: 'notSignedIn' } as const
+
+	const order = await prisma.order.findUnique({
+		where: { id: orderId },
+		include: { orderItems: { select: { productId: true, qty: true } } },
+	})
+	// Someone else's order looks the same as a missing one (no hint that it exists)
+	if (!order || order.userId !== userId) {
+		return { success: false, message: 'orderNotFound' } as const
+	}
+	if (order.isPaid) return { success: false, message: 'alreadyPaid' } as const
+	if (order.paymentMethod !== 'PayPal') {
+		return { success: false, message: 'notPayPal' } as const
+	}
+
+	return { success: true, order } as const
+}
+
+// Step 1 (customer clicks the PayPal button): create the PayPal order for this
+// order's total and remember its id, so step 2 can check it is the same payment.
+export async function createPayPalOrder(orderId: string): Promise<CreatePayPalOrderResult> {
+	const payable = await getPayableOrder(orderId)
+	if (!payable.success) return payable
+	const { order } = payable
+
+	try {
+		const paypalOrder = await paypal.createOrder(order.totalPrice.toNumber())
+
+		// Only the id for now. The rest of paymentResult is filled in after the payment.
+		await prisma.order.update({
+			where: { id: order.id },
+			data: { paymentResult: { id: paypalOrder.id } },
+		})
+
+		return { success: true, paypalOrderId: paypalOrder.id }
+	} catch (error) {
+		console.error('Creating the PayPal order failed:', error)
+		return { success: false, message: 'paymentFailed' }
+	}
+}
+
+// Step 2 (customer approved in the PayPal popup): take the money, check that
+// PayPal really got the full amount for THIS order, then mark the order paid.
+export async function approvePayPalOrder(
+	orderId: string,
+	paypalOrderId: string,
+): Promise<ApprovePayPalOrderResult> {
+	const payable = await getPayableOrder(orderId)
+	if (!payable.success) return payable
+	const { order } = payable
+
+	// The PayPal order must be the one we created for this order in step 1
+	const pending = pendingPaymentSchema.safeParse(order.paymentResult)
+	if (!pending.success || pending.data.id !== paypalOrderId) {
+		return { success: false, message: 'paymentFailed' }
+	}
+
+	let capture
+	try {
+		capture = await paypal.capturePayment(paypalOrderId)
+	} catch (error) {
+		console.error('Capturing the PayPal payment failed:', error)
+		return { success: false, message: 'paymentFailed' }
+	}
+
+	// Check what PayPal actually captured, not what the browser says
+	const captured = capture.purchase_units[0]?.payments?.captures?.[0]?.amount
+	if (
+		capture.status !== 'COMPLETED' ||
+		capture.id !== paypalOrderId ||
+		captured?.currency_code !== CURRENCY ||
+		captured.value !== order.totalPrice.toFixed(2)
+	) {
+		// Money may have been taken without matching the order: needs a manual look
+		console.error('PayPal capture does not match the order:', { orderId, capture })
+		return { success: false, message: 'paymentFailed' }
+	}
+
+	const paymentResult = paymentResultSchema.parse({
+		id: capture.id,
+		status: capture.status,
+		email_address: capture.payer?.email_address ?? '',
+		pricePaid: captured.value,
+	})
+
+	try {
+		await updateOrderToPaid(order.id, paymentResult, order.orderItems)
+	} catch (error) {
+		if (error instanceof AlreadyPaidError) {
+			return { success: false, message: 'alreadyPaid' }
+		}
+		// The customer paid but we could not save it: needs a manual look
+		console.error('PayPal payment captured but saving it failed:', { orderId, error })
+		return { success: false, message: 'unknown' }
+	}
+
+	// The order page lives under /en/... and /de/..., so revalidate the route pattern
+	revalidatePath('/[locale]/order/[id]', 'page')
+	return { success: true }
+}
+
+// Mark an order as paid and take its items out of stock, all or nothing.
+// NOT exported on purpose: every export of a 'use server' file can be called
+// from the browser, and this function does no permission checks itself.
+async function updateOrderToPaid(
+	orderId: string,
+	paymentResult: PaymentResult,
+	items: { productId: string; qty: number }[],
+) {
+	await prisma.$transaction(async (tx) => {
+		// isPaid: false in the where makes this safe against double clicks:
+		// only the first request can mark the order paid
+		const marked = await tx.order.updateMany({
+			where: { id: orderId, isPaid: false },
+			data: { isPaid: true, paidAt: new Date(), paymentResult },
+		})
+		if (marked.count === 0) throw new AlreadyPaidError()
+
+		for (const item of items) {
+			await tx.product.update({
+				where: { id: item.productId },
+				data: { stock: { decrement: item.qty } },
+			})
+		}
+	})
 }

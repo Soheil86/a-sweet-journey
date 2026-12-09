@@ -5,6 +5,7 @@ import type {
 	cartItemSchema,
 	shippingAddressSchema,
 	insertOrderItemSchema,
+	paymentResultSchema,
 } from '@/lib/validators'
 import type { getLatestProducts } from '@/lib/actions/product.actions'
 import type { getMyCart } from '@/lib/actions/cart.actions'
@@ -33,3 +34,6 @@ export type OrderItem = z.infer<typeof insertOrderItemSchema>
 
 // An order with its items and buyer (prices as numbers), as getOrderById() returns it
 export type Order = NonNullable<Awaited<ReturnType<typeof getOrderById>>>
+
+// What order.paymentResult holds after a successful PayPal payment
+export type PaymentResult = z.infer<typeof paymentResultSchema>

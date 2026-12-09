@@ -191,5 +191,16 @@
 		"notPaid": "Nicht bezahlt",
 		"deliveredAt": "Geliefert am {date}",
 		"notDelivered": "Nicht geliefert"
+	},
+	"Payment": {
+		"paid": "Danke! Deine Bestellung wurde bezahlt.",
+		"errors": {
+			"notSignedIn": "Bitte melde dich an, um fortzufahren",
+			"orderNotFound": "Bestellung nicht gefunden",
+			"alreadyPaid": "Diese Bestellung wurde bereits bezahlt",
+			"notPayPal": "Diese Bestellung wird nicht mit PayPal bezahlt",
+			"paymentFailed": "Die Zahlung konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
+			"unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+		}
 	}
 }
