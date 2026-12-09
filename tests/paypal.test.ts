@@ -1,3 +1,6 @@
+// Import the test functions explicitly, so editors don't rely on global Jest types
+import { describe, expect, jest, test } from '@jest/globals'
+
 import {
 	generateAccessToken,
 	getPayPalBaseUrl,
@@ -89,16 +92,19 @@ if (hasKeys && !isSandbox) {
 
 const describeLive = hasKeys && isSandbox ? describe : describe.skip
 
+// The sandbox is sometimes slow, so allow more than Jest's default 5 seconds
+const LIVE_TIMEOUT = 15_000
+
 describeLive('paypal sandbox (live)', () => {
 	test('generates an access token', async () => {
 		const token = await generateAccessToken()
 		expect(typeof token).toBe('string')
 		expect(token.length).toBeGreaterThan(0)
-	})
+	}, LIVE_TIMEOUT)
 
 	test('creates an order', async () => {
 		const order = await paypal.createOrder(10)
 		expect(order.id).toBeTruthy()
 		expect(order.status).toBe('CREATED')
-	})
+	}, LIVE_TIMEOUT)
 })
