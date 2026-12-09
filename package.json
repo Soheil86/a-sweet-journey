@@ -12,7 +12,9 @@
 		"lint": "eslint && npm run i18n:check",
 		"i18n:check": "node scripts/check-i18n.mjs",
 		"postinstall": "prisma generate",
-		"db:seed": "tsx db/seed.ts"
+		"db:seed": "tsx db/seed.ts",
+		"test": "jest",
+		"test:watch": "jest --watch"
 	},
 	"dependencies": {
 		"@auth/prisma-adapter": "^2.11.3",
@@ -40,14 +42,18 @@
 	"devDependencies": {
 		"@eslint/eslintrc": "^3",
 		"@tailwindcss/postcss": "^4",
-		"@types/node": "^20",
+		"@types/jest": "^30.0.0",
+		"@types/node": "^24.19.4",
 		"@types/react": "^19",
 		"@types/react-dom": "^19",
 		"dotenv": "^18.0.10",
 		"eslint": "^9",
 		"eslint-config-next": "15.5.29",
+		"jest": "^30.5.2",
 		"prisma": "7.10.1",
 		"tailwindcss": "^4",
+		"ts-jest": "^29.4.15",
+		"ts-node": "^10.9.2",
 		"tsx": "^4.23.15",
 		"typescript": "^5"
 	}
