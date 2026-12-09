@@ -182,5 +182,14 @@
 			"cartChanged": "Dein Warenkorb hat sich geändert. Bitte prüfe deine Bestellung erneut.",
 			"unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
 		}
+	},
+	"OrderDetails": {
+		"title": "Bestelldetails",
+		"orderNumber": "Bestellung #{id}",
+		"placedAt": "Bestellt am {date}",
+		"paidAt": "Bezahlt am {date}",
+		"notPaid": "Nicht bezahlt",
+		"deliveredAt": "Geliefert am {date}",
+		"notDelivered": "Nicht geliefert"
 	}
 }

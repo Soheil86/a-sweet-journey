@@ -5,10 +5,10 @@ import type {
 	cartItemSchema,
 	shippingAddressSchema,
 	insertOrderItemSchema,
-	insertOrderSchema,
 } from '@/lib/validators'
 import type { getLatestProducts } from '@/lib/actions/product.actions'
 import type { getMyCart } from '@/lib/actions/cart.actions'
+import type { getOrderById } from '@/lib/actions/order.actions'
 
 // A product read from the database (price and rating as numbers)
 export type Product = Awaited<ReturnType<typeof getLatestProducts>>[number]
@@ -31,18 +31,5 @@ export type ShippingAddress = z.infer<typeof shippingAddressSchema>
 // One line of an order (a copy of the cart line, prices as numbers)
 export type OrderItem = z.infer<typeof insertOrderItemSchema>
 
-// An order with its items and buyer.
-// TODO: derive this from getOrderById() once it exists, like Cart from getMyCart()
-export type Order = z.infer<typeof insertOrderSchema> & {
-	id: string
-	createdAt: Date
-	updatedAt: Date
-	isPaid: boolean
-	paidAt: Date | null
-	isDelivered: boolean
-	deliveredAt: Date | null
-	// Filled in by the payment provider (e.g. PayPal) after paying; its shape depends on the provider
-	paymentResult: unknown
-	orderItems: OrderItem[]
-	user: { name: string; email: string }
-}
+// An order with its items and buyer (prices as numbers), as getOrderById() returns it
+export type Order = NonNullable<Awaited<ReturnType<typeof getOrderById>>>

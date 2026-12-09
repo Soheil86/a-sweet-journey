@@ -182,5 +182,14 @@
 			"cartChanged": "Your cart has changed. Please check your order again.",
 			"unknown": "Something went wrong. Please try again."
 		}
+	},
+	"OrderDetails": {
+		"title": "Order Details",
+		"orderNumber": "Order #{id}",
+		"placedAt": "Placed on {date}",
+		"paidAt": "Paid on {date}",
+		"notPaid": "Not paid",
+		"deliveredAt": "Delivered on {date}",
+		"notDelivered": "Not delivered"
 	}
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import Logo from '@/components/shared/logo'
 import { redirect } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { auth } from '@/auth'
@@ -12,7 +12,6 @@ import {
 	CardHeader,
 	CardTitle,
 } from '@/components/ui/card'
-import { APP_NAME } from '@/lib/constants'
 import { toLocalPath } from '@/lib/utils'
 import CredentialsSignInForm from './credentials-signin-form'
 
@@ -41,20 +40,13 @@ const SignInPage = async ({ params, searchParams }: Props) => {
 	if (session) redirect(callbackUrl)
 
 	const t = await getTranslations('SignIn')
-	const tHeader = await getTranslations('Header')
 
 	return (
 		<div className='mx-auto w-full max-w-md'>
 			<Card>
 				<CardHeader className='space-y-4'>
 					<Link href='/' className='flex-center'>
-						<Image
-							src='/images/logo.svg'
-							alt={tHeader('logoAlt', { appName: APP_NAME })}
-							priority
-							width={100}
-							height={100}
-						/>
+						<Logo className='h-20' priority />
 					</Link>
 					<CardTitle className='text-center'>{t('title')}</CardTitle>
 					<CardDescription className='text-center'>

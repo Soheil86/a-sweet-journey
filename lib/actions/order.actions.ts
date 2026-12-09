@@ -100,3 +100,39 @@ export async function createOrder(): Promise<CreateOrderResult> {
 		return { success: false, message: 'unknown' }
 	}
 }
+
+// Get one order with its items and buyer, with prices as numbers.
+// Only the order's owner or an admin can read it; for anyone else (and for ids
+// that aren't valid UUIDs) it returns null, as if the order didn't exist.
+// This check lives here, not only in the page, because server actions can be
+// called directly from the browser.
+export async function getOrderById(orderId: string) {
+	if (!z.uuid().safeParse(orderId).success) return null
+
+	const session = await auth()
+	const userId = session?.user?.id
+	if (!userId) return null
+
+	const order = await prisma.order.findUnique({
+		where: { id: orderId },
+		include: {
+			orderItems: true,
+			user: { select: { name: true, email: true } },
+		},
+	})
+	if (!order) return null
+
+	const isAdmin = session.user.roles?.includes('ADMIN') ?? false
+	if (order.userId !== userId && !isAdmin) return null
+
+	return {
+		...order,
+		// Saved from the validated form, so parsing only fails if the data is broken
+		shippingAddress: shippingAddressSchema.parse(order.shippingAddress),
+		itemsPrice: order.itemsPrice.toNumber(),
+		shippingPrice: order.shippingPrice.toNumber(),
+		taxPrice: order.taxPrice.toNumber(),
+		totalPrice: order.totalPrice.toNumber(),
+		orderItems: order.orderItems.map((item) => ({ ...item, price: item.price.toNumber() })),
+	}
+}

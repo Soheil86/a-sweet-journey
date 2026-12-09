@@ -1,0 +1,42 @@
+import { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { auth } from '@/auth'
+import { redirect } from '@/i18n/navigation'
+import type { Locale } from '@/i18n/routing'
+import { getOrderById } from '@/lib/actions/order.actions'
+import OrderDetailsTable from './order-details-table'
+
+type Props = {
+	params: Promise<{ locale: string; id: string }>
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+	const { locale } = await params
+	const t = await getTranslations({ locale: locale as Locale, namespace: 'OrderDetails' })
+
+	return { title: t('title') }
+}
+
+const OrderDetailsPage = async ({ params }: Props) => {
+	const { locale, id } = await params
+	setRequestLocale(locale as Locale)
+
+	// Not signed in? Sign in first, then come back to this order.
+	const session = await auth()
+	if (!session?.user?.id) {
+		return redirect({
+			href: { pathname: '/sign-in', query: { callbackUrl: `/${locale}/order/${id}` } },
+			locale: locale as Locale,
+		})
+	}
+
+	// null for unknown ids and for other people's orders (unless you're an admin).
+	// Both show "not found", so nobody can find out which order ids exist.
+	const order = await getOrderById(id)
+	if (!order) notFound()
+
+	return <OrderDetailsTable order={order} />
+}
+
+export default OrderDetailsPage
