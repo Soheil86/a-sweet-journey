@@ -129,3 +129,31 @@ export const paymentResultSchema = z.object({
 
 // Before the payment, paymentResult only holds the PayPal order id
 export const pendingPaymentSchema = paymentResultSchema.pick({ id: true })
+
+
+// Schema for the "Personal details" card on the profile page. Only the name:
+// the email is how the user signs in, so it can't be changed there (yet).
+// The messages are translation keys (Account.errors.*), translated in the form.
+export const updateProfileSchema = z.object({
+	name: z.string().trim().min(3, 'nameTooShort'),
+})
+
+// Schema for the "Password" card on the profile page (Account.errors.*).
+// The current password is asked for, so nobody can change it on a device left signed in.
+export const changePasswordSchema = z
+	.object({
+		currentPassword: z.string().min(1, 'currentPasswordRequired'),
+		newPassword: z.string().min(6, 'passwordTooShort'),
+		confirmPassword: z.string().min(1, 'confirmPasswordRequired'),
+	})
+	.refine((data) => data.newPassword === data.confirmPassword, {
+		message: 'passwordsDontMatch',
+		path: ['confirmPassword'], // Shows the error under the confirm field
+	})
+
+// Schema for admins updating a user (for the admin area, later)
+export const updateUserSchema = updateProfileSchema.extend({
+	id: z.uuid(),
+	email,
+	roles: z.array(z.enum(['USER', 'ADMIN'])).min(1, 'rolesRequired'),
+})

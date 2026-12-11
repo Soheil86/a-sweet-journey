@@ -74,7 +74,7 @@ export const config = {
 	callbacks: {
 		// Runs when the login token is created or updated.
 		// With the JWT strategy, the token is where we keep extra data like roles.
-		async jwt({ token, user, trigger, session }) {
+		async jwt({ token, user, trigger }) {
 			// `user` is only set right after signing in
 			if (user) {
 				token.roles = user.roles
@@ -85,9 +85,15 @@ export const config = {
 				}
 			}
 
-			// Called via update({ name }) from the client, e.g. after editing the profile
-			if (trigger === 'update' && session?.name) {
-				token.name = session.name
+			// After the profile was edited (updateSession() in user.actions.ts): read the
+			// name again from the database. Not from `session`, because a browser can
+			// also trigger an update and send anything it likes there.
+			if (trigger === 'update' && token.sub) {
+				const fresh = await prisma.user.findUnique({
+					where: { id: token.sub },
+					select: { name: true },
+				})
+				if (fresh) token.name = fresh.name
 			}
 
 			return token
@@ -111,4 +117,11 @@ export const config = {
 	},
 } satisfies NextAuthConfig
 
-export const { handlers, auth, signIn, signOut } = NextAuth(config)
+// updateSession: refreshes the login cookie on the server (e.g. after a name change)
+export const {
+	handlers,
+	auth,
+	signIn,
+	signOut,
+	unstable_update: updateSession,
+} = NextAuth(config)

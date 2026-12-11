@@ -3,18 +3,20 @@
 import { z } from 'zod'
 import { AuthError } from 'next-auth'
 import type { Messages } from 'next-intl'
-import { auth, signIn, signOut } from '@/auth'
+import { auth, signIn, signOut, updateSession } from '@/auth'
 import {
+	changePasswordSchema,
 	paymentMethodSchema,
 	shippingAddressSchema,
 	signInUserSchema,
 	signUpUserSchema,
+	updateProfileSchema,
 } from '@/lib/validators'
 import { ShippingAddress } from '@/types'
 import { toLocalPath } from '@/lib/utils'
 import { prisma } from '@/db/prisma'
 import { Prisma } from '@/lib/generated/prisma/client'
-import { hash } from 'bcrypt-ts-edge'
+import { compare, hash } from 'bcrypt-ts-edge'
 
 // What the sign-in form gets back. Messages are translation keys (SignIn.errors.*).
 export type SignInState = {
@@ -126,11 +128,11 @@ export async function signUpUser(
 
 // Get user by the ID
 export async function getUserById(userId: string) {
-  const user = await prisma.user.findFirst({
-    where: { id: userId },
-  });
-  if (!user) throw new Error('User not found');
-  return user;
+	const user = await prisma.user.findFirst({
+		where: { id: userId },
+	})
+	if (!user) throw new Error('User not found')
+	return user
 }
 
 // Save the signed-in user's shipping address.
@@ -178,6 +180,77 @@ export async function updateUserPaymentMethod(
 		return { success: true }
 	} catch (error) {
 		console.error('Updating the payment method failed:', error)
+		return { success: false, message: 'unknown' }
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Profile page
+// ---------------------------------------------------------------------------
+
+type AccountError = keyof Messages['Account']['errors']
+
+// On failure, message is a translation key (Account.errors.*). field, if set,
+// is the form field the error belongs to (shown under it instead of in a toast).
+export type AccountActionResult =
+	| { success: true }
+	| { success: false; message: AccountError; field?: 'currentPassword' }
+
+// Change the signed-in user's name
+export async function updateProfile(
+	data: z.infer<typeof updateProfileSchema>,
+): Promise<AccountActionResult> {
+	const session = await auth()
+	const userId = session?.user?.id
+	if (!userId) return { success: false, message: 'notSignedIn' }
+
+	const parsed = updateProfileSchema.safeParse(data)
+	if (!parsed.success) return { success: false, message: 'nameTooShort' }
+
+	try {
+		await prisma.user.update({ where: { id: userId }, data: { name: parsed.data.name } })
+	} catch (error) {
+		console.error('Updating the profile failed:', error)
+		return { success: false, message: 'unknown' }
+	}
+
+	// The name is also stored in the login cookie (shown in the header): refresh it.
+	// The jwt callback in auth.ts reads the new name from the database.
+	await updateSession({})
+	return { success: true }
+}
+
+// Change the signed-in user's password. The current password must be right.
+export async function changePassword(
+	data: z.infer<typeof changePasswordSchema>,
+): Promise<AccountActionResult> {
+	const session = await auth()
+	const userId = session?.user?.id
+	if (!userId) return { success: false, message: 'notSignedIn' }
+
+	const parsed = changePasswordSchema.safeParse(data)
+	if (!parsed.success) return { success: false, message: 'invalidPassword' }
+	const { currentPassword, newPassword } = parsed.data
+
+	try {
+		const user = await prisma.user.findUnique({
+			where: { id: userId },
+			select: { password: true },
+		})
+		// Accounts without a password (e.g. created with Google later) can't use this
+		if (!user?.password) return { success: false, message: 'noPassword' }
+
+		if (!(await compare(currentPassword, user.password))) {
+			return { success: false, message: 'wrongPassword', field: 'currentPassword' }
+		}
+
+		await prisma.user.update({
+			where: { id: userId },
+			data: { password: await hash(newPassword, 10) },
+		})
+		return { success: true }
+	} catch (error) {
+		console.error('Changing the password failed:', error)
 		return { success: false, message: 'unknown' }
 	}
 }
