@@ -5,6 +5,13 @@ export function formatOrderNumber(orderId: string): string {
 	return orderId.slice(-8).toUpperCase()
 }
 
+// The page number from a list page's address (?page=3). Anything that isn't a
+// whole number of 1 or more (missing, "abc", "0", "-2", "1.5") means page 1.
+export function parsePage(value: unknown): number {
+	const page = Number(value)
+	return Number.isInteger(page) && page >= 1 ? page : 1
+}
+
 // Format number with decimal places
 
 export function formatNumberWithDecimal(num: number): string {

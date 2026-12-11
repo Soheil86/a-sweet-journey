@@ -249,6 +249,12 @@
 		"notPaid": "Nicht bezahlt",
 		"notDelivered": "Nicht geliefert"
 	},
+	"Pagination": {
+		"label": "Seiten",
+		"previous": "Zurück",
+		"next": "Weiter",
+		"pageOf": "Seite {page} von {total}"
+	},
 	"Account": {
 		"title": "Mein Konto",
 		"profile": "Profil",

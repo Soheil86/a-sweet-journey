@@ -16,7 +16,8 @@ import {
 	shippingAddressSchema,
 } from '../validators'
 import { paypal } from '../paypal'
-import { CURRENCY } from '../constants'
+import { CURRENCY, PAGE_SIZE } from '../constants'
+import { parsePage } from '../utils'
 import type { PaymentResult } from '@/types'
 
 type PlaceOrderError = keyof Messages['PlaceOrder']['errors']
@@ -143,28 +144,41 @@ export async function getOrderById(orderId: string) {
 	}
 }
 
-// The signed-in user's orders, newest first, with only what the list shows.
-// Empty for signed-out callers (server actions can be called by anyone).
-export async function getMyOrders() {
+// One page of the signed-in user's orders, newest first, with only what the list
+// shows, plus how many pages there are in total.
+// Empty for signed-out callers (server actions can be called by anyone). For the
+// same reason the browser can't choose the page size, and a bad page number means page 1.
+export async function getMyOrders({ page }: { page: number }) {
 	const session = await auth()
 	const userId = session?.user?.id
-	if (!userId) return []
+	if (!userId) return { orders: [], totalPages: 0 }
 
-	const orders = await prisma.order.findMany({
-		where: { userId },
-		orderBy: { createdAt: 'desc' },
-		select: {
-			id: true,
-			createdAt: true,
-			totalPrice: true,
-			isPaid: true,
-			paidAt: true,
-			isDelivered: true,
-			deliveredAt: true,
-		},
-	})
+	const safePage = parsePage(page)
 
-	return orders.map((order) => ({ ...order, totalPrice: order.totalPrice.toNumber() }))
+	// Both queries in one transaction, so the count matches the page we read
+	const [orders, totalCount] = await prisma.$transaction([
+		prisma.order.findMany({
+			where: { userId },
+			orderBy: { createdAt: 'desc' },
+			take: PAGE_SIZE,
+			skip: (safePage - 1) * PAGE_SIZE,
+			select: {
+				id: true,
+				createdAt: true,
+				totalPrice: true,
+				isPaid: true,
+				paidAt: true,
+				isDelivered: true,
+				deliveredAt: true,
+			},
+		}),
+		prisma.order.count({ where: { userId } }),
+	])
+
+	return {
+		orders: orders.map((order) => ({ ...order, totalPrice: order.totalPrice.toNumber() })),
+		totalPages: Math.ceil(totalCount / PAGE_SIZE),
+	}
 }
 
 // ---------------------------------------------------------------------------

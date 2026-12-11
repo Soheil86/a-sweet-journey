@@ -1,16 +1,13 @@
 export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || 'A Sweet Journey'
-export const APP_DESCRIPTION =
-	process.env.NEXT_PUBLIC_APP_DESCRIPTION || 'Online Store'
-export const SERVER_URL =
-	process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
+export const APP_DESCRIPTION = process.env.NEXT_PUBLIC_APP_DESCRIPTION || 'Online Store'
+export const SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 export const CURRENCY = process.env.NEXT_PUBLIC_CURRENCY || 'EUR'
 // Orders with items worth at least this much ship for free (otherwise SHIPPING_PRICE)
 export const FREE_SHIPPING_THRESHOLD = 100
 export const SHIPPING_PRICE = 10
 // VAT included in all prices (7%: reduced German rate for food such as cakes)
 export const TAX_RATE = 0.07
-export const LATEST_PRODUCTS_LIMIT =
-	Number(process.env.LATEST_PRODUCTS_LIMIT) || 8
+export const LATEST_PRODUCTS_LIMIT = Number(process.env.LATEST_PRODUCTS_LIMIT) || 8
 
 // NEXT_PUBLIC_ so the browser (form validation) and the server use the same list
 export const PAYMENT_METHODS = process.env.NEXT_PUBLIC_PAYMENT_METHODS
@@ -18,8 +15,7 @@ export const PAYMENT_METHODS = process.env.NEXT_PUBLIC_PAYMENT_METHODS
 			.map((method) => method.trim())
 			.filter(Boolean)
 	: ['PayPal', 'Stripe', 'CashOnDelivery']
-export const DEFAULT_PAYMENT_METHOD =
-	process.env.NEXT_PUBLIC_DEFAULT_PAYMENT_METHOD || 'PayPal'
+export const DEFAULT_PAYMENT_METHOD = process.env.NEXT_PUBLIC_DEFAULT_PAYMENT_METHOD || 'PayPal'
 
 // The shop's Instagram page (footer and info pages)
 export const INSTAGRAM_URL = 'https://www.instagram.com/a.sweetjourney/'
@@ -34,3 +30,6 @@ export type InfoPage = (typeof INFO_PAGES)[number]
 
 // Shown for products that have no photo (yet)
 export const PRODUCT_PLACEHOLDER_IMAGE = '/images/placeholder-product.jpg'
+
+// How many rows a list page shows (e.g. My Orders). Set PAGE_SIZE in .env to change it.
+export const PAGE_SIZE = Number(process.env.PAGE_SIZE) || 10
