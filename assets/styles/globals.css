@@ -165,6 +165,16 @@
   html {
     @apply font-sans;
   }
+  /* Hand cursor on everything clickable, like links. Tailwind v4 shows the normal
+     arrow on buttons, which made buttons (language, theme, account) feel not clickable. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='radio'],
+  [role='checkbox'],
+  [role='tab'],
+  summary {
+    cursor: pointer;
+  }
   /* Headings use the serif font, like the logo.
      lining-nums: Playfair draws digits "old-style" by default (3, 4, 5, 7 drop
      below the line), which looks messy in numbers like "Order #74375653" */

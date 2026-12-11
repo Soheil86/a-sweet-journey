@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server'
-import { LogOut, Package, UserIcon } from 'lucide-react'
+import { ChevronDown, LogOut, Package, UserIcon, UserRound } from 'lucide-react'
 import { auth } from '@/auth'
 import { Link } from '@/i18n/navigation'
 import { Button } from '@/components/ui/button'
@@ -30,22 +30,27 @@ const UserButton = async () => {
 	}
 
 	const { name, email } = session.user
-	const initial = (name?.[0] ?? email?.[0] ?? '?').toUpperCase()
+	// Some accounts have no name: show the email instead
+	const displayName = name || email || '?'
+	const initial = displayName[0].toUpperCase()
 
-	// Signed in: a round button with the first letter, which opens a menu
+	// Signed in: the user's name with a round first-letter badge, which opens a menu.
+	// The aria-label includes the visible name, so voice control ("click Sara ...") works.
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger
 				render={
 					<Button
-						variant='secondary'
-						size='icon'
-						className='rounded-full font-semibold'
-						aria-label={t('userMenu')}
+						variant='ghost'
+						className='gap-2 px-2'
+						aria-label={`${t('userMenu')}: ${displayName}`}
 					/>
 				}
 			>
-				{initial}
+				
+				{/* Long names are cut off with "…"; the full name is in the menu */}
+				<span className='max-w-40 truncate'>{displayName}</span>
+				<ChevronDown className='text-muted-foreground' />
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align='end' className='w-56'>
 				<DropdownMenuGroup>
@@ -57,6 +62,9 @@ const UserButton = async () => {
 					</DropdownMenuLabel>
 				</DropdownMenuGroup>
 				<DropdownMenuSeparator />
+				<DropdownMenuItem render={<Link href='/user/profile' />}>
+					<UserRound /> {t('profile')}
+				</DropdownMenuItem>
 				<DropdownMenuItem render={<Link href='/user/orders' />}>
 					<Package /> {t('myOrders')}
 				</DropdownMenuItem>

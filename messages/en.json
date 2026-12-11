@@ -9,6 +9,7 @@
 		"signIn": "Sign In",
 		"signOut": "Sign Out",
 		"userMenu": "Account menu",
+		"profile": "My Profile",
 		"myOrders": "My Orders",
 		"cartWithCount": "Cart, {count, plural, =0 {empty} one {# item} other {# items}}"
 	},
