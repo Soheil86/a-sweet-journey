@@ -1,4 +1,4 @@
-import Footer from '@/components/footer'
+import Footer from '@/components/shared/footer'
 import Header from '@/components/shared/header'
 import { setRequestLocale } from 'next-intl/server'
 import type { Locale } from '@/i18n/routing'

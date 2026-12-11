@@ -32,7 +32,6 @@ const UserButton = async () => {
 	const { name, email } = session.user
 	// Some accounts have no name: show the email instead
 	const displayName = name || email || '?'
-	const initial = displayName[0].toUpperCase()
 
 	// Signed in: the user's name with a round first-letter badge, which opens a menu.
 	// The aria-label includes the visible name, so voice control ("click Sara ...") works.
@@ -47,7 +46,6 @@ const UserButton = async () => {
 					/>
 				}
 			>
-				
 				{/* Long names are cut off with "…"; the full name is in the menu */}
 				<span className='max-w-40 truncate'>{displayName}</span>
 				<ChevronDown className='text-muted-foreground' />
@@ -55,9 +53,7 @@ const UserButton = async () => {
 			<DropdownMenuContent align='end' className='w-56'>
 				<DropdownMenuGroup>
 					<DropdownMenuLabel className='flex flex-col gap-0.5'>
-						{name && (
-							<span className='text-sm text-foreground'>{name}</span>
-						)}
+						{name && <span className='text-sm text-foreground'>{name}</span>}
 						<span className='truncate'>{email}</span>
 					</DropdownMenuLabel>
 				</DropdownMenuGroup>
