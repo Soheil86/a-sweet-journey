@@ -1,0 +1,111 @@
+// Tests for createOrder: stock goes down when the order is placed, all or
+// nothing. Sign-in, cart, user and database are fakes, so nothing real changes.
+import { beforeEach, describe, expect, jest, test } from '@jest/globals'
+
+jest.mock('@/auth', () => ({ auth: jest.fn() }))
+jest.mock('next/cache', () => ({ revalidatePath: jest.fn() }))
+jest.mock('@/lib/auth-guard', () => ({ getAdminId: jest.fn() }))
+jest.mock('@/lib/paypal', () => ({ paypal: {} }))
+jest.mock('@/lib/actions/cart.actions', () => ({ getMyCart: jest.fn() }))
+jest.mock('@/lib/actions/user.actions', () => ({ getUserById: jest.fn() }))
+jest.mock('@/db/prisma', () => {
+	const prisma = {
+		cart: { updateMany: jest.fn() },
+		product: { updateMany: jest.fn() },
+		order: { create: jest.fn() },
+		// Run the transaction callback with the same fake client. (A real
+		// transaction would also undo the earlier writes when it throws.)
+		$transaction: jest.fn((fn: (tx: unknown) => unknown) => fn(prisma)),
+	}
+	return { prisma }
+})
+
+import { auth } from '@/auth'
+import { prisma } from '@/db/prisma'
+import { getMyCart } from '@/lib/actions/cart.actions'
+import { getUserById } from '@/lib/actions/user.actions'
+import { createOrder } from '@/lib/actions/order.actions'
+
+type AnyMock = jest.Mock<(...args: unknown[]) => Promise<unknown>>
+const authMock = auth as unknown as AnyMock
+const cartMock = getMyCart as unknown as AnyMock
+const userMock = getUserById as unknown as AnyMock
+const db = prisma as unknown as {
+	cart: { updateMany: AnyMock }
+	product: { updateMany: AnyMock }
+	order: { create: AnyMock }
+}
+
+const USER_ID = '22222222-2222-4222-8222-222222222222'
+const CAKE = '44444444-4444-4444-8444-444444444444'
+const TARTE = '55555555-5555-4555-8555-555555555555'
+
+const item = (productId: string, qty: number) => ({
+	productId,
+	name: 'Torte',
+	slug: 'torte',
+	qty,
+	image: '/images/x.jpg',
+	price: 38,
+})
+
+beforeEach(() => {
+	authMock.mockResolvedValue({ user: { id: USER_ID } })
+	cartMock.mockResolvedValue({
+		id: 'cart-1',
+		updatedAt: new Date('2026-12-01'),
+		items: [item(CAKE, 2), item(TARTE, 1)],
+		itemsPrice: 114,
+		shippingPrice: 0,
+		taxPrice: 7.46,
+		totalPrice: 114,
+	})
+	userMock.mockResolvedValue({
+		address: {
+			fullName: 'Arezoo M',
+			streetAddress: 'Hauptstr. 1',
+			city: 'Berlin',
+			postalCode: '10115',
+			country: 'Germany',
+		},
+		paymentMethod: 'PayPal',
+	})
+	db.cart.updateMany.mockResolvedValue({ count: 1 })
+	db.product.updateMany.mockResolvedValue({ count: 1 })
+	db.order.create.mockResolvedValue({ id: 'order-1' })
+})
+
+describe('createOrder', () => {
+	test('takes every item out of stock, only where enough is left', async () => {
+		expect(await createOrder()).toEqual({ success: true, orderId: 'order-1' })
+		expect(db.product.updateMany).toHaveBeenCalledWith({
+			where: { id: CAKE, stock: { gte: 2 } },
+			data: { stock: { decrement: 2 } },
+		})
+		expect(db.product.updateMany).toHaveBeenCalledWith({
+			where: { id: TARTE, stock: { gte: 1 } },
+			data: { stock: { decrement: 1 } },
+		})
+	})
+
+	test('not enough stock: no order, back to the cart', async () => {
+		// The cake has enough, the tarte (second item) not anymore
+		db.product.updateMany
+			.mockResolvedValueOnce({ count: 1 })
+			.mockResolvedValueOnce({ count: 0 })
+
+		expect(await createOrder()).toEqual({
+			success: false,
+			message: 'outOfStock',
+			redirectTo: '/cart',
+		})
+		expect(db.order.create).not.toHaveBeenCalled()
+	})
+
+	test('double-click: the second request changes no stock', async () => {
+		db.cart.updateMany.mockResolvedValue({ count: 0 }) // the first request emptied the cart
+		expect(await createOrder()).toEqual({ success: false, message: 'cartChanged' })
+		expect(db.product.updateMany).not.toHaveBeenCalled()
+		expect(db.order.create).not.toHaveBeenCalled()
+	})
+})

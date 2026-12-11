@@ -212,7 +212,9 @@
 			"delivered": "Delivered"
 		},
 		"pending": "Pending",
-		"paidWith": "Paid with {method}. Thank you!"
+		"paidWith": "Paid with {method}. Thank you!",
+		"cancelledAt": "This order was cancelled on {date}.",
+		"cancelledHelp": "Questions? Contact us on Instagram."
 	},
 	"Payment": {
 		"paid": "Thank you! Your order has been paid.",
@@ -224,8 +226,34 @@
 			"alreadyPaid": "This order has already been paid",
 			"notPayPal": "This order is not paid with PayPal",
 			"paymentFailed": "The payment could not be completed. Please try again.",
-			"unknown": "Something went wrong. Please try again."
+			"unknown": "Something went wrong. Please try again.",
+			"orderCancelled": "This order was cancelled"
 		}
+	},
+	"AdminOrder": {
+		"adminOnly": "Admin",
+		"markPaid": "Mark as paid",
+		"confirm": "Has the customer paid {amount} in cash?",
+		"confirmYes": "Yes, mark as paid",
+		"cancel": "Cancel",
+		"marked": "Order marked as paid",
+		"errors": {
+			"notAllowed": "Only admins can do this",
+			"orderNotFound": "Order not found",
+			"alreadyPaid": "This order has already been paid",
+			"notCashOnDelivery": "Only cash-on-delivery orders can be marked as paid by hand",
+			"unknown": "Something went wrong. Please try again.",
+			"orderCancelled": "This order was cancelled",
+			"alreadyCancelled": "This order is already cancelled",
+			"cannotCancelPaid": "Paid orders can’t be cancelled here. Refund the payment first.",
+			"cannotCancelDelivered": "Delivered orders can’t be cancelled",
+			"orderChanged": "The order has just changed. Please reload the page."
+		},
+		"cancelConfirm": "Cancel this order? Its items go back into stock. This can’t be undone.",
+		"cancelYes": "Yes, cancel order",
+		"back": "Keep order",
+		"cancelled": "Order cancelled",
+		"cancelOrder": "Cancel order"
 	},
 	"Info": {
 		"comingSoon": "We are preparing this page. In the meantime, you can reach us on Instagram.",
@@ -250,7 +278,8 @@
 		"details": "Details",
 		"notPaid": "Not paid",
 		"notDelivered": "Not delivered",
-		"customer": "Customer"
+		"customer": "Customer",
+		"cancelled": "Cancelled"
 	},
 	"Pagination": {
 		"label": "Pages",

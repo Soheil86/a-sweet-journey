@@ -47,7 +47,16 @@ const OrderDetailsPage = async ({ params }: Props) => {
 	const canPayWithPayPal =
 		order.userId === session.user.id &&
 		!order.isPaid &&
+		!order.cancelledAt &&
 		order.paymentMethod === 'PayPal'
+
+	// Admin actions. The server actions check all of this again.
+	const isAdmin = session.user.roles?.includes('ADMIN') ?? false
+	const isOpen = !order.isPaid && !order.cancelledAt
+	// Cash on delivery is confirmed by hand once the customer paid the driver
+	const canMarkPaid = isAdmin && isOpen && order.paymentMethod === 'CashOnDelivery'
+	// Not paid and not delivered yet (e.g. a PayPal order that was never paid)
+	const canCancel = isAdmin && isOpen && !order.isDelivered
 
 	// The client id is public (the PayPal button in the browser needs it);
 	// the secret stays on the server. No fallback: a missing key should be loud.
@@ -60,6 +69,8 @@ const OrderDetailsPage = async ({ params }: Props) => {
 		<OrderDetailsTable
 			order={order}
 			paypalClientId={canPayWithPayPal ? paypalClientId : undefined}
+			canMarkPaid={canMarkPaid}
+			canCancel={canCancel}
 		/>
 	)
 }

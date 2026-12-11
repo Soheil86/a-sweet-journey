@@ -212,7 +212,9 @@
 			"delivered": "Geliefert"
 		},
 		"pending": "Ausstehend",
-		"paidWith": "Bezahlt mit {method}. Vielen Dank!"
+		"paidWith": "Bezahlt mit {method}. Vielen Dank!",
+		"cancelledAt": "Diese Bestellung wurde am {date} storniert.",
+		"cancelledHelp": "Fragen? Schreib uns auf Instagram."
 	},
 	"Payment": {
 		"paid": "Danke! Deine Bestellung wurde bezahlt.",
@@ -224,8 +226,34 @@
 			"alreadyPaid": "Diese Bestellung wurde bereits bezahlt",
 			"notPayPal": "Diese Bestellung wird nicht mit PayPal bezahlt",
 			"paymentFailed": "Die Zahlung konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
-			"unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+			"unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+			"orderCancelled": "Diese Bestellung wurde storniert"
 		}
+	},
+	"AdminOrder": {
+		"adminOnly": "Admin",
+		"markPaid": "Als bezahlt markieren",
+		"confirm": "Hat der Kunde {amount} bar bezahlt?",
+		"confirmYes": "Ja, als bezahlt markieren",
+		"cancel": "Abbrechen",
+		"marked": "Bestellung als bezahlt markiert",
+		"errors": {
+			"notAllowed": "Nur Admins können das tun",
+			"orderNotFound": "Bestellung nicht gefunden",
+			"alreadyPaid": "Diese Bestellung wurde bereits bezahlt",
+			"notCashOnDelivery": "Nur Bestellungen per Nachnahme können von Hand als bezahlt markiert werden",
+			"unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+			"orderCancelled": "Diese Bestellung wurde storniert",
+			"alreadyCancelled": "Diese Bestellung ist bereits storniert",
+			"cannotCancelPaid": "Bezahlte Bestellungen können hier nicht storniert werden. Erstatte zuerst die Zahlung.",
+			"cannotCancelDelivered": "Gelieferte Bestellungen können nicht storniert werden",
+			"orderChanged": "Die Bestellung wurde gerade geändert. Bitte lade die Seite neu."
+		},
+		"cancelConfirm": "Diese Bestellung stornieren? Die Artikel kommen zurück ins Lager. Das kann nicht rückgängig gemacht werden.",
+		"cancelYes": "Ja, stornieren",
+		"back": "Behalten",
+		"cancelled": "Bestellung storniert",
+		"cancelOrder": "Bestellung stornieren"
 	},
 	"Info": {
 		"comingSoon": "Diese Seite ist in Vorbereitung. Bis dahin erreichst du uns auf Instagram.",
@@ -250,7 +278,8 @@
 		"details": "Details",
 		"notPaid": "Nicht bezahlt",
 		"notDelivered": "Nicht geliefert",
-		"customer": "Kunde"
+		"customer": "Kunde",
+		"cancelled": "Storniert"
 	},
 	"Pagination": {
 		"label": "Seiten",

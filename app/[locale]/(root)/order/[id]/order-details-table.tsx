@@ -1,5 +1,5 @@
 import { useFormatter, useTranslations } from 'next-intl'
-import { CircleCheck, Clock } from 'lucide-react'
+import { Ban, CircleCheck, Clock } from 'lucide-react'
 import type { Order } from '@/types'
 import { cn, formatOrderNumber } from '@/lib/utils'
 import {
@@ -12,6 +12,7 @@ import {
 import CopyButton from '@/components/shared/copy-button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import PayPalPayment from './paypal-payment'
+import AdminOrderActions from './admin-order-actions'
 
 type Step = { label: string; doneAt: Date | null }
 
@@ -70,13 +71,18 @@ const OrderStatusTimeline = ({
 
 // The details of one order: status, payment, delivery, items and totals.
 // paypalClientId is only set when the viewer can pay this order with PayPal
-// (the page decides: own order, not paid yet, paid with PayPal)
+// (the page decides: own order, not paid yet, paid with PayPal).
+// canMarkPaid / canCancel show the admin-only buttons (the page decides).
 const OrderDetailsTable = ({
 	order,
 	paypalClientId,
+	canMarkPaid = false,
+	canCancel = false,
 }: {
 	order: Order
 	paypalClientId?: string
+	canMarkPaid?: boolean
+	canCancel?: boolean
 }) => {
 	const t = useTranslations('OrderDetails')
 	const tOrder = useTranslations('PlaceOrder')
@@ -100,22 +106,38 @@ const OrderDetailsTable = ({
 				</p>
 			</div>
 
-			<Card>
-				<CardContent>
-					<OrderStatusTimeline
-						steps={[
-							{ label: t('steps.placed'), doneAt: order.createdAt },
-							{ label: t('steps.paid'), doneAt: order.isPaid ? order.paidAt : null },
-							{
-								label: t('steps.delivered'),
-								doneAt: order.isDelivered ? order.deliveredAt : null,
-							},
-						]}
-						pendingLabel={t('pending')}
-						formatDate={formatDate}
-					/>
-				</CardContent>
-			</Card>
+			{/* Cancelled: a clear notice instead of the Placed → Paid → Delivered steps */}
+			{order.cancelledAt ? (
+				<div
+					role='status'
+					className='flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4'
+				>
+					<Ban className='mt-0.5 size-5 shrink-0 text-destructive' />
+					<div className='flex flex-col gap-0.5'>
+						<p className='font-medium'>
+							{t('cancelledAt', { date: formatDate(order.cancelledAt) })}
+						</p>
+						<p className='text-sm text-muted-foreground'>{t('cancelledHelp')}</p>
+					</div>
+				</div>
+			) : (
+				<Card>
+					<CardContent>
+						<OrderStatusTimeline
+							steps={[
+								{ label: t('steps.placed'), doneAt: order.createdAt },
+								{ label: t('steps.paid'), doneAt: order.isPaid ? order.paidAt : null },
+								{
+									label: t('steps.delivered'),
+									doneAt: order.isDelivered ? order.deliveredAt : null,
+								},
+							]}
+							pendingLabel={t('pending')}
+							formatDate={formatDate}
+						/>
+					</CardContent>
+				</Card>
+			)}
 
 			<div className='grid gap-6 md:grid-cols-3'>
 				<div className='flex flex-col gap-6 md:col-span-2'>
@@ -167,6 +189,12 @@ const OrderDetailsTable = ({
 						{paypalClientId && (
 							<PayPalPayment orderId={order.id} paypalClientId={paypalClientId} />
 						)}
+						<AdminOrderActions
+							orderId={order.id}
+							totalPrice={order.totalPrice}
+							canMarkPaid={canMarkPaid}
+							canCancel={canCancel}
+						/>
 					</OrderSummaryCard>
 				</div>
 			</div>

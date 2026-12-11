@@ -15,7 +15,7 @@ jest.mock('@/lib/actions/user.actions', () => ({}))
 jest.mock('@/db/prisma', () => {
 	const prisma = {
 		order: { findUnique: jest.fn(), update: jest.fn(), updateMany: jest.fn() },
-		product: { update: jest.fn() },
+		product: { update: jest.fn(), updateMany: jest.fn() },
 		// Run the transaction callback with the same fake client
 		$transaction: jest.fn((fn: (tx: unknown) => unknown) => fn(prisma)),
 	}
@@ -25,14 +25,21 @@ jest.mock('@/db/prisma', () => {
 import { auth } from '@/auth'
 import { prisma } from '@/db/prisma'
 import { paypal } from '@/lib/paypal'
-import { approvePayPalOrder, createPayPalOrder } from '@/lib/actions/order.actions'
+import { getAdminId } from '@/lib/auth-guard'
+import {
+	approvePayPalOrder,
+	cancelOrder,
+	createPayPalOrder,
+	markCashOrderPaid,
+} from '@/lib/actions/order.actions'
 
 // Typed handles to the fakes (the real types are too strict for fakes)
 type AnyMock = jest.Mock<(...args: unknown[]) => Promise<unknown>>
 const authMock = auth as unknown as AnyMock
+const adminIdMock = getAdminId as unknown as AnyMock
 const db = prisma as unknown as {
 	order: { findUnique: AnyMock; update: AnyMock; updateMany: AnyMock }
-	product: { update: AnyMock }
+	product: { update: AnyMock; updateMany: AnyMock }
 }
 const paypalMock = paypal as unknown as { createOrder: AnyMock; capturePayment: AnyMock }
 
@@ -55,7 +62,6 @@ function fakeOrder(overrides: Record<string, unknown> = {}) {
 		paymentMethod: 'PayPal',
 		totalPrice: decimal(42.5),
 		paymentResult: { id: PAYPAL_ID },
-		orderItems: [{ productId: 'product-1', qty: 2 }],
 		...overrides,
 	}
 }
@@ -138,14 +144,14 @@ describe('createPayPalOrder', () => {
 })
 
 describe('approvePayPalOrder', () => {
-	test('marks the order paid and takes the items out of stock', async () => {
+	test('marks the order paid, without touching stock', async () => {
 		paypalMock.capturePayment.mockResolvedValue(fakeCapture())
 
 		expect(await approvePayPalOrder(ORDER_ID, PAYPAL_ID)).toEqual({ success: true })
 
 		// isPaid: false in the where = can only be marked paid once
 		expect(db.order.updateMany).toHaveBeenCalledWith({
-			where: { id: ORDER_ID, isPaid: false },
+			where: { id: ORDER_ID, isPaid: false, cancelledAt: null },
 			data: expect.objectContaining({
 				isPaid: true,
 				paymentResult: {
@@ -156,10 +162,8 @@ describe('approvePayPalOrder', () => {
 				},
 			}),
 		})
-		expect(db.product.update).toHaveBeenCalledWith({
-			where: { id: 'product-1' },
-			data: { stock: { decrement: 2 } },
-		})
+		// Stock was taken when the order was placed: paying must not take it again
+		expect(db.product.update).not.toHaveBeenCalled()
 	})
 
 	test('refuses a PayPal id that does not belong to this order', async () => {
@@ -198,5 +202,131 @@ describe('approvePayPalOrder', () => {
 			message: 'alreadyPaid',
 		})
 		expect(db.product.update).not.toHaveBeenCalled()
+	})
+})
+
+describe('markCashOrderPaid (admin)', () => {
+	const ADMIN_ID = '33333333-3333-4333-8333-333333333333'
+	const cashOrder = (overrides: Record<string, unknown> = {}) =>
+		fakeOrder({ paymentMethod: 'CashOnDelivery', paymentResult: null, ...overrides })
+
+	beforeEach(() => {
+		adminIdMock.mockResolvedValue(ADMIN_ID)
+		db.order.findUnique.mockResolvedValue(cashOrder())
+	})
+
+	test('only admins', async () => {
+		adminIdMock.mockResolvedValue(null)
+		expect(await markCashOrderPaid(ORDER_ID)).toEqual({ success: false, message: 'notAllowed' })
+		expect(db.order.findUnique).not.toHaveBeenCalled()
+	})
+
+	test('only cash-on-delivery orders, never PayPal', async () => {
+		db.order.findUnique.mockResolvedValue(cashOrder({ paymentMethod: 'PayPal' }))
+		expect(await markCashOrderPaid(ORDER_ID)).toEqual({
+			success: false,
+			message: 'notCashOnDelivery',
+		})
+		expect(db.order.updateMany).not.toHaveBeenCalled()
+	})
+
+	test('not twice', async () => {
+		db.order.findUnique.mockResolvedValue(cashOrder({ isPaid: true }))
+		expect(await markCashOrderPaid(ORDER_ID)).toEqual({ success: false, message: 'alreadyPaid' })
+	})
+
+	test('marks it paid and records the admin, without touching stock', async () => {
+		expect(await markCashOrderPaid(ORDER_ID)).toEqual({ success: true })
+		expect(db.order.updateMany).toHaveBeenCalledWith({
+			where: { id: ORDER_ID, isPaid: false, cancelledAt: null },
+			data: expect.objectContaining({
+				isPaid: true,
+				paymentResult: {
+					id: `cash:${ADMIN_ID}`,
+					status: 'COMPLETED',
+					email_address: '',
+					pricePaid: '42.50',
+				},
+			}),
+		})
+		// Stock was taken when the order was placed: paying must not take it again
+		expect(db.product.update).not.toHaveBeenCalled()
+	})
+
+	test('two admins at once: only the first one wins', async () => {
+		db.order.updateMany.mockResolvedValue({ count: 0 })
+		expect(await markCashOrderPaid(ORDER_ID)).toEqual({ success: false, message: 'alreadyPaid' })
+	})
+})
+
+describe('cancelling and paying', () => {
+	test('a cancelled order can not be paid with PayPal', async () => {
+		db.order.findUnique.mockResolvedValue(fakeOrder({ cancelledAt: new Date() }))
+		expect(await createPayPalOrder(ORDER_ID)).toEqual({
+			success: false,
+			message: 'orderCancelled',
+		})
+		expect(paypalMock.createOrder).not.toHaveBeenCalled()
+	})
+
+	test('cancelled while the customer was paying: not marked paid', async () => {
+		paypalMock.capturePayment.mockResolvedValue(fakeCapture())
+		db.order.updateMany.mockResolvedValue({ count: 0 })
+		// First read: still open. Second read (after the update failed): cancelled.
+		db.order.findUnique
+			.mockResolvedValueOnce(fakeOrder())
+			.mockResolvedValueOnce({ cancelledAt: new Date() })
+		jest.spyOn(console, 'error').mockImplementation(() => {})
+
+		expect(await approvePayPalOrder(ORDER_ID, PAYPAL_ID)).toEqual({
+			success: false,
+			message: 'orderCancelled',
+		})
+		expect(console.error).toHaveBeenCalled() // the money must be refunded by hand
+	})
+})
+
+describe('cancelOrder (admin)', () => {
+	const order = (overrides: Record<string, unknown> = {}) =>
+		fakeOrder({ cancelledAt: null, isDelivered: false, orderItems: [{ productId: 'product-1', qty: 2 }], ...overrides })
+
+	beforeEach(() => {
+		adminIdMock.mockResolvedValue('admin-id')
+		db.order.findUnique.mockResolvedValue(order())
+		db.product.updateMany.mockResolvedValue({ count: 1 })
+	})
+
+	test('only admins', async () => {
+		adminIdMock.mockResolvedValue(null)
+		expect(await cancelOrder(ORDER_ID)).toEqual({ success: false, message: 'notAllowed' })
+		expect(db.order.findUnique).not.toHaveBeenCalled()
+	})
+
+	test.each([
+		['paid', { isPaid: true }, 'cannotCancelPaid'],
+		['delivered', { isDelivered: true }, 'cannotCancelDelivered'],
+		['already cancelled', { cancelledAt: new Date() }, 'alreadyCancelled'],
+	])('refuses an order that is %s', async (_, overrides, message) => {
+		db.order.findUnique.mockResolvedValue(order(overrides))
+		expect(await cancelOrder(ORDER_ID)).toEqual({ success: false, message })
+		expect(db.order.updateMany).not.toHaveBeenCalled()
+	})
+
+	test('cancels it and puts the items back into stock', async () => {
+		expect(await cancelOrder(ORDER_ID)).toEqual({ success: true })
+		expect(db.order.updateMany).toHaveBeenCalledWith({
+			where: { id: ORDER_ID, isPaid: false, isDelivered: false, cancelledAt: null },
+			data: { cancelledAt: expect.any(Date) },
+		})
+		expect(db.product.updateMany).toHaveBeenCalledWith({
+			where: { id: 'product-1' },
+			data: { stock: { increment: 2 } },
+		})
+	})
+
+	test('changed at the same moment (paid or cancelled): stock is not put back', async () => {
+		db.order.updateMany.mockResolvedValue({ count: 0 })
+		expect(await cancelOrder(ORDER_ID)).toEqual({ success: false, message: 'orderChanged' })
+		expect(db.product.updateMany).not.toHaveBeenCalled()
 	})
 })

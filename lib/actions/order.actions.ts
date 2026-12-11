@@ -33,8 +33,12 @@ export type CreateOrderResult =
 // Thrown inside the transaction when the cart changed after we read it
 // (e.g. a double-click already placed this order)
 class CartChangedError extends Error {}
+// Thrown inside the transaction when a product doesn't have enough stock (left)
+class OutOfStockError extends Error {}
 
-// Create an order (with its items) from the signed-in user's cart, then empty the cart
+// Create an order (with its items) from the signed-in user's cart, take the items
+// out of stock and empty the cart, all or nothing. Stock goes down when the order
+// is placed (not when it is paid), so two customers can't buy the last cake.
 export async function createOrder(): Promise<CreateOrderResult> {
 	const session = await auth()
 	const userId = session?.user?.id
@@ -55,16 +59,6 @@ export async function createOrder(): Promise<CreateOrderResult> {
 	const paymentMethod = paymentMethodSchema.safeParse({ type: user.paymentMethod })
 	if (!paymentMethod.success) {
 		return { success: false, message: 'noPaymentMethod', redirectTo: '/payment-method' }
-	}
-
-	// Every product must still exist and have enough stock
-	const products = await prisma.product.findMany({
-		where: { id: { in: cart.items.map((item) => item.productId) } },
-		select: { id: true, stock: true },
-	})
-	const stockById = new Map(products.map((p) => [p.id, p.stock]))
-	if (cart.items.some((item) => (stockById.get(item.productId) ?? 0) < item.qty)) {
-		return { success: false, message: 'outOfStock', redirectTo: '/cart' }
 	}
 
 	const order = insertOrderSchema.safeParse({
@@ -93,6 +87,17 @@ export async function createOrder(): Promise<CreateOrderResult> {
 			})
 			if (emptied.count === 0) throw new CartChangedError()
 
+			// Take each item out of stock, but only if there is enough. Checking and
+			// subtracting in one query means two orders at the same moment can't both
+			// take the last one. If any item fails, the whole transaction is undone.
+			for (const item of items.data) {
+				const taken = await tx.product.updateMany({
+					where: { id: item.productId, stock: { gte: item.qty } },
+					data: { stock: { decrement: item.qty } },
+				})
+				if (taken.count === 0) throw new OutOfStockError()
+			}
+
 			// The order and all its items in one query
 			return tx.order.create({
 				data: { ...order.data, orderItems: { create: items.data } },
@@ -104,6 +109,10 @@ export async function createOrder(): Promise<CreateOrderResult> {
 	} catch (error) {
 		if (error instanceof CartChangedError) {
 			return { success: false, message: 'cartChanged' }
+		}
+		// Not enough stock (or the product was removed): nothing was saved
+		if (error instanceof OutOfStockError) {
+			return { success: false, message: 'outOfStock', redirectTo: '/cart' }
 		}
 		console.error('Creating the order failed:', error)
 		return { success: false, message: 'unknown' }
@@ -155,6 +164,7 @@ const orderListSelect = {
 	paidAt: true,
 	isDelivered: true,
 	deliveredAt: true,
+	cancelledAt: true,
 } satisfies Prisma.OrderSelect
 
 // One page of orders matching `where`, newest first, plus how many pages there are.
@@ -238,8 +248,13 @@ export type ApprovePayPalOrderResult =
 	| { success: true }
 	| { success: false; message: PaymentError }
 
-// Thrown inside the transaction when another request already marked the order paid
-class AlreadyPaidError extends Error {}
+// Thrown when the order can't be marked paid anymore: another request already
+// did it, or an admin cancelled the order in the meantime
+class OrderNotPayableError extends Error {
+	constructor(readonly reason: 'alreadyPaid' | 'orderCancelled') {
+		super(reason)
+	}
+}
 
 // The checks both PayPal actions need. Server actions can be called directly
 // from the browser, so we never trust the orderId alone: the caller must be
@@ -253,15 +268,13 @@ async function getPayableOrder(orderId: string) {
 	const userId = session?.user?.id
 	if (!userId) return { success: false, message: 'notSignedIn' } as const
 
-	const order = await prisma.order.findUnique({
-		where: { id: orderId },
-		include: { orderItems: { select: { productId: true, qty: true } } },
-	})
+	const order = await prisma.order.findUnique({ where: { id: orderId } })
 	// Someone else's order looks the same as a missing one (no hint that it exists)
 	if (!order || order.userId !== userId) {
 		return { success: false, message: 'orderNotFound' } as const
 	}
 	if (order.isPaid) return { success: false, message: 'alreadyPaid' } as const
+	if (order.cancelledAt) return { success: false, message: 'orderCancelled' } as const
 	if (order.paymentMethod !== 'PayPal') {
 		return { success: false, message: 'notPayPal' } as const
 	}
@@ -337,10 +350,17 @@ export async function approvePayPalOrder(
 	})
 
 	try {
-		await updateOrderToPaid(order.id, paymentResult, order.orderItems)
+		await updateOrderToPaid(order.id, paymentResult)
 	} catch (error) {
-		if (error instanceof AlreadyPaidError) {
-			return { success: false, message: 'alreadyPaid' }
+		if (error instanceof OrderNotPayableError) {
+			if (error.reason === 'orderCancelled') {
+				// Cancelled while the customer was paying: PayPal has the money, so it must be refunded
+				console.error('PayPal payment captured for a cancelled order, refund it:', {
+					orderId,
+					paypalOrderId,
+				})
+			}
+			return { success: false, message: error.reason }
 		}
 		// The customer paid but we could not save it: needs a manual look
 		console.error('PayPal payment captured but saving it failed:', { orderId, error })
@@ -352,28 +372,119 @@ export async function approvePayPalOrder(
 	return { success: true }
 }
 
-// Mark an order as paid and take its items out of stock, all or nothing.
+// ---------------------------------------------------------------------------
+// Admin: cash on delivery
+// ---------------------------------------------------------------------------
+
+type AdminOrderError = keyof Messages['AdminOrder']['errors']
+
+// On failure, message is a translation key (AdminOrder.errors.*)
+export type AdminOrderActionResult = { success: true } | { success: false; message: AdminOrderError }
+
+// An admin confirms that a cash-on-delivery order was paid (the customer paid
+// the driver). Only admins, only unpaid cash-on-delivery orders: PayPal orders
+// are marked paid by the PayPal capture, never by hand.
+export async function markCashOrderPaid(orderId: string): Promise<AdminOrderActionResult> {
+	const adminId = await getAdminId()
+	if (!adminId) return { success: false, message: 'notAllowed' }
+
+	if (!z.uuid().safeParse(orderId).success) return { success: false, message: 'orderNotFound' }
+	const order = await prisma.order.findUnique({ where: { id: orderId } })
+	if (!order) return { success: false, message: 'orderNotFound' }
+	if (order.isPaid) return { success: false, message: 'alreadyPaid' }
+	if (order.cancelledAt) return { success: false, message: 'orderCancelled' }
+	if (order.paymentMethod !== 'CashOnDelivery') {
+		return { success: false, message: 'notCashOnDelivery' }
+	}
+
+	// There is no payment provider id for cash, so `id` records which admin confirmed it
+	const paymentResult = paymentResultSchema.parse({
+		id: `cash:${adminId}`,
+		status: 'COMPLETED',
+		email_address: '',
+		pricePaid: order.totalPrice.toFixed(2),
+	})
+
+	try {
+		await updateOrderToPaid(order.id, paymentResult)
+	} catch (error) {
+		// Another admin was faster (marked it paid, or cancelled it)
+		if (error instanceof OrderNotPayableError) return { success: false, message: error.reason }
+		console.error('Marking the order as paid failed:', { orderId, error })
+		return { success: false, message: 'unknown' }
+	}
+
+	revalidatePath('/[locale]/order/[id]', 'page')
+	revalidatePath('/[locale]/admin/orders', 'page')
+	revalidatePath('/[locale]/user/orders', 'page')
+	return { success: true }
+}
+
+// Thrown inside the cancel transaction when the order changed after we read it
+class OrderChangedError extends Error {}
+
+// An admin cancels an order that is not paid and not delivered yet (e.g. a
+// PayPal order that was never paid). Its items go back into stock, all or nothing.
+// Paid orders can't be cancelled here: the money would have to be refunded first.
+export async function cancelOrder(orderId: string): Promise<AdminOrderActionResult> {
+	const adminId = await getAdminId()
+	if (!adminId) return { success: false, message: 'notAllowed' }
+
+	if (!z.uuid().safeParse(orderId).success) return { success: false, message: 'orderNotFound' }
+	const order = await prisma.order.findUnique({
+		where: { id: orderId },
+		include: { orderItems: { select: { productId: true, qty: true } } },
+	})
+	if (!order) return { success: false, message: 'orderNotFound' }
+	if (order.cancelledAt) return { success: false, message: 'alreadyCancelled' }
+	if (order.isPaid) return { success: false, message: 'cannotCancelPaid' }
+	if (order.isDelivered) return { success: false, message: 'cannotCancelDelivered' }
+
+	try {
+		await prisma.$transaction(async (tx) => {
+			// Only if nothing changed since we read it (paid, delivered or cancelled by
+			// someone else at the same moment): then the items aren't put back twice
+			const cancelled = await tx.order.updateMany({
+				where: { id: orderId, isPaid: false, isDelivered: false, cancelledAt: null },
+				data: { cancelledAt: new Date() },
+			})
+			if (cancelled.count === 0) throw new OrderChangedError()
+
+			for (const item of order.orderItems) {
+				// updateMany: a product that was removed meanwhile is simply skipped
+				await tx.product.updateMany({
+					where: { id: item.productId },
+					data: { stock: { increment: item.qty } },
+				})
+			}
+		})
+	} catch (error) {
+		if (error instanceof OrderChangedError) return { success: false, message: 'orderChanged' }
+		console.error('Cancelling the order failed:', { orderId, error })
+		return { success: false, message: 'unknown' }
+	}
+
+	revalidatePath('/[locale]/order/[id]', 'page')
+	revalidatePath('/[locale]/admin/orders', 'page')
+	revalidatePath('/[locale]/user/orders', 'page')
+	return { success: true }
+}
+
+// Mark an order as paid. (Stock was already taken when the order was placed.)
 // NOT exported on purpose: every export of a 'use server' file can be called
 // from the browser, and this function does no permission checks itself.
-async function updateOrderToPaid(
-	orderId: string,
-	paymentResult: PaymentResult,
-	items: { productId: string; qty: number }[],
-) {
-	await prisma.$transaction(async (tx) => {
-		// isPaid: false in the where makes this safe against double clicks:
-		// only the first request can mark the order paid
-		const marked = await tx.order.updateMany({
-			where: { id: orderId, isPaid: false },
-			data: { isPaid: true, paidAt: new Date(), paymentResult },
-		})
-		if (marked.count === 0) throw new AlreadyPaidError()
-
-		for (const item of items) {
-			await tx.product.update({
-				where: { id: item.productId },
-				data: { stock: { decrement: item.qty } },
-			})
-		}
+async function updateOrderToPaid(orderId: string, paymentResult: PaymentResult) {
+	// The conditions in the where make this safe against double clicks and against
+	// a cancel at the same moment: only an unpaid, not cancelled order is changed
+	const marked = await prisma.order.updateMany({
+		where: { id: orderId, isPaid: false, cancelledAt: null },
+		data: { isPaid: true, paidAt: new Date(), paymentResult },
 	})
+	if (marked.count === 0) {
+		const current = await prisma.order.findUnique({
+			where: { id: orderId },
+			select: { cancelledAt: true },
+		})
+		throw new OrderNotPayableError(current?.cancelledAt ? 'orderCancelled' : 'alreadyPaid')
+	}
 }

@@ -1,5 +1,5 @@
 import { useFormatter, useTranslations } from 'next-intl'
-import { ChevronRight } from 'lucide-react'
+import { Ban, ChevronRight } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { formatOrderNumber } from '@/lib/utils'
 import ProductPrice from '@/components/shared/product/product-price'
@@ -24,6 +24,7 @@ export type OrderRow = {
 	paidAt: Date | null
 	isDelivered: boolean
 	deliveredAt: Date | null
+	cancelledAt: Date | null
 	user?: { name: string; email: string }
 }
 
@@ -76,24 +77,41 @@ const OrdersTable = ({
 								<TableCell className='text-muted-foreground tabular-nums'>
 									{formatDate(order.createdAt)}
 								</TableCell>
-								<TableCell>
-									<StatusPill
-										doneLabel={order.isPaid && order.paidAt ? formatDate(order.paidAt) : undefined}
-										pendingLabel={t('notPaid')}
-									/>
-								</TableCell>
-								<TableCell>
-									<StatusPill
-										doneLabel={
-											order.isDelivered && order.deliveredAt
-												? formatDate(order.deliveredAt)
-												: undefined
-										}
-										pendingLabel={t('notDelivered')}
-									/>
-								</TableCell>
+								{order.cancelledAt ? (
+									// Cancelled: one label across Payment and Delivery
+									<TableCell colSpan={2}>
+										<span className='inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-destructive'>
+											<Ban className='size-3.5' />
+											{t('cancelled')} · {formatDate(order.cancelledAt)}
+										</span>
+									</TableCell>
+								) : (
+									<>
+										<TableCell>
+											<StatusPill
+												doneLabel={order.isPaid && order.paidAt ? formatDate(order.paidAt) : undefined}
+												pendingLabel={t('notPaid')}
+											/>
+										</TableCell>
+										<TableCell>
+											<StatusPill
+												doneLabel={
+													order.isDelivered && order.deliveredAt
+														? formatDate(order.deliveredAt)
+														: undefined
+												}
+												pendingLabel={t('notDelivered')}
+											/>
+										</TableCell>
+									</>
+								)}
 								<TableCell className='text-right'>
-									<ProductPrice plain value={order.totalPrice} className='font-medium' />
+									{/* Struck through when cancelled: nothing is owed */}
+									<ProductPrice
+										plain
+										value={order.totalPrice}
+										className={order.cancelledAt ? 'text-muted-foreground line-through' : 'font-medium'}
+									/>
 								</TableCell>
 								<TableCell className='text-right'>
 									<Button
