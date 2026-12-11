@@ -1,8 +1,8 @@
 import { Metadata } from 'next'
 import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/server'
 import { ChevronRight, Package } from 'lucide-react'
-import { auth } from '@/auth'
-import { Link, redirect } from '@/i18n/navigation'
+import { Link } from '@/i18n/navigation'
+import { requireUser } from '@/lib/auth-guard'
 import type { Locale } from '@/i18n/routing'
 import { getMyOrders } from '@/lib/actions/order.actions'
 import { formatOrderNumber } from '@/lib/utils'
@@ -35,13 +35,7 @@ const OrdersPage = async ({ params }: Props) => {
 	setRequestLocale(locale as Locale)
 
 	// Not signed in? Sign in first, then come back here.
-	const session = await auth()
-	if (!session?.user?.id) {
-		return redirect({
-			href: { pathname: '/sign-in', query: { callbackUrl: `/${locale}/orders` } },
-			locale: locale as Locale,
-		})
-	}
+	await requireUser(locale as Locale, '/user/orders')
 
 	const [t, format, orders] = await Promise.all([
 		getTranslations('Orders'),

@@ -249,6 +249,14 @@
 		"notPaid": "Nicht bezahlt",
 		"notDelivered": "Nicht geliefert"
 	},
+	"Account": {
+		"title": "Mein Konto",
+		"profile": "Profil",
+		"orders": "Bestellungen",
+		"name": "Name",
+		"email": "E-Mail",
+		"notSet": "Nicht angegeben"
+	},
 	"CartActions": {
 		"addToCart": "In den Warenkorb",
 		"outOfStock": "Ausverkauft",

@@ -57,7 +57,7 @@ const UserButton = async () => {
 					</DropdownMenuLabel>
 				</DropdownMenuGroup>
 				<DropdownMenuSeparator />
-				<DropdownMenuItem render={<Link href='/orders' />}>
+				<DropdownMenuItem render={<Link href='/user/orders' />}>
 					<Package /> {t('myOrders')}
 				</DropdownMenuItem>
 				<DropdownMenuSeparator />

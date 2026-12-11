@@ -67,7 +67,7 @@ const Footer = () => {
 					links={[
 						{ href: '/', label: t('allProducts') },
 						{ href: '/cart', label: t('cart') },
-						{ href: '/orders', label: t('myOrders') },
+						{ href: '/user/orders', label: t('myOrders') },
 					]}
 				/>
 				<FooterColumn
