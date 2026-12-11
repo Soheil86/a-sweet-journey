@@ -12,6 +12,17 @@ export function parsePage(value: unknown): number {
 	return Number.isInteger(page) && page >= 1 ? page : 1
 }
 
+// The address of a list page with its parameters. Empty ones and page=1 are left
+// out, so page 1 is the plain address: listHref('/admin/orders', { page: '1' }) → '/admin/orders'
+export function listHref(pathname: string, params: Record<string, string | undefined>) {
+	const search = new URLSearchParams()
+	for (const [key, value] of Object.entries(params)) {
+		if (value && !(key === 'page' && value === '1')) search.set(key, value)
+	}
+	const query = search.toString()
+	return query ? `${pathname}?${query}` : pathname
+}
+
 // Format number with decimal places
 
 export function formatNumberWithDecimal(num: number): string {

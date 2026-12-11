@@ -1,0 +1,118 @@
+import { useFormatter, useTranslations } from 'next-intl'
+import { ChevronRight } from 'lucide-react'
+import { Link } from '@/i18n/navigation'
+import { formatOrderNumber } from '@/lib/utils'
+import ProductPrice from '@/components/shared/product/product-price'
+import { StatusPill } from '@/components/shared/order/order-parts'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from '@/components/ui/table'
+
+// One row, as getMyOrders and getAllOrders return it. `user` only in the admin list.
+export type OrderRow = {
+	id: string
+	createdAt: Date
+	totalPrice: number
+	isPaid: boolean
+	paidAt: Date | null
+	isDelivered: boolean
+	deliveredAt: Date | null
+	user?: { name: string; email: string }
+}
+
+// The orders table of My Orders and of the admin area. The admin list also
+// shows who ordered (pass rows with `user` and showCustomer).
+const OrdersTable = ({
+	orders,
+	showCustomer = false,
+}: {
+	orders: OrderRow[]
+	showCustomer?: boolean
+}) => {
+	const t = useTranslations('Orders')
+	const format = useFormatter()
+	const formatDate = (date: Date) => format.dateTime(date, { dateStyle: 'medium' })
+
+	return (
+		<Card>
+			<CardContent className='overflow-x-auto'>
+				<Table>
+					<TableHeader>
+						<TableRow>
+							<TableHead>{t('order')}</TableHead>
+							{showCustomer && <TableHead>{t('customer')}</TableHead>}
+							<TableHead>{t('date')}</TableHead>
+							<TableHead>{t('payment')}</TableHead>
+							<TableHead>{t('delivery')}</TableHead>
+							<TableHead className='text-right'>{t('total')}</TableHead>
+							<TableHead>
+								<span className='sr-only'>{t('details')}</span>
+							</TableHead>
+						</TableRow>
+					</TableHeader>
+					<TableBody>
+						{orders.map((order) => (
+							<TableRow key={order.id}>
+								<TableCell className='font-medium tabular-nums'>
+									<Link href={`/order/${order.id}`} className='hover:underline'>
+										#{formatOrderNumber(order.id)}
+									</Link>
+								</TableCell>
+								{showCustomer && (
+									<TableCell>
+										<div className='flex flex-col'>
+											<span>{order.user?.name}</span>
+											<span className='text-xs text-muted-foreground'>{order.user?.email}</span>
+										</div>
+									</TableCell>
+								)}
+								<TableCell className='text-muted-foreground tabular-nums'>
+									{formatDate(order.createdAt)}
+								</TableCell>
+								<TableCell>
+									<StatusPill
+										doneLabel={order.isPaid && order.paidAt ? formatDate(order.paidAt) : undefined}
+										pendingLabel={t('notPaid')}
+									/>
+								</TableCell>
+								<TableCell>
+									<StatusPill
+										doneLabel={
+											order.isDelivered && order.deliveredAt
+												? formatDate(order.deliveredAt)
+												: undefined
+										}
+										pendingLabel={t('notDelivered')}
+									/>
+								</TableCell>
+								<TableCell className='text-right'>
+									<ProductPrice plain value={order.totalPrice} className='font-medium' />
+								</TableCell>
+								<TableCell className='text-right'>
+									<Button
+										variant='ghost'
+										size='sm'
+										nativeButton={false}
+										render={<Link href={`/order/${order.id}`} />}
+									>
+										{t('details')}
+										<ChevronRight />
+									</Button>
+								</TableCell>
+							</TableRow>
+						))}
+					</TableBody>
+				</Table>
+			</CardContent>
+		</Card>
+	)
+}
+
+export default OrdersTable

@@ -19,6 +19,8 @@ import { paypal } from '../paypal'
 import { CURRENCY, PAGE_SIZE } from '../constants'
 import { parsePage } from '../utils'
 import type { PaymentResult } from '@/types'
+import type { Prisma } from '@/lib/generated/prisma/client'
+import { getAdminId } from '@/lib/auth-guard'
 
 type PlaceOrderError = keyof Messages['PlaceOrder']['errors']
 
@@ -144,40 +146,81 @@ export async function getOrderById(orderId: string) {
 	}
 }
 
-// One page of the signed-in user's orders, newest first, with only what the list
-// shows, plus how many pages there are in total.
-// Empty for signed-out callers (server actions can be called by anyone). For the
-// same reason the browser can't choose the page size, and a bad page number means page 1.
-export async function getMyOrders({ page }: { page: number }) {
-	const session = await auth()
-	const userId = session?.user?.id
-	if (!userId) return { orders: [], totalPages: 0 }
+// What the order lists show of each order
+const orderListSelect = {
+	id: true,
+	createdAt: true,
+	totalPrice: true,
+	isPaid: true,
+	paidAt: true,
+	isDelivered: true,
+	deliveredAt: true,
+} satisfies Prisma.OrderSelect
 
+// One page of orders matching `where`, newest first, plus how many pages there are.
+// NOT exported: it does no permission checks (see getMyOrders and getAllOrders).
+// The page size is always PAGE_SIZE, and a bad page number means page 1.
+async function findOrdersPage<S extends Prisma.OrderSelect>(
+	where: Prisma.OrderWhereInput,
+	page: number,
+	select: S,
+) {
 	const safePage = parsePage(page)
 
 	// Both queries in one transaction, so the count matches the page we read
 	const [orders, totalCount] = await prisma.$transaction([
 		prisma.order.findMany({
-			where: { userId },
+			where,
 			orderBy: { createdAt: 'desc' },
 			take: PAGE_SIZE,
 			skip: (safePage - 1) * PAGE_SIZE,
-			select: {
-				id: true,
-				createdAt: true,
-				totalPrice: true,
-				isPaid: true,
-				paidAt: true,
-				isDelivered: true,
-				deliveredAt: true,
-			},
+			select,
 		}),
-		prisma.order.count({ where: { userId } }),
+		prisma.order.count({ where }),
 	])
 
+	return { orders, totalPages: Math.ceil(totalCount / PAGE_SIZE) }
+}
+
+// One page of the signed-in user's orders (My Orders).
+// Empty for signed-out callers (server actions can be called by anyone).
+export async function getMyOrders({ page }: { page: number }) {
+	const session = await auth()
+	const userId = session?.user?.id
+	if (!userId) return { orders: [], totalPages: 0 }
+
+	const { orders, totalPages } = await findOrdersPage({ userId }, page, orderListSelect)
 	return {
 		orders: orders.map((order) => ({ ...order, totalPrice: order.totalPrice.toNumber() })),
-		totalPages: Math.ceil(totalCount / PAGE_SIZE),
+		totalPages,
+	}
+}
+
+// One page of ALL orders, with the customer, for the admin area.
+// `query` searches the customer's name and email, or finds one order by its full id.
+// Empty for anyone who isn't an admin (server actions can be called by anyone).
+export async function getAllOrders({ page, query }: { page: number; query?: string }) {
+	if (!(await getAdminId())) return { orders: [], totalPages: 0 }
+
+	const search = query?.trim().slice(0, 100)
+	const where: Prisma.OrderWhereInput = search
+		? {
+				OR: [
+					{ user: { name: { contains: search, mode: 'insensitive' } } },
+					{ user: { email: { contains: search, mode: 'insensitive' } } },
+					// The id column is a UUID, so only a whole id can be compared
+					...(z.uuid().safeParse(search).success ? [{ id: search }] : []),
+				],
+			}
+		: {}
+
+	const { orders, totalPages } = await findOrdersPage(where, page, {
+		...orderListSelect,
+		user: { select: { name: true, email: true } },
+	})
+	return {
+		orders: orders.map((order) => ({ ...order, totalPrice: order.totalPrice.toNumber() })),
+		totalPages,
 	}
 }
 

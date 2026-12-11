@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, jest, test } from '@jest/globals'
 // jest.mock calls are moved to the top of the file by Jest, before the imports
 jest.mock('@/auth', () => ({ auth: jest.fn() }))
 jest.mock('next/cache', () => ({ revalidatePath: jest.fn() }))
+jest.mock('@/lib/auth-guard', () => ({ getAdminId: jest.fn() }))
 jest.mock('@/lib/paypal', () => ({
 	paypal: { createOrder: jest.fn(), capturePayment: jest.fn() },
 }))

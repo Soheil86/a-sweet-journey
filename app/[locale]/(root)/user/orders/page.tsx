@@ -1,24 +1,15 @@
 import { Metadata } from 'next'
-import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/server'
-import { ChevronRight, Package } from 'lucide-react'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { Package } from 'lucide-react'
 import { Link, redirect } from '@/i18n/navigation'
 import { requireUser } from '@/lib/auth-guard'
 import type { Locale } from '@/i18n/routing'
 import { getMyOrders } from '@/lib/actions/order.actions'
-import { formatOrderNumber, parsePage } from '@/lib/utils'
-import ProductPrice from '@/components/shared/product/product-price'
-import { StatusPill } from '@/components/shared/order/order-parts'
+import { parsePage } from '@/lib/utils'
+import OrdersTable from '@/components/shared/order/orders-table'
 import Pagination from '@/components/shared/pagination'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from '@/components/ui/table'
 
 type Props = {
 	params: Promise<{ locale: string }>
@@ -42,9 +33,8 @@ const OrdersPage = async ({ params, searchParams }: Props) => {
 	// Not signed in? Sign in first, then come back to this same page.
 	await requireUser(locale as Locale, page > 1 ? `${PATHNAME}?page=${page}` : PATHNAME)
 
-	const [t, format, { orders, totalPages }] = await Promise.all([
+	const [t, { orders, totalPages }] = await Promise.all([
 		getTranslations('Orders'),
-		getFormatter(),
 		getMyOrders({ page }),
 	])
 
@@ -55,7 +45,6 @@ const OrdersPage = async ({ params, searchParams }: Props) => {
 			locale: locale as Locale,
 		})
 	}
-	const formatDate = (date: Date) => format.dateTime(date, { dateStyle: 'medium' })
 
 	return (
 		<div className='flex flex-col gap-6'>
@@ -73,70 +62,7 @@ const OrdersPage = async ({ params, searchParams }: Props) => {
 					</CardContent>
 				</Card>
 			) : (
-				<Card>
-					<CardContent className='overflow-x-auto'>
-						<Table>
-							<TableHeader>
-								<TableRow>
-									<TableHead>{t('order')}</TableHead>
-									<TableHead>{t('date')}</TableHead>
-									<TableHead>{t('payment')}</TableHead>
-									<TableHead>{t('delivery')}</TableHead>
-									<TableHead className='text-right'>{t('total')}</TableHead>
-									<TableHead>
-										<span className='sr-only'>{t('details')}</span>
-									</TableHead>
-								</TableRow>
-							</TableHeader>
-							<TableBody>
-								{orders.map((order) => (
-									<TableRow key={order.id}>
-										<TableCell className='font-medium tabular-nums'>
-											<Link href={`/order/${order.id}`} className='hover:underline'>
-												#{formatOrderNumber(order.id)}
-											</Link>
-										</TableCell>
-										<TableCell className='text-muted-foreground tabular-nums'>
-											{formatDate(order.createdAt)}
-										</TableCell>
-										<TableCell>
-											<StatusPill
-												doneLabel={
-													order.isPaid && order.paidAt ? formatDate(order.paidAt) : undefined
-												}
-												pendingLabel={t('notPaid')}
-											/>
-										</TableCell>
-										<TableCell>
-											<StatusPill
-												doneLabel={
-													order.isDelivered && order.deliveredAt
-														? formatDate(order.deliveredAt)
-														: undefined
-												}
-												pendingLabel={t('notDelivered')}
-											/>
-										</TableCell>
-										<TableCell className='text-right'>
-											<ProductPrice plain value={order.totalPrice} className='font-medium' />
-										</TableCell>
-										<TableCell className='text-right'>
-											<Button
-												variant='ghost'
-												size='sm'
-												nativeButton={false}
-												render={<Link href={`/order/${order.id}`} />}
-											>
-												{t('details')}
-												<ChevronRight />
-											</Button>
-										</TableCell>
-									</TableRow>
-								))}
-							</TableBody>
-						</Table>
-					</CardContent>
-				</Card>
+				<OrdersTable orders={orders} />
 			)}
 
 			<Pagination page={page} totalPages={totalPages} pathname={PATHNAME} />

@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server'
-import { ChevronDown, LogOut, Package, UserIcon, UserRound } from 'lucide-react'
+import { ChevronDown, LayoutDashboard, LogOut, Package, UserIcon, UserRound } from 'lucide-react'
 import { auth } from '@/auth'
 import { Link } from '@/i18n/navigation'
 import { Button } from '@/components/ui/button'
@@ -29,7 +29,8 @@ const UserButton = async () => {
 		)
 	}
 
-	const { name, email } = session.user
+	const { name, email, roles } = session.user
+	const isAdmin = roles?.includes('ADMIN') ?? false
 	// Some accounts have no name: show the email instead
 	const displayName = name || email || '?'
 
@@ -64,6 +65,12 @@ const UserButton = async () => {
 				<DropdownMenuItem render={<Link href='/user/orders' />}>
 					<Package /> {t('myOrders')}
 				</DropdownMenuItem>
+				{/* Only admins see this. The admin pages check the role again themselves. */}
+				{isAdmin && (
+					<DropdownMenuItem render={<Link href='/admin/overview' />}>
+						<LayoutDashboard /> {t('admin')}
+					</DropdownMenuItem>
+				)}
 				<DropdownMenuSeparator />
 				{/* Signing out must run on the server, so it is a form with a server action.
 				    closeOnClick={false} keeps the form on the page until it is submitted. */}

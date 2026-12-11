@@ -11,6 +11,7 @@
 		"userMenu": "Account menu",
 		"profile": "My Profile",
 		"myOrders": "My Orders",
+		"admin": "Admin",
 		"cartWithCount": "Cart, {count, plural, =0 {empty} one {# item} other {# items}}"
 	},
 	"ModeToggle": {
@@ -248,7 +249,8 @@
 		"total": "Total",
 		"details": "Details",
 		"notPaid": "Not paid",
-		"notDelivered": "Not delivered"
+		"notDelivered": "Not delivered",
+		"customer": "Customer"
 	},
 	"Pagination": {
 		"label": "Pages",
@@ -310,6 +312,22 @@
 			"itemNotFound": "This item is no longer in your cart.",
 			"notEnoughStock": "Sorry, there are not enough of these in stock.",
 			"unknown": "Something went wrong. Please try again."
+		}
+	},
+	"Admin": {
+		"title": "Admin",
+		"overview": "Overview",
+		"products": "Products",
+		"orders": "Orders",
+		"users": "Users",
+		"search": "Search",
+		"searchPlaceholder": "Search…",
+		"comingSoon": "Sales figures and the latest orders will appear here soon.",
+		"ordersList": {
+			"empty": "There are no orders yet.",
+			"noResults": "No orders found for “{query}”.",
+			"clearSearch": "Clear search",
+			"resultsFor": "Results for “{query}”"
 		}
 	}
 }

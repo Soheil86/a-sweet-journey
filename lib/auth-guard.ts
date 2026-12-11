@@ -1,4 +1,5 @@
 import 'server-only'
+import { notFound } from 'next/navigation'
 import { auth } from '@/auth'
 import { redirect } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
@@ -16,4 +17,21 @@ export async function requireUser(locale: Locale, path: string) {
 		})
 	}
 	return session.user
+}
+
+// For admin pages: returns the admin, sends visitors who aren't signed in to
+// sign-in, and shows "not found" to signed-in customers (they never see admin pages).
+// Like requireUser: call it in every admin page, not only in the layout.
+export async function requireAdmin(locale: Locale, path: string) {
+	const user = await requireUser(locale, path)
+	if (!user.roles?.includes('ADMIN')) notFound()
+	return user
+}
+
+// For admin server actions (they can be called from the browser by anyone):
+// the admin's user id, or null for everyone else. Check it first in every admin action.
+export async function getAdminId(): Promise<string | null> {
+	const session = await auth()
+	const userId = session?.user?.id
+	return userId && session.user.roles?.includes('ADMIN') ? userId : null
 }
