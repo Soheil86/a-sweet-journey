@@ -29,6 +29,10 @@ async function claimGuestCart(userId: string) {
 	}
 }
 
+// How often a signed-in user is checked against the database (in seconds):
+// a deleted user is signed out, and changed roles reach the login cookie.
+const USER_CHECK_INTERVAL = 5 * 60
+
 export const config = {
 	pages: {
 		signIn: '/sign-in',
@@ -75,9 +79,12 @@ export const config = {
 		// Runs when the login token is created or updated.
 		// With the JWT strategy, the token is where we keep extra data like roles.
 		async jwt({ token, user, trigger }) {
+			const now = Math.floor(Date.now() / 1000)
+
 			// `user` is only set right after signing in
 			if (user) {
 				token.roles = user.roles
+				token.checkedAt = now
 
 				// Bring the cart the user filled as a guest into their account
 				if (user.id && (trigger === 'signIn' || trigger === 'signUp')) {
@@ -85,15 +92,27 @@ export const config = {
 				}
 			}
 
-			// After the profile was edited (updateSession() in user.actions.ts): read the
-			// name again from the database. Not from `session`, because a browser can
-			// also trigger an update and send anything it likes there.
-			if (trigger === 'update' && token.sub) {
-				const fresh = await prisma.user.findUnique({
-					where: { id: token.sub },
-					select: { name: true },
-				})
-				if (fresh) token.name = fresh.name
+			// Read name and roles again from the database:
+			// - after the profile was edited (updateSession() in user.actions.ts). Not
+			//   from `session`, because a browser can also trigger an update and send
+			//   anything it likes there.
+			// - every few minutes, so a user an admin deleted is signed out (null clears
+			//   the cookie) and a user who was made admin sees the admin link.
+			const isDue = now - (token.checkedAt ?? 0) >= USER_CHECK_INTERVAL
+			if (!user && token.sub && (trigger === 'update' || isDue)) {
+				try {
+					const fresh = await prisma.user.findUnique({
+						where: { id: token.sub },
+						select: { name: true, roles: true },
+					})
+					if (!fresh) return null
+					token.name = fresh.name
+					token.roles = fresh.roles
+					token.checkedAt = now
+				} catch (error) {
+					// Database not reachable: keep the user signed in, try again next time
+					console.error('Checking the signed-in user failed:', error)
+				}
 			}
 
 			return token

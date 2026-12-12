@@ -384,6 +384,10 @@
 		"productsList": {
 			"empty": "Es gibt noch keine Produkte.",
 			"noResults": "Keine Produkte für „{query}“ gefunden."
+		},
+		"usersList": {
+			"empty": "Es gibt noch keine Benutzer.",
+			"noResults": "Keine Benutzer für „{query}“ gefunden."
 		}
 	},
 	"AdminProduct": {
@@ -457,5 +461,43 @@
 		"uploadHint": "JPG, PNG, WebP oder AVIF, je bis {maxMb} MB. Oder gib den Pfad eines Fotos in public/images/ ein:",
 		"uploadsNotConfigured": "Hochladen ist noch nicht eingerichtet (Vercel Blob ist nicht verbunden). Du kannst den Pfad eines Fotos in public/images/ eingeben:",
 		"makeMainImage": "Foto {number} zum Hauptfoto machen"
+	},
+	"AdminUser": {
+		"name": "Name",
+		"email": "E-Mail",
+		"role": "Rolle",
+		"orders": "Bestellungen",
+		"joined": "Registriert",
+		"you": "Du",
+		"admin": "Admin",
+		"customer": "Kunde",
+		"ordersOf": "{count, plural, one {# Bestellung} other {# Bestellungen}} von {name}",
+		"actions": "Aktionen",
+		"makeAdmin": "Zum Admin machen",
+		"removeAdmin": "Admin entfernen",
+		"makeAdminTitle": "{name} zum Admin machen?",
+		"removeAdminTitle": "Admin-Rechte von {name} entfernen?",
+		"makeAdminConfirm": "Admins sehen alle Bestellungen und Kunden, ändern Produkte und Preise und können andere zu Admins machen.",
+		"removeAdminConfirm": "Konto und Bestellungen bleiben erhalten, aber der Adminbereich ist dann nicht mehr erreichbar.",
+		"makeAdminYes": "Ja, zum Admin machen",
+		"removeAdminYes": "Ja, Admin entfernen",
+		"back": "Zurück",
+		"madeAdmin": "{name} ist jetzt Admin",
+		"removedAdmin": "{name} ist kein Admin mehr",
+		"delete": "Löschen",
+		"deleteTitle": "{name} löschen?",
+		"deleteConfirm": "Das Konto, sein Warenkorb und seine Anmeldedaten werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden.",
+		"deleteYes": "Ja, löschen",
+		"deleted": "{name} wurde gelöscht",
+		"errors": {
+			"notAllowed": "Nur Admins dürfen das",
+			"userNotFound": "Benutzer nicht gefunden",
+			"cannotChangeOwnRole": "Du kannst deine eigene Rolle nicht ändern",
+			"userChanged": "Dieser Benutzer wurde gerade gleichzeitig geändert. Bitte lade die Seite neu und versuche es noch einmal.",
+			"unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+			"cannotDeleteSelf": "Du kannst dein eigenes Konto nicht löschen",
+			"userHasOrders": "Kunden mit Bestellungen können nicht gelöscht werden: Bestellungen müssen aufbewahrt werden.",
+			"removeAdminFirst": "Entferne zuerst die Admin-Rechte, dann kannst du das Konto löschen."
+		}
 	}
 }

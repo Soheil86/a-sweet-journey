@@ -384,6 +384,10 @@
 		"productsList": {
 			"empty": "There are no products yet.",
 			"noResults": "No products found for “{query}”."
+		},
+		"usersList": {
+			"empty": "There are no users yet.",
+			"noResults": "No users found for “{query}”."
 		}
 	},
 	"AdminProduct": {
@@ -457,5 +461,43 @@
 		"uploadHint": "JPG, PNG, WebP or AVIF, up to {maxMb} MB each. Or enter the path of a photo in public/images/:",
 		"uploadsNotConfigured": "Uploading isn’t set up yet (Vercel Blob is not connected). You can enter the path of a photo in public/images/:",
 		"makeMainImage": "Make photo {number} the main photo"
+	},
+	"AdminUser": {
+		"name": "Name",
+		"email": "Email",
+		"role": "Role",
+		"orders": "Orders",
+		"joined": "Joined",
+		"you": "You",
+		"admin": "Admin",
+		"customer": "Customer",
+		"ordersOf": "{count, plural, one {# order} other {# orders}} of {name}",
+		"actions": "Actions",
+		"makeAdmin": "Make admin",
+		"removeAdmin": "Remove admin",
+		"makeAdminTitle": "Make {name} an admin?",
+		"removeAdminTitle": "Remove admin from {name}?",
+		"makeAdminConfirm": "Admins can see all orders and customers, change products and prices, and make other people admins.",
+		"removeAdminConfirm": "They keep their account and orders, but can no longer open the admin area.",
+		"makeAdminYes": "Yes, make admin",
+		"removeAdminYes": "Yes, remove admin",
+		"back": "Back",
+		"madeAdmin": "{name} is now an admin",
+		"removedAdmin": "{name} is no longer an admin",
+		"delete": "Delete",
+		"deleteTitle": "Delete {name}?",
+		"deleteConfirm": "The account, its cart and sign-in data are deleted for good. This can’t be undone.",
+		"deleteYes": "Yes, delete",
+		"deleted": "{name} was deleted",
+		"errors": {
+			"notAllowed": "Only admins can do this",
+			"userNotFound": "User not found",
+			"cannotChangeOwnRole": "You can’t change your own role",
+			"userChanged": "Someone changed this user at the same moment. Please reload the page and try again.",
+			"unknown": "Something went wrong. Please try again.",
+			"cannotDeleteSelf": "You can’t delete your own account",
+			"userHasOrders": "Customers with orders can’t be deleted: orders must be kept.",
+			"removeAdminFirst": "Remove the admin role first, then delete the account."
+		}
 	}
 }

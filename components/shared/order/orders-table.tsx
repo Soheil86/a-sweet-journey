@@ -57,17 +57,29 @@ const OrdersTable = ({
 							<TableHead>{t('payment')}</TableHead>
 							<TableHead>{t('delivery')}</TableHead>
 							<TableHead className='text-right'>{t('total')}</TableHead>
-							{/* Admin list: a visible "Actions" title. Elsewhere there's only Details. */}
-							<TableHead className='text-right'>
-								{canDelete ? t('actions') : <span className='sr-only'>{t('details')}</span>}
-							</TableHead>
+							{/* Admin list: a visible "Actions" title over two columns, one per button,
+							    so Details stays in the same place whether a row has Delete or not.
+							    Elsewhere there's only Details. */}
+							{canDelete ? (
+								<TableHead colSpan={2} className='text-right'>
+									{t('actions')}
+								</TableHead>
+							) : (
+								<TableHead>
+									<span className='sr-only'>{t('details')}</span>
+								</TableHead>
+							)}
 						</TableRow>
 					</TableHeader>
 					<TableBody>
 						{orders.map((order) => (
 							<TableRow key={order.id}>
 								<TableCell className='font-medium tabular-nums'>
-									<Link href={`/order/${order.id}`} className='hover:underline'>
+									{/* A light underline: shows it's a link */}
+									<Link
+										href={`/order/${order.id}`}
+										className='underline decoration-muted-foreground/40 underline-offset-4 hover:decoration-current'
+									>
 										#{formatOrderNumber(order.id)}
 									</Link>
 								</TableCell>
@@ -122,19 +134,22 @@ const OrdersTable = ({
 										}
 									/>
 								</TableCell>
+								{canDelete && (
+									// Only cancelled orders can be deleted
+									<TableCell className='pr-0 text-right'>
+										{order.cancelledAt && <DeleteOrderButton orderId={order.id} />}
+									</TableCell>
+								)}
 								<TableCell className='text-right'>
-									<div className='flex items-center justify-end gap-1'>
-										{canDelete && order.cancelledAt && <DeleteOrderButton orderId={order.id} />}
-										<Button
-											variant='ghost'
-											size='sm'
-											nativeButton={false}
-											render={<Link href={`/order/${order.id}`} />}
-										>
-											{t('details')}
-											<ChevronRight />
-										</Button>
-									</div>
+									<Button
+										variant='ghost'
+										size='sm'
+										nativeButton={false}
+										render={<Link href={`/order/${order.id}`} />}
+									>
+										{t('details')}
+										<ChevronRight />
+									</Button>
 								</TableCell>
 							</TableRow>
 						))}

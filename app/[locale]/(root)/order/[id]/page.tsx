@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { auth } from '@/auth'
 import { redirect } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
+import { getAdminId } from '@/lib/auth-guard'
 import { getOrderById } from '@/lib/actions/order.actions'
 import OrderDetailsTable from './order-details-table'
 
@@ -51,7 +52,7 @@ const OrderDetailsPage = async ({ params }: Props) => {
 		order.paymentMethod === 'PayPal'
 
 	// Admin actions. The server actions check all of this again.
-	const isAdmin = session.user.roles?.includes('ADMIN') ?? false
+	const isAdmin = !!(await getAdminId())
 	const isOpen = !order.isPaid && !order.cancelledAt
 	// Cash on delivery is confirmed by hand once the customer paid the driver
 	const canMarkPaid = isAdmin && isOpen && order.paymentMethod === 'CashOnDelivery'

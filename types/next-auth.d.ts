@@ -18,5 +18,7 @@ declare module 'next-auth' {
 declare module '@auth/core/jwt' {
 	interface JWT {
 		roles?: UserRole[]
+		// When the user was last checked against the database (seconds since 1970)
+		checkedAt?: number
 	}
 }

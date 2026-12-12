@@ -30,6 +30,7 @@ const UserButton = async () => {
 	}
 
 	const { name, email, roles } = session.user
+	// Only shows the link: the admin pages and actions check the database themselves
 	const isAdmin = roles?.includes('ADMIN') ?? false
 	// Some accounts have no name: show the email instead
 	const displayName = name || email || '?'

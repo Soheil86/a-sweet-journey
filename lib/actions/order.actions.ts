@@ -140,8 +140,8 @@ export async function getOrderById(orderId: string) {
 	})
 	if (!order) return null
 
-	const isAdmin = session.user.roles?.includes('ADMIN') ?? false
-	if (order.userId !== userId && !isAdmin) return null
+	// Someone else's order: only for admins (asked only then, it reads the database)
+	if (order.userId !== userId && !(await getAdminId())) return null
 
 	return {
 		...order,

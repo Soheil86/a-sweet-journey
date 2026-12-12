@@ -1,6 +1,8 @@
 import 'server-only'
+import { cache } from 'react'
 import { notFound } from 'next/navigation'
 import { auth } from '@/auth'
+import { prisma } from '@/db/prisma'
 import { redirect } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 
@@ -19,12 +21,24 @@ export async function requireUser(locale: Locale, path: string) {
 	return session.user
 }
 
+// Is this user an admin right now? Read from the database, not from the login
+// cookie: the cookie keeps the roles from sign-in for up to 30 days, so an admin
+// whose admin role was removed (or who was deleted) would still pass.
+// cache(): asked once per request, however many checks run.
+const isAdminInDatabase = cache(async (userId: string) => {
+	const user = await prisma.user.findUnique({
+		where: { id: userId },
+		select: { roles: true },
+	})
+	return user?.roles.includes('ADMIN') ?? false
+})
+
 // For admin pages: returns the admin, sends visitors who aren't signed in to
-// sign-in, and shows "not found" to signed-in customers (they never see admin pages).
+// sign-in, and shows "not found" to everyone else (they never see admin pages).
 // Like requireUser: call it in every admin page, not only in the layout.
 export async function requireAdmin(locale: Locale, path: string) {
 	const user = await requireUser(locale, path)
-	if (!user.roles?.includes('ADMIN')) notFound()
+	if (!(await isAdminInDatabase(user.id))) notFound()
 	return user
 }
 
@@ -33,5 +47,6 @@ export async function requireAdmin(locale: Locale, path: string) {
 export async function getAdminId(): Promise<string | null> {
 	const session = await auth()
 	const userId = session?.user?.id
-	return userId && session.user.roles?.includes('ADMIN') ? userId : null
+	if (!userId) return null
+	return (await isAdminInDatabase(userId)) ? userId : null
 }

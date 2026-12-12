@@ -35,7 +35,11 @@ const ProductsTable = ({ products }: { products: AdminProductRow[] }) => {
 							{/* pl-6: space after the right-aligned prices */}
 							<TableHead className='pl-6'>{t('stock')}</TableHead>
 							<TableHead>{t('featured')}</TableHead>
-							<TableHead className='text-right'>{t('actions')}</TableHead>
+							{/* Two columns, one per button: Edit stays in the same place in every
+							    row, whether the row has Delete or not (and in both languages) */}
+							<TableHead colSpan={2} className='text-right'>
+								{t('actions')}
+							</TableHead>
 						</TableRow>
 					</TableHeader>
 					<TableBody>
@@ -45,7 +49,7 @@ const ProductsTable = ({ products }: { products: AdminProductRow[] }) => {
 									{/* Opens the product in the shop, as customers see it */}
 									<Link
 										href={`/products/${product.slug}`}
-										className='flex items-center gap-3 font-medium hover:underline'
+										className='flex items-center gap-3 font-medium'
 									>
 										<Image
 											src={product.images[0] ?? PRODUCT_PLACEHOLDER_IMAGE}
@@ -55,7 +59,10 @@ const ProductsTable = ({ products }: { products: AdminProductRow[] }) => {
 											sizes='40px'
 											className='size-10 shrink-0 rounded-md object-cover'
 										/>
-										{product.name}
+										{/* A light underline: shows it's a link */}
+										<span className='underline decoration-muted-foreground/40 underline-offset-4 hover:decoration-current'>
+											{product.name}
+										</span>
 									</Link>
 								</TableCell>
 								<TableCell className='text-muted-foreground'>{product.category}</TableCell>
@@ -75,26 +82,26 @@ const ProductsTable = ({ products }: { products: AdminProductRow[] }) => {
 										<span className='text-sm text-muted-foreground'>{t('no')}</span>
 									)}
 								</TableCell>
-								<TableCell>
-									<div className='flex items-center justify-end gap-2'>
-										{product.orderCount === 0 ? (
-											<DeleteProductButton productId={product.id} name={product.name} />
-										) : (
-											// Why there's no Delete: the product is part of past orders
-											<span className='text-xs whitespace-nowrap text-muted-foreground'>
-												{t('inOrders', { count: product.orderCount })}
-											</span>
-										)}
-										<Button
-											variant='outline'
-											size='sm'
-											nativeButton={false}
-											render={<Link href={`/admin/products/${product.id}`} />}
-											aria-label={t('editName', { name: product.name })}
-										>
-											<Pencil /> {t('edit')}
-										</Button>
-									</div>
+								<TableCell className='pr-0 text-right'>
+									{product.orderCount === 0 ? (
+										<DeleteProductButton productId={product.id} name={product.name} />
+									) : (
+										// Why there's no Delete: the product is part of past orders
+										<span className='text-xs text-muted-foreground'>
+											{t('inOrders', { count: product.orderCount })}
+										</span>
+									)}
+								</TableCell>
+								<TableCell className='text-right'>
+									<Button
+										variant='outline'
+										size='sm'
+										nativeButton={false}
+										render={<Link href={`/admin/products/${product.id}`} />}
+										aria-label={t('editName', { name: product.name })}
+									>
+										<Pencil /> {t('edit')}
+									</Button>
 								</TableCell>
 							</TableRow>
 						))}
