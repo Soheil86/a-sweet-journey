@@ -244,9 +244,7 @@ type PaymentError = keyof Messages['Payment']['errors']
 export type CreatePayPalOrderResult =
 	| { success: true; paypalOrderId: string }
 	| { success: false; message: PaymentError }
-export type ApprovePayPalOrderResult =
-	| { success: true }
-	| { success: false; message: PaymentError }
+export type ApprovePayPalOrderResult = { success: true } | { success: false; message: PaymentError }
 
 // Thrown when the order can't be marked paid anymore: another request already
 // did it, or an admin cancelled the order in the meantime
@@ -379,7 +377,9 @@ export async function approvePayPalOrder(
 type AdminOrderError = keyof Messages['AdminOrder']['errors']
 
 // On failure, message is a translation key (AdminOrder.errors.*)
-export type AdminOrderActionResult = { success: true } | { success: false; message: AdminOrderError }
+export type AdminOrderActionResult =
+	| { success: true }
+	| { success: false; message: AdminOrderError }
 
 // An admin confirms that a cash-on-delivery order was paid (the customer paid
 // the driver). Only admins, only unpaid cash-on-delivery orders: PayPal orders
@@ -488,3 +488,71 @@ async function updateOrderToPaid(orderId: string, paymentResult: PaymentResult) 
 		throw new OrderNotPayableError(current?.cancelledAt ? 'orderCancelled' : 'alreadyPaid')
 	}
 }
+
+// ---------------------------------------------------------------------------
+// Admin: overview
+// ---------------------------------------------------------------------------
+
+// How many months the revenue chart shows (this month and the ones before)
+const CHART_MONTHS = 12
+
+// Revenue only counts money that came in: paid orders that weren't cancelled
+const paidOrders = { isPaid: true, cancelledAt: null } satisfies Prisma.OrderWhereInput
+
+// The months of the chart as 'YYYY-MM', oldest first, ending with this month (UTC)
+function lastMonths(count: number, now = new Date()): string[] {
+	return Array.from({ length: count }, (_, i) => {
+		const date = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - (count - 1 - i), 1))
+		return date.toISOString().slice(0, 7)
+	})
+}
+
+// The numbers of the admin overview: revenue, paid orders, customers, products,
+// revenue per month (last 12 months) and the latest orders.
+// null for anyone who isn't an admin (server actions can be called by anyone).
+export async function getOrderSummary() {
+	if (!(await getAdminId())) return null
+
+	const months = lastMonths(CHART_MONTHS)
+
+	const [revenue, paidOrdersCount, customersCount, productsCount, monthlyRows, latestOrders] =
+		await Promise.all([
+			prisma.order.aggregate({ where: paidOrders, _sum: { totalPrice: true } }),
+			prisma.order.count({ where: paidOrders }),
+			// Customers: everyone except the shop's admins
+			prisma.user.count({ where: { NOT: { roles: { has: 'ADMIN' } } } }),
+			prisma.product.count(),
+			// Revenue per month, by the month the money came in (paidAt)
+			prisma.$queryRaw<{ month: string; total: Prisma.Decimal }[]>`
+				SELECT to_char(date_trunc('month', "paidAt"), 'YYYY-MM') AS "month",
+				       sum("totalPrice") AS "total"
+				FROM "Order"
+				WHERE "isPaid" = true
+				  AND "cancelledAt" IS NULL
+				  AND "paidAt" >= ${`${months[0]}-01`}::date
+				GROUP BY 1
+				ORDER BY 1`,
+			prisma.order.findMany({
+				orderBy: { createdAt: 'desc' },
+				take: 5,
+				select: { ...orderListSelect, user: { select: { name: true, email: true } } },
+			}),
+		])
+
+	// Every month gets a bar, also the ones without sales (0)
+	const totalByMonth = new Map(monthlyRows.map((row) => [row.month, Number(row.total)]))
+
+	return {
+		revenue: revenue._sum.totalPrice?.toNumber() ?? 0,
+		paidOrdersCount,
+		customersCount,
+		productsCount,
+		salesByMonth: months.map((month) => ({ month, total: totalByMonth.get(month) ?? 0 })),
+		latestOrders: latestOrders.map((order) => ({
+			...order,
+			totalPrice: order.totalPrice.toNumber(),
+		})),
+	}
+}
+
+export type SalesByMonth = NonNullable<Awaited<ReturnType<typeof getOrderSummary>>>['salesByMonth']

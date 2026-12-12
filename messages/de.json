@@ -351,12 +351,27 @@
 		"users": "Benutzer",
 		"search": "Suchen",
 		"searchPlaceholder": "Suchen…",
-		"comingSoon": "Hier erscheinen bald Umsätze und die neuesten Bestellungen.",
 		"ordersList": {
 			"empty": "Es gibt noch keine Bestellungen.",
 			"noResults": "Keine Bestellungen für „{query}“ gefunden.",
 			"clearSearch": "Suche zurücksetzen",
 			"resultsFor": "Ergebnisse für „{query}“"
+		},
+		"dashboard": {
+			"title": "Dashboard",
+			"revenue": "Umsatz",
+			"revenueHint": "Bezahlte Bestellungen, inkl. MwSt.",
+			"paidOrders": "Bezahlte Bestellungen",
+			"customers": "Kunden",
+			"products": "Produkte",
+			"revenueByMonth": "Umsatz pro Monat",
+			"last12Months": "Letzte 12 Monate, nach Zahlungsdatum",
+			"chartSummary": "Umsatz pro Monat in den letzten 12 Monaten. Am höchsten: {best} im {month}.",
+			"noSales": "In den letzten 12 Monaten gibt es noch keine bezahlten Bestellungen.",
+			"month": "Monat",
+			"latestOrders": "Neueste Bestellungen",
+			"allOrders": "Alle Bestellungen",
+			"noOrders": "Es gibt noch keine Bestellungen."
 		}
 	}
 }

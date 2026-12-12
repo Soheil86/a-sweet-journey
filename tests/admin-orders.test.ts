@@ -10,7 +10,10 @@ jest.mock('@/lib/actions/cart.actions', () => ({}))
 jest.mock('@/lib/actions/user.actions', () => ({}))
 jest.mock('@/db/prisma', () => {
 	const prisma = {
-		order: { findMany: jest.fn(), count: jest.fn() },
+		order: { findMany: jest.fn(), count: jest.fn(), aggregate: jest.fn() },
+		user: { count: jest.fn() },
+		product: { count: jest.fn() },
+		$queryRaw: jest.fn(),
 		// The array form: the queries are already promises
 		$transaction: jest.fn((queries: unknown[]) => Promise.all(queries)),
 	}
@@ -19,12 +22,17 @@ jest.mock('@/db/prisma', () => {
 
 import { prisma } from '@/db/prisma'
 import { getAdminId } from '@/lib/auth-guard'
-import { getAllOrders } from '@/lib/actions/order.actions'
+import { getAllOrders, getOrderSummary } from '@/lib/actions/order.actions'
 import { PAGE_SIZE } from '@/lib/constants'
 
 type AnyMock = jest.Mock<(...args: unknown[]) => Promise<unknown>>
 const adminIdMock = getAdminId as unknown as AnyMock
-const db = prisma as unknown as { order: { findMany: AnyMock; count: AnyMock } }
+const db = prisma as unknown as {
+	order: { findMany: AnyMock; count: AnyMock; aggregate: AnyMock }
+	user: { count: AnyMock }
+	product: { count: AnyMock }
+	$queryRaw: AnyMock
+}
 
 const ORDER_ID = '11111111-1111-4111-8111-111111111111'
 const whereOfLastQuery = () => (db.order.findMany.mock.calls[0][0] as { where: unknown }).where
@@ -69,5 +77,49 @@ describe('getAllOrders', () => {
 	test('a bad page number means page 1', async () => {
 		await getAllOrders({ page: -3 })
 		expect(db.order.findMany.mock.calls[0][0]).toMatchObject({ skip: 0, take: PAGE_SIZE })
+	})
+})
+
+describe('getOrderSummary', () => {
+	beforeEach(() => {
+		db.order.aggregate.mockResolvedValue({ _sum: { totalPrice: { toNumber: () => 161.5 } } })
+		db.order.count.mockResolvedValue(3)
+		db.user.count.mockResolvedValue(7)
+		db.product.count.mockResolvedValue(9)
+		// The database returns only months with sales, as strings and Decimals
+		db.$queryRaw.mockResolvedValue([{ month: thisMonth(), total: '113.50' }])
+	})
+
+	// 'YYYY-MM' of the current month (UTC), like the action computes it
+	const thisMonth = () => new Date().toISOString().slice(0, 7)
+
+	test('returns nothing to non-admins, without asking the database', async () => {
+		adminIdMock.mockResolvedValue(null)
+		expect(await getOrderSummary()).toBeNull()
+		expect(db.order.aggregate).not.toHaveBeenCalled()
+		expect(db.$queryRaw).not.toHaveBeenCalled()
+	})
+
+	test('revenue and the order count only include paid, not cancelled orders', async () => {
+		const summary = await getOrderSummary()
+		expect(summary?.revenue).toBe(161.5)
+		expect(db.order.aggregate).toHaveBeenCalledWith(
+			expect.objectContaining({ where: { isPaid: true, cancelledAt: null } }),
+		)
+		expect(db.order.count).toHaveBeenCalledWith({ where: { isPaid: true, cancelledAt: null } })
+	})
+
+	test('customers leave out admins', async () => {
+		await getOrderSummary()
+		expect(db.user.count).toHaveBeenCalledWith({ where: { NOT: { roles: { has: 'ADMIN' } } } })
+	})
+
+	test('the chart has all 12 months in order, empty months as 0', async () => {
+		const { salesByMonth } = (await getOrderSummary())!
+		expect(salesByMonth).toHaveLength(12)
+		const months = salesByMonth.map((row) => row.month)
+		expect(months).toEqual([...months].sort())
+		expect(salesByMonth.at(-1)).toEqual({ month: thisMonth(), total: 113.5 })
+		expect(salesByMonth.slice(0, 11).every((row) => row.total === 0)).toBe(true)
 	})
 })

@@ -140,7 +140,9 @@
   --border: oklch(0.95 0.02 75 / 14%);
   --input: oklch(0.95 0.02 75 / 20%);
   --ring: oklch(0.65 0.08 60);
-  --chart-1: oklch(0.78 0.085 65);
+  /* Bars on the dark card: the logo gold is too pale and grey for chart marks,
+     this deeper gold passes the colour checks (lightness, chroma, contrast) */
+  --chart-1: oklch(0.68 0.12 55);
   --chart-2: oklch(0.65 0.1 50);
   --chart-3: oklch(0.86 0.05 80);
   --chart-4: oklch(0.55 0.1 45);

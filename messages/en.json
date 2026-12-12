@@ -351,12 +351,27 @@
 		"users": "Users",
 		"search": "Search",
 		"searchPlaceholder": "Search…",
-		"comingSoon": "Sales figures and the latest orders will appear here soon.",
 		"ordersList": {
 			"empty": "There are no orders yet.",
 			"noResults": "No orders found for “{query}”.",
 			"clearSearch": "Clear search",
 			"resultsFor": "Results for “{query}”"
+		},
+		"dashboard": {
+			"title": "Dashboard",
+			"revenue": "Revenue",
+			"revenueHint": "Paid orders, incl. VAT",
+			"paidOrders": "Paid orders",
+			"customers": "Customers",
+			"products": "Products",
+			"revenueByMonth": "Revenue per month",
+			"last12Months": "Last 12 months, by payment date",
+			"chartSummary": "Revenue per month for the last 12 months. Highest: {best} in {month}.",
+			"noSales": "No paid orders in the last 12 months yet.",
+			"month": "Month",
+			"latestOrders": "Latest orders",
+			"allOrders": "All orders",
+			"noOrders": "There are no orders yet."
 		}
 	}
 }
