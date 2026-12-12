@@ -1,27 +1,25 @@
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { ChevronLeft, ExternalLink } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
-import type { Locale } from '@/i18n/routing'
 import { requireAdmin } from '@/lib/auth-guard'
 import { isUploadConfigured } from '@/lib/upload'
 import { getAdminProduct, getProductCategories } from '@/lib/actions/admin-product.actions'
 import ProductForm from '../product-form'
 
-type Props = { params: Promise<{ locale: string; id: string }> }
+type Props = { params: Promise<{ id: string }> }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-	const { locale } = await params
-	const t = await getTranslations({ locale: locale as Locale, namespace: 'AdminProduct' })
+export async function generateMetadata(): Promise<Metadata> {
+	const t = await getTranslations('AdminProduct')
 	return { title: t('editTitle') }
 }
 
 // Admin: change a product
 const EditProductPage = async ({ params }: Props) => {
-	const { locale, id } = await params
-	setRequestLocale(locale as Locale)
-	await requireAdmin(locale as Locale, `/admin/products/${id}`)
+	const { id } = await params
+	const locale = await getLocale()
+	await requireAdmin(locale, `/admin/products/${id}`)
 
 	const [t, product, categories] = await Promise.all([
 		getTranslations('AdminProduct'),

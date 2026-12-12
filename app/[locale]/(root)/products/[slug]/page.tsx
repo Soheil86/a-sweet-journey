@@ -1,6 +1,6 @@
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { getTranslations, setRequestLocale } from 'next-intl/server'
-import type { Locale } from '@/i18n/routing'
+import { getTranslations } from 'next-intl/server'
 import { getProductBySlug } from '@/lib/actions/product.actions'
 import ProductPrice from '@/components/shared/product/product-price'
 import { Badge } from '@/components/ui/badge'
@@ -13,13 +13,26 @@ import AddToCart from '@/components/shared/product/add-to-cart'
 import { getMyCart } from '@/lib/actions/cart.actions'
 import { PRODUCT_PLACEHOLDER_IMAGE } from '@/lib/constants'
 
-const ProductDetailsPage = async ({
-	params,
-}: {
-	params: Promise<{ locale: string; slug: string }>
-}) => {
-	const { locale, slug } = await params
-	setRequestLocale(locale as Locale)
+type Props = { params: Promise<{ slug: string }> }
+
+// The product's name as the tab title, and its description and main photo for
+// search results and link previews. getProductBySlug is cached, so the page
+// below reuses this query.
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+	const product = await getProductBySlug((await params).slug)
+	if (!product) return {}
+
+	const description = product.description.slice(0, 160)
+	const image = product.images[0]
+	return {
+		title: product.name,
+		description,
+		openGraph: { title: product.name, description, images: image ? [image] : undefined },
+	}
+}
+
+const ProductDetailsPage = async ({ params }: Props) => {
+	const { slug } = await params
 
 	const product = await getProductBySlug(slug)
 	// Unknown slug (e.g. /products/xyz) → show the 404 page.

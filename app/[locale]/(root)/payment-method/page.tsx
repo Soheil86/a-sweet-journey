@@ -1,34 +1,24 @@
 import { Metadata } from 'next'
-import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { redirect } from '@/i18n/navigation'
-import type { Locale } from '@/i18n/routing'
 import { getCheckoutData } from '@/lib/checkout'
 import CheckoutSteps from '@/components/shared/checkout-steps'
 import PaymentMethodForm from './payment-method-form'
 
-export async function generateMetadata({
-	params,
-}: {
-	params: Promise<{ locale: string }>
-}): Promise<Metadata> {
-	const { locale } = await params
-	const t = await getTranslations({
-		locale: locale as Locale,
-		namespace: 'PaymentMethod',
-	})
+export async function generateMetadata(): Promise<Metadata> {
+	const t = await getTranslations('PaymentMethod')
 
 	return { title: t('title') }
 }
 
-const PaymentMethodPage = async ({ params }: { params: Promise<{ locale: string }> }) => {
-	const { locale } = await params
-	setRequestLocale(locale as Locale)
+const PaymentMethodPage = async () => {
+	const locale = await getLocale()
 
-	const { user, address } = await getCheckoutData(locale as Locale, '/payment-method')
+	const { user, address } = await getCheckoutData(locale, '/payment-method')
 
 	// No valid shipping address yet? That step comes first.
 	if (!address) {
-		return redirect({ href: '/shipping-address', locale: locale as Locale })
+		return redirect({ href: '/shipping-address', locale })
 	}
 
 	return (

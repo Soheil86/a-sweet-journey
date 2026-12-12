@@ -1,8 +1,7 @@
 import { Metadata } from 'next'
-import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { Pencil } from 'lucide-react'
 import { Link, redirect } from '@/i18n/navigation'
-import type { Locale } from '@/i18n/routing'
 import { getCheckoutData } from '@/lib/checkout'
 import { paymentMethodSchema } from '@/lib/validators'
 import CheckoutSteps from '@/components/shared/checkout-steps'
@@ -26,30 +25,24 @@ const EditLink = ({ href, label }: { href: string; label: string }) => (
 	</CardAction>
 )
 
-export async function generateMetadata({
-	params,
-}: {
-	params: Promise<{ locale: string }>
-}): Promise<Metadata> {
-	const { locale } = await params
-	const t = await getTranslations({ locale: locale as Locale, namespace: 'PlaceOrder' })
+export async function generateMetadata(): Promise<Metadata> {
+	const t = await getTranslations('PlaceOrder')
 
 	return { title: t('title') }
 }
 
-const PlaceOrderPage = async ({ params }: { params: Promise<{ locale: string }> }) => {
-	const { locale } = await params
-	setRequestLocale(locale as Locale)
+const PlaceOrderPage = async () => {
+	const locale = await getLocale()
 
-	const { cart, user, address } = await getCheckoutData(locale as Locale, '/place-order')
+	const { cart, user, address } = await getCheckoutData(locale, '/place-order')
 
 	// Every earlier step must be done first
 	if (!address) {
-		return redirect({ href: '/shipping-address', locale: locale as Locale })
+		return redirect({ href: '/shipping-address', locale })
 	}
 	const paymentMethod = paymentMethodSchema.safeParse({ type: user.paymentMethod }).data?.type
 	if (!paymentMethod) {
-		return redirect({ href: '/payment-method', locale: locale as Locale })
+		return redirect({ href: '/payment-method', locale })
 	}
 
 	const t = await getTranslations('PlaceOrder')

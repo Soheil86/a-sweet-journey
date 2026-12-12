@@ -3,9 +3,8 @@ import { Inter, Playfair_Display } from 'next/font/google'
 import '@/assets/styles/globals.css'
 import { APP_NAME, SERVER_URL } from '@/lib/constants'
 import { ThemeProvider } from 'next-themes'
-import { hasLocale, NextIntlClientProvider } from 'next-intl'
-import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { notFound } from 'next/navigation'
+import { NextIntlClientProvider } from 'next-intl'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { routing } from '@/i18n/routing'
 import { Toaster } from '@/components/ui/toast'
 
@@ -13,21 +12,13 @@ const inter = Inter({ variable: '--font-inter', subsets: ['latin'] })
 // Serif font for headings, matching the logo
 const playfair = Playfair_Display({ variable: '--font-playfair', subsets: ['latin'] })
 
-type Props = Readonly<{
-	children: React.ReactNode
-	params: Promise<{ locale: string }>
-}>
-
+// The [locale] values, for static rendering
 export function generateStaticParams() {
 	return routing.locales.map((locale) => ({ locale }))
 }
 
-export async function generateMetadata({ params }: Omit<Props, 'children'>): Promise<Metadata> {
-	const { locale } = await params
-	const t = await getTranslations({
-		locale: hasLocale(routing.locales, locale) ? locale : routing.defaultLocale,
-		namespace: 'Metadata',
-	})
+export async function generateMetadata(): Promise<Metadata> {
+	const t = await getTranslations('Metadata')
 
 	return {
 		title: {
@@ -39,12 +30,9 @@ export async function generateMetadata({ params }: Omit<Props, 'children'>): Pro
 	}
 }
 
-export default async function RootLayout({ children, params }: Props) {
-	const { locale } = await params
-	if (!hasLocale(routing.locales, locale)) notFound()
-
-	// Enables static rendering for this locale
-	setRequestLocale(locale)
+// An unknown [locale] (e.g. /xx) is a 404: i18n/request.ts checks it
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+	const locale = await getLocale()
 
 	return (
 		<html lang={locale} suppressHydrationWarning>

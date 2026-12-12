@@ -1,9 +1,8 @@
 import { Metadata } from 'next'
-import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { Package } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { requireUser } from '@/lib/auth-guard'
-import type { Locale } from '@/i18n/routing'
 import { getMyOrders } from '@/lib/actions/order.actions'
 import { readListParams, redirectPastLastPage, type ListSearchParams } from '@/lib/list-page'
 import { listHref } from '@/lib/utils'
@@ -13,26 +12,23 @@ import { Button } from '@/components/ui/button'
 import EmptyState from '@/components/shared/empty-state'
 
 type Props = {
-	params: Promise<{ locale: string }>
 	searchParams: ListSearchParams
 }
 
 const PATHNAME = '/user/orders'
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-	const { locale } = await params
-	const t = await getTranslations({ locale: locale as Locale, namespace: 'Orders' })
+export async function generateMetadata(): Promise<Metadata> {
+	const t = await getTranslations('Orders')
 	return { title: t('title') }
 }
 
 // "My Orders": the signed-in user's orders, newest first, one page at a time (?page=2)
-const OrdersPage = async ({ params, searchParams }: Props) => {
-	const { locale } = await params
-	setRequestLocale(locale as Locale)
+const OrdersPage = async ({ searchParams }: Props) => {
+	const locale = await getLocale()
 	const { page } = await readListParams(searchParams)
 
 	// Not signed in? Sign in first, then come back to this same page.
-	await requireUser(locale as Locale, listHref(PATHNAME, { page: String(page) }))
+	await requireUser(locale, listHref(PATHNAME, { page: String(page) }))
 
 	const [t, { orders, totalPages }] = await Promise.all([
 		getTranslations('Orders'),
@@ -43,7 +39,7 @@ const OrdersPage = async ({ params, searchParams }: Props) => {
 		itemCount: orders.length,
 		totalPages,
 		pathname: PATHNAME,
-		locale: locale as Locale,
+		locale,
 	})
 
 	return (

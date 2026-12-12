@@ -1,6 +1,5 @@
 import { Metadata } from 'next'
-import { getTranslations, setRequestLocale } from 'next-intl/server'
-import type { Locale } from '@/i18n/routing'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { requireSignedInUser } from '@/lib/auth-guard'
 import { shippingAddressSchema } from '@/lib/validators'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -9,24 +8,18 @@ import PaymentMethodForm from '../../payment-method/payment-method-form'
 import ProfileForm from './profile-form'
 import PasswordForm from './password-form'
 
-type Props = {
-	params: Promise<{ locale: string }>
-}
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-	const { locale } = await params
-	const t = await getTranslations({ locale: locale as Locale, namespace: 'Account' })
+export async function generateMetadata(): Promise<Metadata> {
+	const t = await getTranslations('Account')
 	return { title: t('profile') }
 }
 
 // "Profile": personal details, shipping address, payment method and password.
 // Each card saves on its own.
-const ProfilePage = async ({ params }: Props) => {
-	const { locale } = await params
-	setRequestLocale(locale as Locale)
+const ProfilePage = async () => {
+	const locale = await getLocale()
 
 	// From the database, not the session: the session only has name and email
-	const user = await requireSignedInUser(locale as Locale, '/user/profile')
+	const user = await requireSignedInUser(locale, '/user/profile')
 	const t = await getTranslations('Account')
 
 	// The address is stored as JSON, so check its shape before using it

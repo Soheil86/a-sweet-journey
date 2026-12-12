@@ -1,8 +1,7 @@
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/server'
+import { getFormatter, getLocale, getTranslations } from 'next-intl/server'
 import { ChevronRight, Euro, Package, ShoppingBag, Users, type LucideIcon } from 'lucide-react'
-import type { Locale } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import { CURRENCY } from '@/lib/constants'
 import { requireAdmin } from '@/lib/auth-guard'
@@ -12,21 +11,15 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import Charts from './charts'
 
-type Props = {
-	params: Promise<{ locale: string }>
-}
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-	const { locale } = await params
-	const t = await getTranslations({ locale: locale as Locale, namespace: 'Admin' })
+export async function generateMetadata(): Promise<Metadata> {
+	const t = await getTranslations('Admin')
 	return { title: t('overview') }
 }
 
 // Admin overview: the key numbers, revenue per month and the latest orders
-const AdminOverviewPage = async ({ params }: Props) => {
-	const { locale } = await params
-	setRequestLocale(locale as Locale)
-	await requireAdmin(locale as Locale, '/admin/overview')
+const AdminOverviewPage = async () => {
+	const locale = await getLocale()
+	await requireAdmin(locale, '/admin/overview')
 
 	const [t, format, summary] = await Promise.all([
 		getTranslations('Admin'),

@@ -1,6 +1,4 @@
 import { Metadata } from 'next'
-import { setRequestLocale } from 'next-intl/server'
-import type { Locale } from '@/i18n/routing'
 import Header from '@/components/shared/header'
 import AdminSearch from '@/components/admin/admin-search'
 import AdminNav from './admin-nav'
@@ -13,16 +11,11 @@ export const metadata: Metadata = {
 // The admin area: the shop header, then the admin tabs and search. No shop footer.
 // The admin check is in each page (requireAdmin), because layouts don't run
 // again when moving between the pages under them.
-export default async function AdminLayout({
+export default function AdminLayout({
 	children,
-	params,
 }: Readonly<{
 	children: React.ReactNode
-	params: Promise<{ locale: string }>
 }>) {
-	const { locale } = await params
-	setRequestLocale(locale as Locale)
-
 	return (
 		<div className='flex min-h-screen flex-col'>
 			<Header />

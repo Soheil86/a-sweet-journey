@@ -1,7 +1,6 @@
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { getTranslations, setRequestLocale } from 'next-intl/server'
-import type { Locale } from '@/i18n/routing'
+import { getTranslations } from 'next-intl/server'
 import InstagramIcon from '@/components/shared/instagram-icon'
 import { INFO_PAGES, INSTAGRAM_HANDLE, INSTAGRAM_URL, type InfoPage } from '@/lib/constants'
 
@@ -10,7 +9,7 @@ import { INFO_PAGES, INSTAGRAM_HANDLE, INSTAGRAM_URL, type InfoPage } from '@/li
 // must come from a generator like eRecht24 or a lawyer, not be made up.
 
 type Props = {
-	params: Promise<{ locale: string; slug: string }>
+	params: Promise<{ slug: string }>
 }
 
 const isInfoPage = (slug: string): slug is InfoPage =>
@@ -23,15 +22,14 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-	const { locale, slug } = await params
+	const { slug } = await params
 	if (!isInfoPage(slug)) return {}
-	const t = await getTranslations({ locale: locale as Locale, namespace: 'Info.pages' })
+	const t = await getTranslations('Info.pages')
 	return { title: t(slug) }
 }
 
 const InfoPage = async ({ params }: Props) => {
-	const { locale, slug } = await params
-	setRequestLocale(locale as Locale)
+	const { slug } = await params
 	if (!isInfoPage(slug)) notFound()
 
 	const t = await getTranslations('Info')
