@@ -33,3 +33,11 @@ export const PRODUCT_PLACEHOLDER_IMAGE = '/images/placeholder-product.jpg'
 
 // How many rows a list page shows (e.g. My Orders). Set PAGE_SIZE in .env to change it.
 export const PAGE_SIZE = Number(process.env.PAGE_SIZE) || 10
+
+// Admin products list: at or below this many in stock, the stock is shown in amber ("only a few left")
+export const LOW_STOCK_THRESHOLD = 5
+
+// Product photo uploads (admin): allowed file types and the largest file size
+export const PRODUCT_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif']
+export const PRODUCT_IMAGE_MAX_MB = 4
+export const PRODUCT_MAX_IMAGES = 8

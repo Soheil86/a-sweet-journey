@@ -54,9 +54,9 @@ const AdminOrdersPage = async ({ params, searchParams }: Props) => {
 				<h1 className='h2-bold'>{t('orders')}</h1>
 				{query && (
 					<p className='text-sm text-muted-foreground'>
-						{t('ordersList.resultsFor', { query })}{' '}
+						{t('resultsFor', { query })}{' '}
 						<Link href={PATHNAME} className='underline hover:text-foreground'>
-							{t('ordersList.clearSearch')}
+							{t('clearSearch')}
 						</Link>
 					</p>
 				)}
@@ -70,7 +70,7 @@ const AdminOrdersPage = async ({ params, searchParams }: Props) => {
 								<SearchX className='size-10 text-muted-foreground' />
 								<p className='text-muted-foreground'>{t('ordersList.noResults', { query })}</p>
 								<Button variant='outline' nativeButton={false} render={<Link href={PATHNAME} />}>
-									{t('ordersList.clearSearch')}
+									{t('clearSearch')}
 								</Button>
 							</>
 						) : (

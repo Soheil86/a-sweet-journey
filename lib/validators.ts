@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { formatNumberWithDecimal } from './utils'
-import { PAYMENT_METHODS } from './constants'
+import { PAYMENT_METHODS, PRODUCT_MAX_IMAGES } from './constants'
 
 const currency = z
 	.string()
@@ -23,6 +23,52 @@ export const insertProductSchema = z.object({
 	stock: z.coerce.number().int().min(0, 'Stock cannot be negative'),
 	isFeatured: z.boolean(),
 })
+
+// The admin product form (create and edit).
+// The messages are translation keys (AdminProduct.errors.*), translated in the form.
+// Price and stock stay text here (that's what the inputs hold); the server turns
+// them into numbers with toProductData. A German comma ("4,50") is accepted.
+export const PRODUCT_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+// A product photo is either a file in the project (public/images/...) or an
+// uploaded one in Vercel Blob (its products/ folder). next.config.ts allows only
+// that Blob host for images. No "..", so a path can't leave its folder.
+export const PRODUCT_IMAGE_PATTERN =
+	/^(?:\/images\/|https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\/products\/)(?!.*\.\.)[\w\-./]+\.(?:jpe?g|png|webp|avif)$/i
+
+export const productFormSchema = z.object({
+	name: z.string().trim().min(3, 'nameTooShort').max(100, 'nameTooLong'),
+	slug: z
+		.string()
+		.trim()
+		.min(3, 'invalidSlug')
+		.max(80, 'invalidSlug')
+		.regex(PRODUCT_SLUG_PATTERN, 'invalidSlug'),
+	category: z.string().trim().min(2, 'categoryRequired').max(50, 'categoryTooLong'),
+	description: z.string().trim().min(10, 'descriptionTooShort').max(2000, 'descriptionTooLong'),
+	price: z
+		.string()
+		.trim()
+		.regex(/^\d{1,6}(?:[.,]\d{1,2})?$/, 'invalidPrice')
+		.refine((value) => Number(value.replace(',', '.')) > 0, 'invalidPrice'),
+	stock: z
+		.string()
+		.trim()
+		.regex(/^\d{1,5}$/, 'invalidStock'),
+	images: z
+		.array(z.string().trim().regex(PRODUCT_IMAGE_PATTERN, 'invalidImage'))
+		.min(1, 'imageRequired')
+		.max(PRODUCT_MAX_IMAGES, 'tooManyImages'),
+	isFeatured: z.boolean(),
+})
+
+// The form's values as the database stores them (price and stock as numbers)
+export function toProductData(values: z.infer<typeof productFormSchema>) {
+	return {
+		...values,
+		price: Number(values.price.replace(',', '.')),
+		stock: Number(values.stock),
+	}
+}
 
 // Email: trimmed and lowercased, so "Soheil@X.com " and "soheil@x.com" are the same account
 const email = z.string().trim().toLowerCase().pipe(z.email('invalidEmail'))
