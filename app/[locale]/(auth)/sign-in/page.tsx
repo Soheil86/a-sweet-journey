@@ -5,13 +5,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { auth } from '@/auth'
 import type { Locale } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { toLocalPath } from '@/lib/utils'
 import CredentialsSignInForm from './credentials-signin-form'
 
@@ -49,9 +43,7 @@ const SignInPage = async ({ params, searchParams }: Props) => {
 						<Logo className='h-20' priority />
 					</Link>
 					<CardTitle className='text-center'>{t('title')}</CardTitle>
-					<CardDescription className='text-center'>
-						{t('description')}
-					</CardDescription>
+					<CardDescription className='text-center'>{t('description')}</CardDescription>
 				</CardHeader>
 				<CardContent>
 					<CredentialsSignInForm callbackUrl={callbackUrl} />

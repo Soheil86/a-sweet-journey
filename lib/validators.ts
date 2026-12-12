@@ -142,7 +142,6 @@ export const insertOrderSchema = z.object({
 // so the order keeps its name, image and price even if the product changes later
 export const insertOrderItemSchema = cartItemSchema
 
-
 // What we store in order.paymentResult once PayPal confirmed the payment.
 // pricePaid is a string ("12.30"), exactly as PayPal returns it.
 export const paymentResultSchema = z.object({
@@ -154,7 +153,6 @@ export const paymentResultSchema = z.object({
 
 // Before the payment, paymentResult only holds the PayPal order id
 export const pendingPaymentSchema = paymentResultSchema.pick({ id: true })
-
 
 // Schema for the "Personal details" card on the profile page. Only the name:
 // the email is how the user signs in, so it can't be changed there (yet).

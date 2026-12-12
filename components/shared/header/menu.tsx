@@ -24,9 +24,7 @@ const Menu = () => {
 			<nav className='flex items-center gap-1 md:hidden'>
 				<CartButton />
 				<Sheet>
-					<SheetTrigger
-						render={<Button variant='ghost' size='icon' aria-label={t('menu')} />}
-					>
+					<SheetTrigger render={<Button variant='ghost' size='icon' aria-label={t('menu')} />}>
 						<EllipsisVertical />
 					</SheetTrigger>
 					<SheetContent className='flex flex-col items-start gap-3 px-6 pt-4'>

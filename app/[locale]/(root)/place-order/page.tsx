@@ -37,11 +37,7 @@ export async function generateMetadata({
 	return { title: t('title') }
 }
 
-const PlaceOrderPage = async ({
-	params,
-}: {
-	params: Promise<{ locale: string }>
-}) => {
+const PlaceOrderPage = async ({ params }: { params: Promise<{ locale: string }> }) => {
 	const { locale } = await params
 	setRequestLocale(locale as Locale)
 

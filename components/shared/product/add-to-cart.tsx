@@ -17,15 +17,7 @@ import QuantityStepper, { stepperButton } from '@/components/shared/quantity-ste
 // "Add to cart" on the product page. Once the product is in the cart it turns
 // into − qty + buttons. `stock` limits how many can be added: sold out shows a
 // disabled button, and "+" stops at the number in stock.
-const AddToCart = ({
-	cart,
-	item,
-	stock,
-}: {
-	cart?: Cart
-	item: CartItem
-	stock: number
-}) => {
+const AddToCart = ({ cart, item, stock }: { cart?: Cart; item: CartItem; stock: number }) => {
 	const t = useTranslations('CartActions')
 	const router = useRouter()
 	const [isPending, startTransition] = useTransition()
@@ -93,7 +85,11 @@ const AddToCart = ({
 							disabled={isPending}
 							aria-label={t('removeOne')}
 						>
-							{isPending ? <Loader className='size-4 animate-spin' /> : <Minus className='size-4' />}
+							{isPending ? (
+								<Loader className='size-4 animate-spin' />
+							) : (
+								<Minus className='size-4' />
+							)}
 						</Button>
 					}
 					increase={

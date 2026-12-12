@@ -145,9 +145,7 @@ const OrderDetailsTable = ({
 				<div className='flex flex-col gap-6 md:col-span-2'>
 					<Card>
 						<CardHeader>
-							<CardTitle className='text-lg font-semibold'>
-								{tOrder('paymentMethod')}
-							</CardTitle>
+							<CardTitle className='text-lg font-semibold'>{tOrder('paymentMethod')}</CardTitle>
 						</CardHeader>
 						<CardContent>
 							<PaymentMethodDetails method={order.paymentMethod} />
@@ -156,9 +154,7 @@ const OrderDetailsTable = ({
 
 					<Card>
 						<CardHeader>
-							<CardTitle className='text-lg font-semibold'>
-								{tOrder('shippingAddress')}
-							</CardTitle>
+							<CardTitle className='text-lg font-semibold'>{tOrder('shippingAddress')}</CardTitle>
 						</CardHeader>
 						<CardContent>
 							<ShippingAddressDetails address={order.shippingAddress} />
@@ -167,9 +163,7 @@ const OrderDetailsTable = ({
 
 					<Card>
 						<CardHeader>
-							<CardTitle className='text-lg font-semibold'>
-								{tOrder('orderItems')}
-							</CardTitle>
+							<CardTitle className='text-lg font-semibold'>{tOrder('orderItems')}</CardTitle>
 						</CardHeader>
 						<CardContent className='overflow-x-auto'>
 							<OrderItemsTable items={order.orderItems} />
@@ -190,9 +184,7 @@ const OrderDetailsTable = ({
 								})}
 							</p>
 						)}
-						{paypalClientId && (
-							<PayPalPayment orderId={order.id} paypalClientId={paypalClientId} />
-						)}
+						{paypalClientId && <PayPalPayment orderId={order.id} paypalClientId={paypalClientId} />}
 						<AdminOrderActions
 							orderId={order.id}
 							totalPrice={order.totalPrice}

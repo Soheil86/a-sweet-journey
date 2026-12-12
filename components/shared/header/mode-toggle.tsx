@@ -42,35 +42,20 @@ const ModeToggle = () => {
 					/>
 				}
 			>
-				{theme === 'system' ? (
-					<SunMoon />
-				) : theme === 'dark' ? (
-					<MoonIcon />
-				) : (
-					<SunIcon />
-				)}
+				{theme === 'system' ? <SunMoon /> : theme === 'dark' ? <MoonIcon /> : <SunIcon />}
 			</DropdownMenuTrigger>
 			<DropdownMenuContent>
 				<DropdownMenuGroup>
 					<DropdownMenuLabel>{t('appearance')}</DropdownMenuLabel>
 				</DropdownMenuGroup>
 				<DropdownMenuSeparator />
-				<DropdownMenuCheckboxItem
-					checked={theme === 'system'}
-					onClick={() => setTheme('system')}
-				>
+				<DropdownMenuCheckboxItem checked={theme === 'system'} onClick={() => setTheme('system')}>
 					{t('system')}
 				</DropdownMenuCheckboxItem>
-				<DropdownMenuCheckboxItem
-					checked={theme === 'dark'}
-					onClick={() => setTheme('dark')}
-				>
+				<DropdownMenuCheckboxItem checked={theme === 'dark'} onClick={() => setTheme('dark')}>
 					{t('dark')}
 				</DropdownMenuCheckboxItem>
-				<DropdownMenuCheckboxItem
-					checked={theme === 'light'}
-					onClick={() => setTheme('light')}
-				>
+				<DropdownMenuCheckboxItem checked={theme === 'light'} onClick={() => setTheme('light')}>
 					{t('light')}
 				</DropdownMenuCheckboxItem>
 			</DropdownMenuContent>

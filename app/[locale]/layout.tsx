@@ -22,9 +22,7 @@ export function generateStaticParams() {
 	return routing.locales.map((locale) => ({ locale }))
 }
 
-export async function generateMetadata({
-	params,
-}: Omit<Props, 'children'>): Promise<Metadata> {
+export async function generateMetadata({ params }: Omit<Props, 'children'>): Promise<Metadata> {
 	const { locale } = await params
 	const t = await getTranslations({
 		locale: hasLocale(routing.locales, locale) ? locale : routing.defaultLocale,

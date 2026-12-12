@@ -67,16 +67,13 @@ export const paypal = {
 	async capturePayment(orderId: string) {
 		const accessToken = await generateAccessToken()
 
-		const response = await fetch(
-			`${getPayPalBaseUrl()}/v2/checkout/orders/${orderId}/capture`,
-			{
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-					Authorization: `Bearer ${accessToken}`,
-				},
+		const response = await fetch(`${getPayPalBaseUrl()}/v2/checkout/orders/${orderId}/capture`, {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+				Authorization: `Bearer ${accessToken}`,
 			},
-		)
+		})
 
 		return handleResponse<PayPalCapture>(response)
 	},
@@ -89,9 +86,7 @@ export async function generateAccessToken() {
 		throw new Error('PayPal keys are missing (PAYPAL_CLIENT_ID / PAYPAL_APP_SECRET)')
 	}
 
-	const auth = Buffer.from(`${PAYPAL_CLIENT_ID}:${PAYPAL_APP_SECRET}`).toString(
-		'base64',
-	)
+	const auth = Buffer.from(`${PAYPAL_CLIENT_ID}:${PAYPAL_APP_SECRET}`).toString('base64')
 
 	const response = await fetch(`${getPayPalBaseUrl()}/v1/oauth2/token`, {
 		method: 'POST',

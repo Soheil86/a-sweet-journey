@@ -87,9 +87,7 @@ describe('createOrder', () => {
 
 	test('not enough stock: no order, back to the cart', async () => {
 		// The cake has enough, the tarte (second item) not anymore
-		db.product.updateMany
-			.mockResolvedValueOnce({ count: 1 })
-			.mockResolvedValueOnce({ count: 0 })
+		db.product.updateMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 })
 
 		expect(await createOrder()).toEqual({
 			success: false,

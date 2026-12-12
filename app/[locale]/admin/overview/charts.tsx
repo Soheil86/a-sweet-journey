@@ -34,7 +34,10 @@ const Charts = ({ salesByMonth }: { salesByMonth: SalesByMonth }) => {
 		<figure>
 			<div
 				role='img'
-				aria-label={t('chartSummary', { best: eurosExact(best.total), month: monthLabel(best.month, 'long') })}
+				aria-label={t('chartSummary', {
+					best: eurosExact(best.total),
+					month: monthLabel(best.month, 'long'),
+				})}
 			>
 				<ResponsiveContainer width='100%' height={300}>
 					<BarChart data={salesByMonth} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>

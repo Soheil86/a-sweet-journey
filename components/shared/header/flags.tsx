@@ -19,6 +19,9 @@ export const LocaleFlag = ({ locale, className }: { locale: Locale; className?: 
 		width={20}
 		height={15}
 		// 4:3, rounded, with a thin border so the white parts stay visible
-		className={cn('h-3.5 w-[1.1rem] shrink-0 rounded-[2px] object-cover ring-1 ring-black/10', className)}
+		className={cn(
+			'h-3.5 w-[1.1rem] shrink-0 rounded-[2px] object-cover ring-1 ring-black/10',
+			className,
+		)}
 	/>
 )

@@ -21,9 +21,7 @@ const CheckoutSteps = ({ current = 0 }: { current?: number }) => {
 					>
 						{t(step)}
 					</div>
-					{index < steps.length - 1 && (
-						<hr className='mx-2 w-16 border-t border-border' />
-					)}
+					{index < steps.length - 1 && <hr className='mx-2 w-16 border-t border-border' />}
 				</Fragment>
 			))}
 		</div>

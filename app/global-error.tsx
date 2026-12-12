@@ -6,7 +6,13 @@ import '@/assets/styles/globals.css'
 // The last resort: shown only when even the page frame (the layout) fails.
 // It replaces the whole page, so there are no translations, fonts or header
 // here: a short text in both languages and a "try again" button.
-const GlobalError = ({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) => {
+const GlobalError = ({
+	error,
+	reset,
+}: {
+	error: Error & { digest?: string }
+	reset: () => void
+}) => {
 	useEffect(() => {
 		console.error(error)
 	}, [error])

@@ -53,8 +53,7 @@ export const config = {
 			async authorize(credentials) {
 				const email = credentials?.email
 				const password = credentials?.password
-				if (typeof email !== 'string' || typeof password !== 'string')
-					return null
+				if (typeof email !== 'string' || typeof password !== 'string') return null
 
 				// Find the user in the database by email
 				const user = await prisma.user.findUnique({ where: { email } })
@@ -137,10 +136,4 @@ export const config = {
 } satisfies NextAuthConfig
 
 // updateSession: refreshes the login cookie on the server (e.g. after a name change)
-export const {
-	handlers,
-	auth,
-	signIn,
-	signOut,
-	unstable_update: updateSession,
-} = NextAuth(config)
+export const { handlers, auth, signIn, signOut, unstable_update: updateSession } = NextAuth(config)

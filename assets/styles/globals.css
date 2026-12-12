@@ -5,191 +5,191 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: var(--font-inter);
-  --font-heading: var(--font-playfair), Georgia, serif;
+	--font-sans: var(--font-inter);
+	--font-heading: var(--font-playfair), Georgia, serif;
 
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-success: var(--success);
-  --color-warning: var(--warning);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-success: var(--success);
+	--color-warning: var(--warning);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+	--color-chart-1: var(--chart-1);
+	--color-chart-2: var(--chart-2);
+	--color-chart-3: var(--chart-3);
+	--color-chart-4: var(--chart-4);
+	--color-chart-5: var(--chart-5);
+	--color-sidebar: var(--sidebar);
+	--color-sidebar-foreground: var(--sidebar-foreground);
+	--color-sidebar-primary: var(--sidebar-primary);
+	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+	--color-sidebar-accent: var(--sidebar-accent);
+	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+	--color-sidebar-border: var(--sidebar-border);
+	--color-sidebar-ring: var(--sidebar-ring);
 
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+	--radius-sm: calc(var(--radius) * 0.6);
+	--radius-md: calc(var(--radius) * 0.8);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) * 1.4);
+	--radius-2xl: calc(var(--radius) * 1.8);
+	--radius-3xl: calc(var(--radius) * 2.2);
+	--radius-4xl: calc(var(--radius) * 2.6);
 }
 
 /* Custom utilities */
 @utility wrapper {
-  @apply max-w-7xl lg:mx-auto p-5 md:px-10 w-full;
+	@apply max-w-7xl lg:mx-auto p-5 md:px-10 w-full;
 }
 
 @utility flex-start {
-  @apply flex justify-start items-center;
+	@apply flex justify-start items-center;
 }
 
 @utility flex-center {
-  @apply flex justify-center items-center;
+	@apply flex justify-center items-center;
 }
 
 @utility flex-between {
-  @apply flex justify-between items-center;
+	@apply flex justify-between items-center;
 }
 
 @utility h1-bold {
-  @apply font-bold text-3xl lg:text-4xl;
+	@apply font-bold text-3xl lg:text-4xl;
 }
 
 @utility h2-bold {
-  @apply font-bold text-2xl lg:text-3xl;
+	@apply font-bold text-2xl lg:text-3xl;
 }
 
 @utility h3-bold {
-  @apply font-bold text-xl lg:text-2xl;
+	@apply font-bold text-xl lg:text-2xl;
 }
 
 /* A link inside a table or text: a light underline shows it's clickable,
    and it gets darker on hover */
 @utility link-subtle {
-  @apply underline decoration-muted-foreground/40 underline-offset-4 hover:decoration-current;
+	@apply underline decoration-muted-foreground/40 underline-offset-4 hover:decoration-current;
 }
 
 /* Color tokens: warm palette taken from the logo (copper lettering on cream paper).
    Hue ~45 = copper/brown, ~70-75 = cream. */
 :root {
-  --background: oklch(0.985 0.008 75); /* cream paper */
-  --foreground: oklch(0.24 0.02 45); /* warm dark brown */
-  --card: oklch(1 0 0); /* white cards stand out from the cream page */
-  --card-foreground: oklch(0.24 0.02 45);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.24 0.02 45);
-  --primary: oklch(0.5 0.11 45); /* copper, like the logo */
-  --primary-foreground: oklch(0.985 0.008 75);
-  --secondary: oklch(0.95 0.02 75);
-  --secondary-foreground: oklch(0.35 0.06 45);
-  --muted: oklch(0.955 0.012 75);
-  --muted-foreground: oklch(0.5 0.025 50);
-  --accent: oklch(0.94 0.03 70); /* light cream highlight (hover, selected) */
-  --accent-foreground: oklch(0.3 0.06 45);
-  --destructive: oklch(0.577 0.245 27.325);
-  --success: oklch(0.52 0.12 150); /* done: paid, delivered, free shipping */
-  --warning: oklch(0.56 0.12 65); /* waiting: not paid / not delivered yet */
-  --border: oklch(0.905 0.018 70);
-  --input: oklch(0.88 0.02 70);
-  --ring: oklch(0.62 0.1 50);
-  --chart-1: oklch(0.5 0.11 45);
-  --chart-2: oklch(0.62 0.1 60);
-  --chart-3: oklch(0.72 0.08 75);
-  --chart-4: oklch(0.4 0.09 40);
-  --chart-5: oklch(0.82 0.05 80);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.97 0.012 75);
-  --sidebar-foreground: oklch(0.24 0.02 45);
-  --sidebar-primary: oklch(0.5 0.11 45);
-  --sidebar-primary-foreground: oklch(0.985 0.008 75);
-  --sidebar-accent: oklch(0.94 0.03 70);
-  --sidebar-accent-foreground: oklch(0.3 0.06 45);
-  --sidebar-border: oklch(0.905 0.018 70);
-  --sidebar-ring: oklch(0.62 0.1 50);
+	--background: oklch(0.985 0.008 75); /* cream paper */
+	--foreground: oklch(0.24 0.02 45); /* warm dark brown */
+	--card: oklch(1 0 0); /* white cards stand out from the cream page */
+	--card-foreground: oklch(0.24 0.02 45);
+	--popover: oklch(1 0 0);
+	--popover-foreground: oklch(0.24 0.02 45);
+	--primary: oklch(0.5 0.11 45); /* copper, like the logo */
+	--primary-foreground: oklch(0.985 0.008 75);
+	--secondary: oklch(0.95 0.02 75);
+	--secondary-foreground: oklch(0.35 0.06 45);
+	--muted: oklch(0.955 0.012 75);
+	--muted-foreground: oklch(0.5 0.025 50);
+	--accent: oklch(0.94 0.03 70); /* light cream highlight (hover, selected) */
+	--accent-foreground: oklch(0.3 0.06 45);
+	--destructive: oklch(0.577 0.245 27.325);
+	--success: oklch(0.52 0.12 150); /* done: paid, delivered, free shipping */
+	--warning: oklch(0.56 0.12 65); /* waiting: not paid / not delivered yet */
+	--border: oklch(0.905 0.018 70);
+	--input: oklch(0.88 0.02 70);
+	--ring: oklch(0.62 0.1 50);
+	--chart-1: oklch(0.5 0.11 45);
+	--chart-2: oklch(0.62 0.1 60);
+	--chart-3: oklch(0.72 0.08 75);
+	--chart-4: oklch(0.4 0.09 40);
+	--chart-5: oklch(0.82 0.05 80);
+	--radius: 0.625rem;
+	--sidebar: oklch(0.97 0.012 75);
+	--sidebar-foreground: oklch(0.24 0.02 45);
+	--sidebar-primary: oklch(0.5 0.11 45);
+	--sidebar-primary-foreground: oklch(0.985 0.008 75);
+	--sidebar-accent: oklch(0.94 0.03 70);
+	--sidebar-accent-foreground: oklch(0.3 0.06 45);
+	--sidebar-border: oklch(0.905 0.018 70);
+	--sidebar-ring: oklch(0.62 0.1 50);
 }
 
 .dark {
-  --background: oklch(0.18 0.012 50); /* espresso */
-  --foreground: oklch(0.95 0.015 75); /* cream */
-  --card: oklch(0.235 0.016 50); /* a clear step lighter than the page */
-  --card-foreground: oklch(0.95 0.015 75);
-  --popover: oklch(0.235 0.016 50);
-  --popover-foreground: oklch(0.95 0.015 75);
-  --primary: oklch(0.78 0.085 65); /* gold, like the dark-mode logo */
-  --primary-foreground: oklch(0.2 0.02 50);
-  --secondary: oklch(0.28 0.018 50);
-  --secondary-foreground: oklch(0.95 0.015 75);
-  --muted: oklch(0.285 0.017 50); /* boxes inside cards (e.g. free-shipping hint) */
-  --muted-foreground: oklch(0.74 0.025 70);
-  --accent: oklch(0.3 0.03 55);
-  --accent-foreground: oklch(0.95 0.015 75);
-  --destructive: oklch(0.704 0.191 22.216);
-  --success: oklch(0.76 0.13 150);
-  --warning: oklch(0.8 0.11 75);
-  --border: oklch(0.95 0.02 75 / 14%);
-  --input: oklch(0.95 0.02 75 / 20%);
-  --ring: oklch(0.65 0.08 60);
-  /* Bars on the dark card: the logo gold is too pale and grey for chart marks,
+	--background: oklch(0.18 0.012 50); /* espresso */
+	--foreground: oklch(0.95 0.015 75); /* cream */
+	--card: oklch(0.235 0.016 50); /* a clear step lighter than the page */
+	--card-foreground: oklch(0.95 0.015 75);
+	--popover: oklch(0.235 0.016 50);
+	--popover-foreground: oklch(0.95 0.015 75);
+	--primary: oklch(0.78 0.085 65); /* gold, like the dark-mode logo */
+	--primary-foreground: oklch(0.2 0.02 50);
+	--secondary: oklch(0.28 0.018 50);
+	--secondary-foreground: oklch(0.95 0.015 75);
+	--muted: oklch(0.285 0.017 50); /* boxes inside cards (e.g. free-shipping hint) */
+	--muted-foreground: oklch(0.74 0.025 70);
+	--accent: oklch(0.3 0.03 55);
+	--accent-foreground: oklch(0.95 0.015 75);
+	--destructive: oklch(0.704 0.191 22.216);
+	--success: oklch(0.76 0.13 150);
+	--warning: oklch(0.8 0.11 75);
+	--border: oklch(0.95 0.02 75 / 14%);
+	--input: oklch(0.95 0.02 75 / 20%);
+	--ring: oklch(0.65 0.08 60);
+	/* Bars on the dark card: the logo gold is too pale and grey for chart marks,
      this deeper gold passes the colour checks (lightness, chroma, contrast) */
-  --chart-1: oklch(0.68 0.12 55);
-  --chart-2: oklch(0.65 0.1 50);
-  --chart-3: oklch(0.86 0.05 80);
-  --chart-4: oklch(0.55 0.1 45);
-  --chart-5: oklch(0.45 0.06 50);
-  --sidebar: oklch(0.22 0.014 50);
-  --sidebar-foreground: oklch(0.95 0.015 75);
-  --sidebar-primary: oklch(0.78 0.085 65);
-  --sidebar-primary-foreground: oklch(0.2 0.02 50);
-  --sidebar-accent: oklch(0.3 0.03 55);
-  --sidebar-accent-foreground: oklch(0.95 0.015 75);
-  --sidebar-border: oklch(0.95 0.02 75 / 12%);
-  --sidebar-ring: oklch(0.65 0.08 60);
+	--chart-1: oklch(0.68 0.12 55);
+	--chart-2: oklch(0.65 0.1 50);
+	--chart-3: oklch(0.86 0.05 80);
+	--chart-4: oklch(0.55 0.1 45);
+	--chart-5: oklch(0.45 0.06 50);
+	--sidebar: oklch(0.22 0.014 50);
+	--sidebar-foreground: oklch(0.95 0.015 75);
+	--sidebar-primary: oklch(0.78 0.085 65);
+	--sidebar-primary-foreground: oklch(0.2 0.02 50);
+	--sidebar-accent: oklch(0.3 0.03 55);
+	--sidebar-accent-foreground: oklch(0.95 0.015 75);
+	--sidebar-border: oklch(0.95 0.02 75 / 12%);
+	--sidebar-ring: oklch(0.65 0.08 60);
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
-  html {
-    @apply font-sans;
-  }
-  /* Hand cursor on everything clickable, like links. Tailwind v4 shows the normal
+	* {
+		@apply border-border outline-ring/50;
+	}
+	body {
+		@apply bg-background text-foreground;
+	}
+	html {
+		@apply font-sans;
+	}
+	/* Hand cursor on everything clickable, like links. Tailwind v4 shows the normal
      arrow on buttons, which made buttons (language, theme, account) feel not clickable. */
-  button:not(:disabled),
-  [role='button']:not([aria-disabled='true']),
-  [role='radio'],
-  [role='checkbox'],
-  [role='tab'],
-  summary {
-    cursor: pointer;
-  }
-  /* Headings use the serif font, like the logo.
+	button:not(:disabled),
+	[role='button']:not([aria-disabled='true']),
+	[role='radio'],
+	[role='checkbox'],
+	[role='tab'],
+	summary {
+		cursor: pointer;
+	}
+	/* Headings use the serif font, like the logo.
      lining-nums: Playfair draws digits "old-style" by default (3, 4, 5, 7 drop
      below the line), which looks messy in numbers like "Order #74375653" */
-  h1,
-  h2,
-  h3 {
-    @apply font-heading;
-    font-variant-numeric: lining-nums;
-  }
+	h1,
+	h2,
+	h3 {
+		@apply font-heading;
+		font-variant-numeric: lining-nums;
+	}
 }

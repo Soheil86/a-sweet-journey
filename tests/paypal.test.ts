@@ -1,12 +1,7 @@
 // Import the test functions explicitly, so editors don't rely on global Jest types
 import { describe, expect, jest, test } from '@jest/globals'
 
-import {
-	generateAccessToken,
-	getPayPalBaseUrl,
-	PAYPAL_SANDBOX_URL,
-	paypal,
-} from '@/lib/paypal'
+import { generateAccessToken, getPayPalBaseUrl, PAYPAL_SANDBOX_URL, paypal } from '@/lib/paypal'
 
 // Turns a plain object into a fake fetch() response
 const jsonResponse = (body: unknown) => Response.json(body)
@@ -70,9 +65,7 @@ describe('paypal (mocked fetch)', () => {
 		const result = await paypal.capturePayment('ORDER-1')
 
 		expect(result.status).toBe('COMPLETED')
-		expect(String(fetchMock.mock.calls[1][0])).toMatch(
-			/\/v2\/checkout\/orders\/ORDER-1\/capture$/,
-		)
+		expect(String(fetchMock.mock.calls[1][0])).toMatch(/\/v2\/checkout\/orders\/ORDER-1\/capture$/)
 	})
 })
 
@@ -81,9 +74,7 @@ describe('paypal (mocked fetch)', () => {
 // - the keys are in .env (so they skip in CI without secrets), and
 // - the URL is the sandbox, so live keys can never create real orders.
 // ---------------------------------------------------------------------------
-const hasKeys = Boolean(
-	process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_APP_SECRET,
-)
+const hasKeys = Boolean(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_APP_SECRET)
 const isSandbox = getPayPalBaseUrl() === PAYPAL_SANDBOX_URL
 
 if (hasKeys && !isSandbox) {
@@ -96,15 +87,23 @@ const describeLive = hasKeys && isSandbox ? describe : describe.skip
 const LIVE_TIMEOUT = 15_000
 
 describeLive('paypal sandbox (live)', () => {
-	test('generates an access token', async () => {
-		const token = await generateAccessToken()
-		expect(typeof token).toBe('string')
-		expect(token.length).toBeGreaterThan(0)
-	}, LIVE_TIMEOUT)
+	test(
+		'generates an access token',
+		async () => {
+			const token = await generateAccessToken()
+			expect(typeof token).toBe('string')
+			expect(token.length).toBeGreaterThan(0)
+		},
+		LIVE_TIMEOUT,
+	)
 
-	test('creates an order', async () => {
-		const order = await paypal.createOrder(10)
-		expect(order.id).toBeTruthy()
-		expect(order.status).toBe('CREATED')
-	}, LIVE_TIMEOUT)
+	test(
+		'creates an order',
+		async () => {
+			const order = await paypal.createOrder(10)
+			expect(order.id).toBeTruthy()
+			expect(order.status).toBe('CREATED')
+		},
+		LIVE_TIMEOUT,
+	)
 })

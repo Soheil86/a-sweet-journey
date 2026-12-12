@@ -5,13 +5,7 @@ import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 import { PRODUCT_PLACEHOLDER_IMAGE } from '@/lib/constants'
 
-const ProductImages = ({
-	images: productImages,
-	name,
-}: {
-	images: string[]
-	name: string
-}) => {
+const ProductImages = ({ images: productImages, name }: { images: string[]; name: string }) => {
 	const t = useTranslations('ProductImages')
 	const [current, setCurrent] = useState(0)
 
@@ -46,9 +40,7 @@ const ProductImages = ({
 							aria-current={current === index}
 							className={cn(
 								'relative aspect-4/5 w-16 cursor-pointer overflow-hidden rounded-md transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-								current === index
-									? 'ring-2 ring-primary'
-									: 'opacity-60 hover:opacity-100',
+								current === index ? 'ring-2 ring-primary' : 'opacity-60 hover:opacity-100',
 							)}
 						>
 							{/* Decorative: the button's aria-label already describes it */}

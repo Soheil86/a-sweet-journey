@@ -25,7 +25,7 @@ const ProductDetailsPage = async ({
 	// Unknown slug (e.g. /products/xyz) → show the 404 page.
 	// After this line TypeScript knows product is not null.
 	if (!product) notFound()
-	
+
 	const cart = await getMyCart()
 
 	const t = await getTranslations('ProductDetail')
@@ -66,10 +66,7 @@ const ProductDetailsPage = async ({
 						<p className='text-muted-foreground'>{product.category}</p>
 						<h1 className='h3-bold'>{product.name}</h1>
 						<div className='flex items-center gap-2 text-sm'>
-							<Rating
-								value={product.rating}
-								label={t('ratingLabel', { rating: product.rating })}
-							/>
+							<Rating value={product.rating} label={t('ratingLabel', { rating: product.rating })} />
 							<span className='text-muted-foreground'>
 								{t('reviews', { count: product.numReviews })}
 							</span>
@@ -92,9 +89,7 @@ const ProductDetailsPage = async ({
 					</div>
 					<div className='mt-10'>
 						<p className='font-semibold'>{t('description')}</p>
-						<p className='whitespace-pre-line text-muted-foreground'>
-							{product.description}
-						</p>
+						<p className='whitespace-pre-line text-muted-foreground'>{product.description}</p>
 					</div>
 				</div>
 

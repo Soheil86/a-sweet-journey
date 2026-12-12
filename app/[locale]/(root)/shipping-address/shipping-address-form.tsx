@@ -88,11 +88,7 @@ const ShippingAddressForm = ({ address, variant = 'checkout' }: Props) => {
 							<FormItem>
 								<FormLabel>{t('fullName')}</FormLabel>
 								<FormControl>
-									<Input
-										placeholder={t('fullNamePlaceholder')}
-										autoComplete='name'
-										{...field}
-									/>
+									<Input placeholder={t('fullNamePlaceholder')} autoComplete='name' {...field} />
 								</FormControl>
 								<FormMessage formatMessage={translateError} />
 							</FormItem>

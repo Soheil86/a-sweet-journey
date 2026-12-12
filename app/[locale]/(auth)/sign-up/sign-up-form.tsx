@@ -11,7 +11,6 @@ import { signUpUser, type SignUpState } from '@/lib/actions/user.actions'
 import { useErrorMessage } from '@/lib/use-error-message'
 import FieldError from '@/components/shared/field-error'
 
-
 // Defined outside the form, so React keeps the same button between renders.
 // useFormStatus only works in a component rendered INSIDE the <form>.
 const SignUpButton = () => {
@@ -108,10 +107,7 @@ const SignUpForm = ({ callbackUrl }: { callbackUrl: string }) => {
 
 			<p className='text-center text-sm text-muted-foreground'>
 				{t('haveAccount')}{' '}
-				<Link
-					href='/sign-in'
-					className='font-medium text-foreground underline underline-offset-4'
-				>
+				<Link href='/sign-in' className='font-medium text-foreground underline underline-offset-4'>
 					{t('signIn')}
 				</Link>
 			</p>

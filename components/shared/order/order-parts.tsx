@@ -11,12 +11,7 @@ import {
 } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { cn } from '@/lib/utils'
-import {
-	CURRENCY,
-	TAX_RATE,
-	isPaymentMethodName,
-	type PaymentMethodName,
-} from '@/lib/constants'
+import { CURRENCY, TAX_RATE, isPaymentMethodName, type PaymentMethodName } from '@/lib/constants'
 import type { OrderItem, ShippingAddress } from '@/types'
 import ProductPrice from '@/components/shared/product/product-price'
 import { Badge } from '@/components/ui/badge'
@@ -110,11 +105,7 @@ export const OrderItemsTable = ({ items }: { items: OrderItem[] }) => {
 }
 
 // Product image and name, linking to the product page (cart and order tables)
-export const ItemLink = ({
-	item,
-}: {
-	item: { slug: string; image: string; name: string }
-}) => (
+export const ItemLink = ({ item }: { item: { slug: string; image: string; name: string } }) => (
 	<Link
 		href={`/products/${item.slug}`}
 		className='flex items-center gap-3 font-medium hover:underline'
@@ -142,9 +133,7 @@ export const LineTotal = ({
 }) => (
 	<div className='flex flex-col items-end'>
 		<ProductPrice plain value={price * qty} className='font-medium' />
-		{qty > 1 && (
-			<span className='text-xs text-muted-foreground tabular-nums'>{eachLabel}</span>
-		)}
+		{qty > 1 && <span className='text-xs text-muted-foreground tabular-nums'>{eachLabel}</span>}
 	</div>
 )
 
@@ -227,7 +216,13 @@ export const OrderSummaryCard = ({
 
 // A small "done" (green, with date) or "pending" (amber) label,
 // e.g. for paid and delivered in the orders list
-export const StatusPill = ({ doneLabel, pendingLabel }: { doneLabel?: string; pendingLabel: string }) => (
+export const StatusPill = ({
+	doneLabel,
+	pendingLabel,
+}: {
+	doneLabel?: string
+	pendingLabel: string
+}) => (
 	<Badge variant={doneLabel ? 'success' : 'warning'}>
 		{doneLabel ? <CircleCheck /> : <Clock />}
 		{doneLabel ?? pendingLabel}

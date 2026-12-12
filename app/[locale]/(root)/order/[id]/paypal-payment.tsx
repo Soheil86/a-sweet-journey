@@ -67,9 +67,7 @@ const PayPalPayment = ({
 				<PayPalButtons
 					createOrder={handleCreateOrder}
 					onApprove={handleApprove}
-					onError={() =>
-						toast.add({ type: 'error', description: t('errors.paymentFailed') })
-					}
+					onError={() => toast.add({ type: 'error', description: t('errors.paymentFailed') })}
 				/>
 			</PayPalScriptProvider>
 		</div>

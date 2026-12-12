@@ -93,8 +93,7 @@ const sampleData = {
 			name: 'Shirini Keshmeshi – Rosinenkekse (250 g)',
 			slug: 'shirini-keshmeshi',
 			category: 'Gebäck',
-			description:
-				'Weiche persische Rosinenkekse mit einem Hauch Vanille – perfekt zum Tee.',
+			description: 'Weiche persische Rosinenkekse mit einem Hauch Vanille – perfekt zum Tee.',
 			// No photo yet: the branded placeholder (replace with real photos)
 			images: ['/images/placeholder-product.jpg'],
 			price: 10.0,
@@ -107,8 +106,7 @@ const sampleData = {
 			name: 'Persische Mini-Tartes mit Safran (8 Stück)',
 			slug: 'safran-mini-tartes',
 			category: 'Gebäck',
-			description:
-				'Knusprige Mini-Tartes mit Safran-Vanillecreme und frischen Früchten.',
+			description: 'Knusprige Mini-Tartes mit Safran-Vanillecreme und frischen Früchten.',
 			images: [
 				'/images/sample-products/mini-tartes-3.jpg',
 				'/images/sample-products/safran-torte-2.jpg',

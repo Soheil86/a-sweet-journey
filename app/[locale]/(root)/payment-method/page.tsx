@@ -20,11 +20,7 @@ export async function generateMetadata({
 	return { title: t('title') }
 }
 
-const PaymentMethodPage = async ({
-	params,
-}: {
-	params: Promise<{ locale: string }>
-}) => {
+const PaymentMethodPage = async ({ params }: { params: Promise<{ locale: string }> }) => {
 	const { locale } = await params
 	setRequestLocale(locale as Locale)
 

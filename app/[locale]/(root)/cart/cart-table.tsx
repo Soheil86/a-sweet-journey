@@ -51,11 +51,7 @@ const RemoveButton = ({ item, label }: { item: CartItem; label: string }) => {
 				})
 			}
 		>
-			{isPending ? (
-				<Loader className='size-4 animate-spin' />
-			) : (
-				<Minus className='size-4' />
-			)}
+			{isPending ? <Loader className='size-4 animate-spin' /> : <Minus className='size-4' />}
 		</Button>
 	)
 }
@@ -82,11 +78,7 @@ const AddButton = ({ item, label }: { item: CartItem; label: string }) => {
 				})
 			}
 		>
-			{isPending ? (
-				<Loader className='size-4 animate-spin' />
-			) : (
-				<Plus className='size-4' />
-			)}
+			{isPending ? <Loader className='size-4 animate-spin' /> : <Plus className='size-4' />}
 		</Button>
 	)
 }
@@ -190,10 +182,10 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
 											{cart.shippingPrice === 0
 												? t('freeShippingReached')
 												: t('freeShippingHint', {
-														amount: format.number(
-															FREE_SHIPPING_THRESHOLD - cart.itemsPrice,
-															{ style: 'currency', currency: CURRENCY },
-														),
+														amount: format.number(FREE_SHIPPING_THRESHOLD - cart.itemsPrice, {
+															style: 'currency',
+															currency: CURRENCY,
+														}),
 													})}
 										</span>
 									</div>
@@ -217,9 +209,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
 									size='lg'
 									className='mt-1 w-full'
 									disabled={isPending}
-									onClick={() =>
-										startTransition(() => router.push('/shipping-address'))
-									}
+									onClick={() => startTransition(() => router.push('/shipping-address'))}
 								>
 									{isPending ? (
 										<Loader className='size-4 animate-spin' />
