@@ -2,28 +2,36 @@
 
 import { useState, useTransition } from 'react'
 import { useFormatter, useTranslations } from 'next-intl'
-import { Ban, Banknote, Loader, ShieldCheck } from 'lucide-react'
+import { Ban, Banknote, Loader, ShieldCheck, Trash2 } from 'lucide-react'
 import { useRouter } from '@/i18n/navigation'
 import { CURRENCY } from '@/lib/constants'
-import { cancelOrder, markCashOrderPaid, type AdminOrderActionResult } from '@/lib/actions/order.actions'
+import {
+	cancelOrder,
+	deleteOrder,
+	markCashOrderPaid,
+	type AdminOrderActionResult,
+} from '@/lib/actions/order.actions'
 import { toast } from '@/components/ui/toast'
 import { Button } from '@/components/ui/button'
 
-type Action = 'markPaid' | 'cancel'
+type Action = 'markPaid' | 'cancel' | 'delete'
 
-// Admins only: "Mark as paid" (unpaid cash on delivery) and "Cancel order"
-// (not paid, not delivered). Both can't be undone, so the first click asks for
-// confirmation. The page decides which are shown; the server checks again.
+// Admins only: "Mark as paid" (unpaid cash on delivery), "Cancel order"
+// (not paid, not delivered) and "Delete order" (cancelled orders). None can be
+// undone, so the first click asks for confirmation. The page decides which are
+// shown; the server checks again.
 const AdminOrderActions = ({
 	orderId,
 	totalPrice,
 	canMarkPaid,
 	canCancel,
+	canDelete,
 }: {
 	orderId: string
 	totalPrice: number
 	canMarkPaid: boolean
 	canCancel: boolean
+	canDelete: boolean
 }) => {
 	const t = useTranslations('AdminOrder')
 	const format = useFormatter()
@@ -32,7 +40,12 @@ const AdminOrderActions = ({
 	const [confirming, setConfirming] = useState<Action | null>(null)
 	const [isPending, startTransition] = useTransition()
 
-	const run = (action: () => Promise<AdminOrderActionResult>, successMessage: string) => {
+	// onSuccess: what to do afterwards (default: reload this page's data)
+	const run = (
+		action: () => Promise<AdminOrderActionResult>,
+		successMessage: string,
+		onSuccess = () => router.refresh(),
+	) => {
 		startTransition(async () => {
 			const res = await action()
 			setConfirming(null)
@@ -41,11 +54,11 @@ const AdminOrderActions = ({
 				return
 			}
 			toast.add({ type: 'success', description: successMessage })
-			router.refresh()
+			onSuccess()
 		})
 	}
 
-	if (!canMarkPaid && !canCancel) return null
+	if (!canMarkPaid && !canCancel && !canDelete) return null
 
 	return (
 		// Dashed frame + "Admin" label: customers never see this, and admins can tell
@@ -80,6 +93,26 @@ const AdminOrderActions = ({
 				/>
 			)}
 
+			{confirming === 'delete' && (
+				<Confirm
+					question={t('deleteConfirm')}
+					yes={t('deleteYes')}
+					no={t('back')}
+					icon={<Trash2 />}
+					destructive
+					isPending={isPending}
+					// The order is gone afterwards, so go back to the list instead of reloading
+					onYes={() =>
+						run(
+							() => deleteOrder(orderId),
+							t('deleted'),
+							() => router.replace('/admin/orders'),
+						)
+					}
+					onNo={() => setConfirming(null)}
+				/>
+			)}
+
 			{confirming === null && (
 				<div className='flex flex-col gap-2'>
 					{canMarkPaid && (
@@ -94,6 +127,15 @@ const AdminOrderActions = ({
 							onClick={() => setConfirming('cancel')}
 						>
 							<Ban /> {t('cancelOrder')}
+						</Button>
+					)}
+					{canDelete && (
+						<Button
+							variant='ghost'
+							className='text-destructive hover:text-destructive'
+							onClick={() => setConfirming('delete')}
+						>
+							<Trash2 /> {t('deleteOrder')}
 						</Button>
 					)}
 				</div>
@@ -127,7 +169,11 @@ const Confirm = ({
 			{question}
 		</p>
 		<div className='flex flex-wrap gap-2'>
-			<Button variant={destructive ? 'destructive' : 'default'} onClick={onYes} disabled={isPending}>
+			<Button
+				variant={destructive ? 'destructive' : 'default'}
+				onClick={onYes}
+				disabled={isPending}
+			>
 				{isPending ? <Loader className='animate-spin' /> : icon}
 				{yes}
 			</Button>

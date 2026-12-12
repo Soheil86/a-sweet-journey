@@ -247,13 +247,20 @@
 			"alreadyCancelled": "Diese Bestellung ist bereits storniert",
 			"cannotCancelPaid": "Bezahlte Bestellungen können hier nicht storniert werden. Erstatte zuerst die Zahlung.",
 			"cannotCancelDelivered": "Gelieferte Bestellungen können nicht storniert werden",
-			"orderChanged": "Die Bestellung wurde gerade geändert. Bitte lade die Seite neu."
+			"orderChanged": "Die Bestellung wurde gerade geändert. Bitte lade die Seite neu.",
+			"onlyCancelledCanBeDeleted": "Nur stornierte Bestellungen können gelöscht werden. Storniere die Bestellung zuerst."
 		},
 		"cancelConfirm": "Diese Bestellung stornieren? Die Artikel kommen zurück ins Lager. Das kann nicht rückgängig gemacht werden.",
 		"cancelYes": "Ja, stornieren",
 		"back": "Behalten",
 		"cancelled": "Bestellung storniert",
-		"cancelOrder": "Bestellung stornieren"
+		"cancelOrder": "Bestellung stornieren",
+		"deleteOrder": "Bestellung löschen",
+		"deleteConfirm": "Diese stornierte Bestellung endgültig löschen? Das kann nicht rückgängig gemacht werden.",
+		"deleteYes": "Ja, löschen",
+		"deleted": "Bestellung gelöscht",
+		"deleteTitle": "Bestellung #{number} löschen?",
+		"delete": "Löschen"
 	},
 	"Info": {
 		"comingSoon": "Diese Seite ist in Vorbereitung. Bis dahin erreichst du uns auf Instagram.",
@@ -279,7 +286,8 @@
 		"notPaid": "Nicht bezahlt",
 		"notDelivered": "Nicht geliefert",
 		"customer": "Kunde",
-		"cancelled": "Storniert"
+		"cancelled": "Storniert",
+		"actions": "Aktionen"
 	},
 	"Pagination": {
 		"label": "Seiten",

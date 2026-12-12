@@ -14,7 +14,12 @@ jest.mock('@/lib/actions/cart.actions', () => ({}))
 jest.mock('@/lib/actions/user.actions', () => ({}))
 jest.mock('@/db/prisma', () => {
 	const prisma = {
-		order: { findUnique: jest.fn(), update: jest.fn(), updateMany: jest.fn() },
+		order: {
+			findUnique: jest.fn(),
+			update: jest.fn(),
+			updateMany: jest.fn(),
+			deleteMany: jest.fn(),
+		},
 		product: { update: jest.fn(), updateMany: jest.fn() },
 		// Run the transaction callback with the same fake client
 		$transaction: jest.fn((fn: (tx: unknown) => unknown) => fn(prisma)),
@@ -30,6 +35,7 @@ import {
 	approvePayPalOrder,
 	cancelOrder,
 	createPayPalOrder,
+	deleteOrder,
 	markCashOrderPaid,
 } from '@/lib/actions/order.actions'
 
@@ -38,7 +44,7 @@ type AnyMock = jest.Mock<(...args: unknown[]) => Promise<unknown>>
 const authMock = auth as unknown as AnyMock
 const adminIdMock = getAdminId as unknown as AnyMock
 const db = prisma as unknown as {
-	order: { findUnique: AnyMock; update: AnyMock; updateMany: AnyMock }
+	order: { findUnique: AnyMock; update: AnyMock; updateMany: AnyMock; deleteMany: AnyMock }
 	product: { update: AnyMock; updateMany: AnyMock }
 }
 const paypalMock = paypal as unknown as { createOrder: AnyMock; capturePayment: AnyMock }
@@ -72,9 +78,7 @@ function fakeCapture(value = '42.50', currency = 'EUR') {
 		id: PAYPAL_ID,
 		status: 'COMPLETED',
 		payer: { email_address: 'buyer@example.com' },
-		purchase_units: [
-			{ payments: { captures: [{ amount: { value, currency_code: currency } }] } },
-		],
+		purchase_units: [{ payments: { captures: [{ amount: { value, currency_code: currency } }] } }],
 	}
 }
 
@@ -288,7 +292,12 @@ describe('cancelling and paying', () => {
 
 describe('cancelOrder (admin)', () => {
 	const order = (overrides: Record<string, unknown> = {}) =>
-		fakeOrder({ cancelledAt: null, isDelivered: false, orderItems: [{ productId: 'product-1', qty: 2 }], ...overrides })
+		fakeOrder({
+			cancelledAt: null,
+			isDelivered: false,
+			orderItems: [{ productId: 'product-1', qty: 2 }],
+			...overrides,
+		})
 
 	beforeEach(() => {
 		adminIdMock.mockResolvedValue('admin-id')
@@ -328,5 +337,44 @@ describe('cancelOrder (admin)', () => {
 		db.order.updateMany.mockResolvedValue({ count: 0 })
 		expect(await cancelOrder(ORDER_ID)).toEqual({ success: false, message: 'orderChanged' })
 		expect(db.product.updateMany).not.toHaveBeenCalled()
+	})
+})
+
+describe('deleteOrder (admin)', () => {
+	beforeEach(() => {
+		adminIdMock.mockResolvedValue('admin-id')
+		db.order.deleteMany.mockResolvedValue({ count: 1 })
+	})
+
+	test('only admins', async () => {
+		adminIdMock.mockResolvedValue(null)
+		expect(await deleteOrder(ORDER_ID)).toEqual({ success: false, message: 'notAllowed' })
+		expect(db.order.deleteMany).not.toHaveBeenCalled()
+	})
+
+	test('rejects an id that is not a UUID', async () => {
+		expect(await deleteOrder('not-a-uuid')).toEqual({ success: false, message: 'orderNotFound' })
+		expect(db.order.deleteMany).not.toHaveBeenCalled()
+	})
+
+	test('deletes a cancelled order (the condition is part of the query)', async () => {
+		expect(await deleteOrder(ORDER_ID)).toEqual({ success: true })
+		expect(db.order.deleteMany).toHaveBeenCalledWith({
+			where: { id: ORDER_ID, cancelledAt: { not: null } },
+		})
+	})
+
+	test('refuses an order that is not cancelled', async () => {
+		db.order.deleteMany.mockResolvedValue({ count: 0 })
+		expect(await deleteOrder(ORDER_ID)).toEqual({
+			success: false,
+			message: 'onlyCancelledCanBeDeleted',
+		})
+	})
+
+	test('an order that does not exist', async () => {
+		db.order.deleteMany.mockResolvedValue({ count: 0 })
+		db.order.findUnique.mockResolvedValue(null)
+		expect(await deleteOrder(ORDER_ID)).toEqual({ success: false, message: 'orderNotFound' })
 	})
 })

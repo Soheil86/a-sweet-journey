@@ -242,8 +242,7 @@ type PaymentError = keyof Messages['Payment']['errors']
 
 // On failure, message is a translation key (Payment.errors.*)
 export type CreatePayPalOrderResult =
-	| { success: true; paypalOrderId: string }
-	| { success: false; message: PaymentError }
+	{ success: true; paypalOrderId: string } | { success: false; message: PaymentError }
 export type ApprovePayPalOrderResult = { success: true } | { success: false; message: PaymentError }
 
 // Thrown when the order can't be marked paid anymore: another request already
@@ -378,8 +377,7 @@ type AdminOrderError = keyof Messages['AdminOrder']['errors']
 
 // On failure, message is a translation key (AdminOrder.errors.*)
 export type AdminOrderActionResult =
-	| { success: true }
-	| { success: false; message: AdminOrderError }
+	{ success: true } | { success: false; message: AdminOrderError }
 
 // An admin confirms that a cash-on-delivery order was paid (the customer paid
 // the driver). Only admins, only unpaid cash-on-delivery orders: PayPal orders
@@ -556,3 +554,39 @@ export async function getOrderSummary() {
 }
 
 export type SalesByMonth = NonNullable<Awaited<ReturnType<typeof getOrderSummary>>>['salesByMonth']
+
+// ---------------------------------------------------------------------------
+// Admin: delete
+// ---------------------------------------------------------------------------
+
+// An admin deletes an order for good. Only CANCELLED orders: their items are
+// already back in stock and no money was taken. Paid or open orders must stay
+// (stock and accounting records), so cancel them first. The order's items are
+// deleted with it (onDelete: Cascade in the schema).
+export async function deleteOrder(orderId: string): Promise<AdminOrderActionResult> {
+	if (!(await getAdminId())) return { success: false, message: 'notAllowed' }
+	if (!z.uuid().safeParse(orderId).success) return { success: false, message: 'orderNotFound' }
+
+	try {
+		// The condition is checked in the same query, so an order that changes at
+		// the same moment (or a second click) can't slip through
+		const deleted = await prisma.order.deleteMany({
+			where: { id: orderId, cancelledAt: { not: null } },
+		})
+		if (deleted.count === 0) {
+			const exists = await prisma.order.findUnique({
+				where: { id: orderId },
+				select: { id: true },
+			})
+			return { success: false, message: exists ? 'onlyCancelledCanBeDeleted' : 'orderNotFound' }
+		}
+	} catch (error) {
+		console.error('Deleting the order failed:', { orderId, error })
+		return { success: false, message: 'unknown' }
+	}
+
+	revalidatePath('/[locale]/admin/orders', 'page')
+	revalidatePath('/[locale]/admin/overview', 'page')
+	revalidatePath('/[locale]/user/orders', 'page')
+	return { success: true }
+}

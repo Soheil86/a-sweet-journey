@@ -72,17 +72,19 @@ const OrderStatusTimeline = ({
 // The details of one order: status, payment, delivery, items and totals.
 // paypalClientId is only set when the viewer can pay this order with PayPal
 // (the page decides: own order, not paid yet, paid with PayPal).
-// canMarkPaid / canCancel show the admin-only buttons (the page decides).
+// canMarkPaid / canCancel / canDelete show the admin-only buttons (the page decides).
 const OrderDetailsTable = ({
 	order,
 	paypalClientId,
 	canMarkPaid = false,
 	canCancel = false,
+	canDelete = false,
 }: {
 	order: Order
 	paypalClientId?: string
 	canMarkPaid?: boolean
 	canCancel?: boolean
+	canDelete?: boolean
 }) => {
 	const t = useTranslations('OrderDetails')
 	const tOrder = useTranslations('PlaceOrder')
@@ -194,6 +196,7 @@ const OrderDetailsTable = ({
 							totalPrice={order.totalPrice}
 							canMarkPaid={canMarkPaid}
 							canCancel={canCancel}
+							canDelete={canDelete}
 						/>
 					</OrderSummaryCard>
 				</div>

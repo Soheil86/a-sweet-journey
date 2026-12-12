@@ -247,13 +247,20 @@
 			"alreadyCancelled": "This order is already cancelled",
 			"cannotCancelPaid": "Paid orders can’t be cancelled here. Refund the payment first.",
 			"cannotCancelDelivered": "Delivered orders can’t be cancelled",
-			"orderChanged": "The order has just changed. Please reload the page."
+			"orderChanged": "The order has just changed. Please reload the page.",
+			"onlyCancelledCanBeDeleted": "Only cancelled orders can be deleted. Cancel the order first."
 		},
 		"cancelConfirm": "Cancel this order? Its items go back into stock. This can’t be undone.",
 		"cancelYes": "Yes, cancel order",
 		"back": "Keep order",
 		"cancelled": "Order cancelled",
-		"cancelOrder": "Cancel order"
+		"cancelOrder": "Cancel order",
+		"deleteOrder": "Delete order",
+		"deleteConfirm": "Delete this cancelled order for good? This can’t be undone.",
+		"deleteYes": "Yes, delete order",
+		"deleted": "Order deleted",
+		"deleteTitle": "Delete order #{number}?",
+		"delete": "Delete"
 	},
 	"Info": {
 		"comingSoon": "We are preparing this page. In the meantime, you can reach us on Instagram.",
@@ -279,7 +286,8 @@
 		"notPaid": "Not paid",
 		"notDelivered": "Not delivered",
 		"customer": "Customer",
-		"cancelled": "Cancelled"
+		"cancelled": "Cancelled",
+		"actions": "Actions"
 	},
 	"Pagination": {
 		"label": "Pages",

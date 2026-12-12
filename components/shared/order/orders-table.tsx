@@ -6,6 +6,7 @@ import ProductPrice from '@/components/shared/product/product-price'
 import { StatusPill } from '@/components/shared/order/order-parts'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import DeleteOrderButton from '@/components/admin/delete-order-button'
 import {
 	Table,
 	TableBody,
@@ -29,13 +30,16 @@ export type OrderRow = {
 }
 
 // The orders table of My Orders and of the admin area. The admin list also
-// shows who ordered (pass rows with `user` and showCustomer).
+// shows who ordered (pass rows with `user` and showCustomer). canDelete adds a
+// delete button to cancelled orders (admin orders list only).
 const OrdersTable = ({
 	orders,
 	showCustomer = false,
+	canDelete = false,
 }: {
 	orders: OrderRow[]
 	showCustomer?: boolean
+	canDelete?: boolean
 }) => {
 	const t = useTranslations('Orders')
 	const format = useFormatter()
@@ -53,8 +57,9 @@ const OrdersTable = ({
 							<TableHead>{t('payment')}</TableHead>
 							<TableHead>{t('delivery')}</TableHead>
 							<TableHead className='text-right'>{t('total')}</TableHead>
-							<TableHead>
-								<span className='sr-only'>{t('details')}</span>
+							{/* Admin list: a visible "Actions" title. Elsewhere there's only Details. */}
+							<TableHead className='text-right'>
+								{canDelete ? t('actions') : <span className='sr-only'>{t('details')}</span>}
 							</TableHead>
 						</TableRow>
 					</TableHeader>
@@ -89,7 +94,9 @@ const OrdersTable = ({
 									<>
 										<TableCell>
 											<StatusPill
-												doneLabel={order.isPaid && order.paidAt ? formatDate(order.paidAt) : undefined}
+												doneLabel={
+													order.isPaid && order.paidAt ? formatDate(order.paidAt) : undefined
+												}
 												pendingLabel={t('notPaid')}
 											/>
 										</TableCell>
@@ -110,19 +117,24 @@ const OrdersTable = ({
 									<ProductPrice
 										plain
 										value={order.totalPrice}
-										className={order.cancelledAt ? 'text-muted-foreground line-through' : 'font-medium'}
+										className={
+											order.cancelledAt ? 'text-muted-foreground line-through' : 'font-medium'
+										}
 									/>
 								</TableCell>
 								<TableCell className='text-right'>
-									<Button
-										variant='ghost'
-										size='sm'
-										nativeButton={false}
-										render={<Link href={`/order/${order.id}`} />}
-									>
-										{t('details')}
-										<ChevronRight />
-									</Button>
+									<div className='flex items-center justify-end gap-1'>
+										{canDelete && order.cancelledAt && <DeleteOrderButton orderId={order.id} />}
+										<Button
+											variant='ghost'
+											size='sm'
+											nativeButton={false}
+											render={<Link href={`/order/${order.id}`} />}
+										>
+											{t('details')}
+											<ChevronRight />
+										</Button>
+									</div>
 								</TableCell>
 							</TableRow>
 						))}

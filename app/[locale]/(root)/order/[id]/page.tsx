@@ -57,6 +57,8 @@ const OrderDetailsPage = async ({ params }: Props) => {
 	const canMarkPaid = isAdmin && isOpen && order.paymentMethod === 'CashOnDelivery'
 	// Not paid and not delivered yet (e.g. a PayPal order that was never paid)
 	const canCancel = isAdmin && isOpen && !order.isDelivered
+	// Only cancelled orders can be deleted (stock is back, no money was taken)
+	const canDelete = isAdmin && !!order.cancelledAt
 
 	// The client id is public (the PayPal button in the browser needs it);
 	// the secret stays on the server. No fallback: a missing key should be loud.
@@ -71,6 +73,7 @@ const OrderDetailsPage = async ({ params }: Props) => {
 			paypalClientId={canPayWithPayPal ? paypalClientId : undefined}
 			canMarkPaid={canMarkPaid}
 			canCancel={canCancel}
+			canDelete={canDelete}
 		/>
 	)
 }

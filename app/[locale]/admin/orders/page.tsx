@@ -82,7 +82,7 @@ const AdminOrdersPage = async ({ params, searchParams }: Props) => {
 					</CardContent>
 				</Card>
 			) : (
-				<OrdersTable orders={orders} showCustomer />
+				<OrdersTable orders={orders} showCustomer canDelete />
 			)}
 
 			<Pagination page={page} totalPages={totalPages} pathname={PATHNAME} params={{ query }} />
