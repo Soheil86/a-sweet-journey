@@ -1,7 +1,7 @@
 'use client'
 
 import { useTransition } from 'react'
-import { useTranslations, type Messages } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -19,9 +19,9 @@ import {
 	FormLabel,
 	FormMessage,
 } from '@/components/ui/form'
+import { useErrorMessage } from '@/lib/use-error-message'
 
 type PasswordValues = z.infer<typeof changePasswordSchema>
-type ErrorCode = keyof Messages['Account']['errors']
 
 const FIELDS = [
 	// autoComplete tells password managers which field is which
@@ -35,7 +35,7 @@ const EMPTY: PasswordValues = { currentPassword: '', newPassword: '', confirmPas
 // "Password": the current password, then the new one twice
 const PasswordForm = () => {
 	const t = useTranslations('Account')
-	const translateError = (code: string) => t(`errors.${code as ErrorCode}`)
+	const translateError = useErrorMessage('Account')
 	const [isPending, startTransition] = useTransition()
 
 	const form = useForm<PasswordValues>({

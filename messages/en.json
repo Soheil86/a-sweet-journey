@@ -68,6 +68,13 @@
 		"description": "Could not find requested page",
 		"backHome": "Back To Home"
 	},
+	"Error": {
+		"title": "Something went wrong",
+		"description": "Sorry, this page couldn’t be loaded. Please try again in a moment.",
+		"tryAgain": "Try again",
+		"backHome": "Back to home",
+		"reference": "Reference: {digest}"
+	},
 	"Loading": {
 		"alt": "Loading..."
 	},
@@ -147,6 +154,7 @@
 			"cityTooShort": "City must be at least 3 characters",
 			"postalCodeTooShort": "Postal code must be at least 3 characters",
 			"countryTooShort": "Country must be at least 3 characters",
+			"tooLong": "This is too long",
 			"notSignedIn": "Please sign in to continue",
 			"invalidAddress": "Please check your address",
 			"unknown": "Something went wrong. Please try again."

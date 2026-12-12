@@ -1,4 +1,4 @@
-import { useTranslations, type Messages } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import Logo from '@/components/shared/logo'
 import InstagramIcon from '@/components/shared/instagram-icon'
@@ -10,8 +10,6 @@ import {
 	LEGAL_PAGES,
 	PAYMENT_METHODS,
 } from '@/lib/constants'
-
-type MethodName = keyof Messages['PaymentMethod']['methods']
 
 // One column of links with a small heading
 const FooterColumn = ({
@@ -104,7 +102,7 @@ const Footer = () => {
 								key={method}
 								className='rounded-md border bg-background px-2 py-0.5 text-xs font-medium text-foreground'
 							>
-								{tMethods(method as MethodName)}
+								{tMethods(method)}
 							</span>
 						))}
 					</div>

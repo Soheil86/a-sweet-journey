@@ -1,28 +1,5 @@
 import { z } from 'zod'
-import { formatNumberWithDecimal } from './utils'
-import { PAYMENT_METHODS, PRODUCT_MAX_IMAGES } from './constants'
-
-const currency = z
-	.string()
-	.min(1, 'Price is required')
-	.refine(
-		(val) => /^\d+(\.\d{2})?$/.test(formatNumberWithDecimal(Number(val))),
-		'Price must be a valid number with up to 2 decimal places',
-	)
-
-// Schema for inserting a new product
-export const insertProductSchema = z.object({
-	name: z.string().min(3, 'Name must be at least 3 characters long'),
-	slug: z.string().min(3, 'Slug must be at least 3 characters long'),
-	description: z
-		.string()
-		.max(500, 'Description must be at most 500 characters long'),
-	price: currency,
-	images: z.array(z.string()).min(1, 'Product must have at least one image'),
-	category: z.string().min(3, 'Category must be at least 3 characters long'),
-	stock: z.coerce.number().int().min(0, 'Stock cannot be negative'),
-	isFeatured: z.boolean(),
-})
+import { PAYMENT_METHOD_NAMES, PAYMENT_METHODS, PRODUCT_MAX_IMAGES } from './constants'
 
 // The admin product form (create and edit).
 // The messages are translation keys (AdminProduct.errors.*), translated in the form.
@@ -127,20 +104,22 @@ export const insertCartSchema = z.object({
 
 // Schema for the shipping address.
 // The messages are translation keys (ShippingAddress.errors.*), translated in the form.
+// Trimmed, and with a sensible maximum, so nobody can save a huge "city".
 export const shippingAddressSchema = z.object({
-	fullName: z.string().min(3, 'fullNameTooShort'),
-	streetAddress: z.string().min(3, 'streetAddressTooShort'),
-	city: z.string().min(3, 'cityTooShort'),
-	postalCode: z.string().min(3, 'postalCodeTooShort'),
-	country: z.string().min(3, 'countryTooShort'),
+	fullName: z.string().trim().min(3, 'fullNameTooShort').max(100, 'tooLong'),
+	streetAddress: z.string().trim().min(3, 'streetAddressTooShort').max(200, 'tooLong'),
+	city: z.string().trim().min(3, 'cityTooShort').max(100, 'tooLong'),
+	postalCode: z.string().trim().min(3, 'postalCodeTooShort').max(20, 'tooLong'),
+	country: z.string().trim().min(3, 'countryTooShort').max(60, 'tooLong'),
 	lat: z.number().optional(),
 	lng: z.number().optional(),
 })
 
-// A payment method we offer. Shared by paymentMethodSchema and insertOrderSchema.
+// A payment method we offer right now (one of PAYMENT_METHODS).
+// Shared by paymentMethodSchema and insertOrderSchema.
 // The message is a translation key (PaymentMethod.errors.*).
 const paymentMethodType = z
-	.string()
+	.enum(PAYMENT_METHOD_NAMES, { error: 'invalidPaymentMethod' })
 	.refine((type) => PAYMENT_METHODS.includes(type), 'invalidPaymentMethod')
 
 // Schema for the payment method form
@@ -196,10 +175,3 @@ export const changePasswordSchema = z
 		message: 'passwordsDontMatch',
 		path: ['confirmPassword'], // Shows the error under the confirm field
 	})
-
-// Schema for admins updating a user (for the admin area, later)
-export const updateUserSchema = updateProfileSchema.extend({
-	id: z.uuid(),
-	email,
-	roles: z.array(z.enum(['USER', 'ADMIN'])).min(1, 'rolesRequired'),
-})

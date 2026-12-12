@@ -1,36 +1,90 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Arezoo's Sweet Journey
 
-## Getting Started
+The online shop for Arezoo's cakes and pastries, in German and English.
+Customers browse, fill a cart and pay with PayPal or cash on delivery; admins
+manage products (with photo upload), orders and users.
 
-First, run the development server:
+## Tech
+
+- **Next.js 15** (App Router, server actions) with **React 19** and TypeScript
+- **next-intl** for German and English (`messages/de.json`, `messages/en.json`)
+- **Prisma 7** on a **Neon** Postgres database
+- **Auth.js v5** (email + password, sessions in a signed cookie)
+- **PayPal** for payments, **Vercel Blob** for product photos
+- **Tailwind CSS v4** and shadcn components (on Base UI)
+- **Jest** for tests; hosted on **Vercel**
+
+## Getting started
+
+Needs Node.js 24 (see `.nvmrc`).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install                # also runs `prisma generate`
+cp .env.example .env       # then fill in the values (each one is explained there)
+npm run dev                # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+To fill an **empty** database with sample products and users:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run db:seed
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+> ⚠️ `db:seed` first **deletes all orders, products and users** in the database
+> that `DATABASE_URL` points to. Never run it against the live shop.
 
-## Learn More
+## Scripts
 
-To learn more about Next.js, take a look at the following resources:
+| Command             | What it does                                                    |
+| ------------------- | --------------------------------------------------------------- |
+| `npm run dev`       | Starts the shop locally                                         |
+| `npm run build`     | Builds it like Vercel does                                      |
+| `npm test`          | Runs the tests (fake database and PayPal: nothing real changes) |
+| `npm run typecheck` | Checks the TypeScript types                                     |
+| `npm run lint`      | ESLint, then checks that both languages have the same texts     |
+| `npm run format`    | Formats all files with Prettier (`format:check` only checks)    |
+| `npm run db:seed`   | Sample data, see the warning above                              |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+GitHub runs typecheck, lint, format check and tests on every push
+(`.github/workflows/ci.yml`).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project layout
 
-## Deploy on Vercel
+```
+app/[locale]/        Pages, by language (/de/..., /en/...)
+  (root)/            The shop: home, products, cart, checkout, orders, profile
+  (auth)/            Sign in and sign up
+  admin/             Admin area: overview, products, orders, users
+app/api/             Auth.js and the photo upload endpoint
+components/
+  ui/                shadcn components (kept as generated)
+  shared/            Shared by the shop pages (header, footer, order parts, ...)
+  admin/             Admin tables, list page frame, confirm button
+lib/
+  actions/           Server actions ('use server'): each one checks who is calling
+  auth-guard.ts      requireUser / requireAdmin for pages, getAdminId for actions
+  session.ts         getUserId / getSignedInUser (server-only)
+  validators.ts      Zod schemas for forms and stored data
+  pricing.ts         Prices: all include VAT (7%), free shipping from 100 €
+messages/            The texts in English and German
+prisma/              Database schema and migrations
+tests/               Jest tests
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Database changes
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Edit `prisma/schema.prisma`, then create and apply a migration:
+
+```bash
+npx prisma migrate dev --name what-changed
+```
+
+This changes the database in `DATABASE_URL`. Vercel's build does **not** run
+migrations, so the live database must have the migration before code that
+needs it goes live.
+
+## Deploying
+
+Vercel deploys every push: `main` goes live, other branches get a preview
+address. Settings (database, PayPal, sign-in secret, Blob) are set in the Vercel
+project under Environment Variables; `.env.example` lists them all.

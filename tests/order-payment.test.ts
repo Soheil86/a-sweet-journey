@@ -38,11 +38,11 @@ import {
 	deleteOrder,
 	markCashOrderPaid,
 } from '@/lib/actions/order.actions'
+import { type AnyMock, asMock } from './helpers'
 
 // Typed handles to the fakes (the real types are too strict for fakes)
-type AnyMock = jest.Mock<(...args: unknown[]) => Promise<unknown>>
-const authMock = auth as unknown as AnyMock
-const adminIdMock = getAdminId as unknown as AnyMock
+const authMock = asMock(auth)
+const adminIdMock = asMock(getAdminId)
 const db = prisma as unknown as {
 	order: { findUnique: AnyMock; update: AnyMock; updateMany: AnyMock; deleteMany: AnyMock }
 	product: { update: AnyMock; updateMany: AnyMock }

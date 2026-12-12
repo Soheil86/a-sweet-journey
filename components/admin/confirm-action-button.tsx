@@ -1,8 +1,13 @@
 'use client'
 
-import { useState, useTransition, type ComponentProps, type ComponentType } from 'react'
+import { useState, useTransition, type ReactNode } from 'react'
 import { Loader } from 'lucide-react'
+import { useRouter } from '@/i18n/navigation'
+import type { ActionResult, ErrorSection } from '@/lib/action-result'
+import { useErrorMessage } from '@/lib/use-error-message'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import { toast } from '@/components/ui/toast'
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -15,50 +20,87 @@ import {
 	AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 
-// A small button that asks "Are you sure?" in a dialog first. Used by the admin
-// lists (delete an order or product, change a user's role). onConfirm does the
-// work (call the server action, show a toast); the dialog closes when it is done.
+// Every admin action that can't be undone: a button that asks "Are you sure?"
+// in a dialog, then runs the server action, shows a message (success or the
+// translated error) and reloads the page's data (or goes to `redirectTo`).
+//
+// Server components (the admin tables) can use it directly: a server action,
+// bound to its row, may be passed to a client component,
+// e.g. action={deleteUser.bind(null, user.id)}
 const ConfirmActionButton = ({
+	action,
+	errorNamespace,
+	successMessage,
+	redirectTo,
 	label,
 	ariaLabel,
 	title,
 	description,
 	confirmLabel,
 	cancelLabel,
-	icon: Icon,
+	icon,
 	variant = 'outline',
-	onConfirm,
+	size = 'sm',
+	destructive = variant === 'destructive',
+	className,
 }: {
+	action: () => Promise<ActionResult<string>>
+	// Where the action's error keys live: {errorNamespace}.errors.{key}
+	errorNamespace: ErrorSection
+	successMessage: string
+	// After success, go here (e.g. the list, when the item is gone); otherwise reload
+	redirectTo?: string
 	label: string
 	// Names the item (e.g. "Delete order #1234?"), so screen readers know which row
-	ariaLabel: string
+	ariaLabel?: string
 	title: string
 	description: string
 	confirmLabel: string
 	cancelLabel: string
-	icon: ComponentType
-	// The style of the button in the row; the confirm button in the dialog matches it
-	variant?: 'outline' | 'destructive'
-	onConfirm: () => Promise<void>
+	icon: ReactNode
+	variant?: 'outline' | 'destructive' | 'ghost'
+	size?: 'sm' | 'default'
+	// The dialog's confirm button in red (default: when the button is red)
+	destructive?: boolean
+	className?: string
 }) => {
+	const errorMessage = useErrorMessage(errorNamespace)
+	const router = useRouter()
 	const [open, setOpen] = useState(false)
 	const [isPending, startTransition] = useTransition()
-	// The dialog's confirm button: red for destructive actions, the main color otherwise
-	const confirmVariant: ComponentProps<typeof AlertDialogAction>['variant'] =
-		variant === 'destructive' ? 'destructive' : 'default'
 
 	const handleConfirm = () => {
 		startTransition(async () => {
-			await onConfirm()
+			const res = await action()
 			setOpen(false)
+			if (!res.success) {
+				toast.add({ type: 'error', description: errorMessage(res.message) })
+				return
+			}
+			toast.add({ type: 'success', description: successMessage })
+			if (redirectTo) router.replace(redirectTo)
+			else router.refresh()
 		})
 	}
 
 	return (
 		// While it runs, the dialog can't be closed (no half-finished state on screen)
 		<AlertDialog open={open} onOpenChange={(next) => !isPending && setOpen(next)}>
-			<AlertDialogTrigger render={<Button variant={variant} size='sm' aria-label={ariaLabel} />}>
-				<Icon />
+			<AlertDialogTrigger
+				render={
+					<Button
+						variant={variant}
+						size={size}
+						aria-label={ariaLabel}
+						// A quiet red text button (e.g. "Cancel order" on the order page)
+						className={cn(
+							variant === 'ghost' && destructive && 'text-destructive hover:text-destructive',
+							className,
+						)}
+					/>
+				}
+			>
+				{icon}
 				{label}
 			</AlertDialogTrigger>
 			<AlertDialogContent>
@@ -68,8 +110,12 @@ const ConfirmActionButton = ({
 				</AlertDialogHeader>
 				<AlertDialogFooter>
 					<AlertDialogCancel disabled={isPending}>{cancelLabel}</AlertDialogCancel>
-					<AlertDialogAction variant={confirmVariant} onClick={handleConfirm} disabled={isPending}>
-						{isPending ? <Loader className='animate-spin' /> : <Icon />}
+					<AlertDialogAction
+						variant={destructive ? 'destructive' : 'default'}
+						onClick={handleConfirm}
+						disabled={isPending}
+					>
+						{isPending ? <Loader className='animate-spin' /> : icon}
 						{confirmLabel}
 					</AlertDialogAction>
 				</AlertDialogFooter>

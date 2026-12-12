@@ -28,9 +28,9 @@ import { prisma } from '@/db/prisma'
 import { getAdminId } from '@/lib/auth-guard'
 import { deleteUser, getAdminUsers, setUserAdmin } from '@/lib/actions/admin-user.actions'
 import { PAGE_SIZE } from '@/lib/constants'
+import { type AnyMock, asMock, prismaError } from './helpers'
 
-type AnyMock = jest.Mock<(...args: unknown[]) => Promise<unknown>>
-const adminIdMock = getAdminId as unknown as AnyMock
+const adminIdMock = asMock(getAdminId)
 const db = prisma as unknown as {
 	user: {
 		findMany: AnyMock
@@ -173,7 +173,7 @@ describe('setUserAdmin', () => {
 	})
 
 	test('a clash with another change at the same moment: "reload and try again"', async () => {
-		db.$transaction.mockRejectedValueOnce(Object.assign(new Error('conflict'), { code: 'P2034' }))
+		db.$transaction.mockRejectedValueOnce(prismaError('P2034'))
 		expect(await setUserAdmin(CUSTOMER_ID, true)).toEqual({
 			success: false,
 			message: 'userChanged',
@@ -220,7 +220,7 @@ describe('deleteUser', () => {
 	})
 
 	test('an order placed at the same moment (database refuses): "has orders"', async () => {
-		db.user.deleteMany.mockRejectedValue(Object.assign(new Error('fk'), { code: 'P2003' }))
+		db.user.deleteMany.mockRejectedValue(prismaError('P2003'))
 		expect(await deleteUser(CUSTOMER_ID)).toEqual({ success: false, message: 'userHasOrders' })
 	})
 })

@@ -2,11 +2,9 @@
 
 import { z } from 'zod'
 import { revalidatePath } from 'next/cache'
-import type { Messages } from 'next-intl'
-import { auth } from '@/auth'
+import type { ActionResult, ErrorKeyOf } from '../action-result'
 import { prisma } from '@/db/prisma'
 import { getMyCart } from './cart.actions'
-import { getUserById } from './user.actions'
 import {
 	insertOrderItemSchema,
 	insertOrderSchema,
@@ -16,19 +14,22 @@ import {
 	shippingAddressSchema,
 } from '../validators'
 import { paypal } from '../paypal'
-import { CURRENCY, PAGE_SIZE } from '../constants'
-import { parsePage } from '../utils'
+import { CURRENCY } from '../constants'
+import { cleanSearch, findPage } from '../db-helpers'
 import type { PaymentResult } from '@/types'
 import type { Prisma } from '@/lib/generated/prisma/client'
 import { getAdminId } from '@/lib/auth-guard'
+import { getSignedInUser, getUserId } from '@/lib/session'
 
-type PlaceOrderError = keyof Messages['PlaceOrder']['errors']
+type PlaceOrderError = ErrorKeyOf<'PlaceOrder'>
 
 // On failure, message is a translation key (PlaceOrder.errors.*) and redirectTo,
 // if set, is the page where the customer can fix the problem.
-export type CreateOrderResult =
-	| { success: true; orderId: string }
-	| { success: false; message: PlaceOrderError; redirectTo?: string }
+export type CreateOrderResult = ActionResult<
+	PlaceOrderError,
+	{ orderId: string },
+	{ redirectTo?: string }
+>
 
 // Thrown inside the transaction when the cart changed after we read it
 // (e.g. a double-click already placed this order)
@@ -40,16 +41,14 @@ class OutOfStockError extends Error {}
 // out of stock and empty the cart, all or nothing. Stock goes down when the order
 // is placed (not when it is paid), so two customers can't buy the last cake.
 export async function createOrder(): Promise<CreateOrderResult> {
-	const session = await auth()
-	const userId = session?.user?.id
-	if (!userId) return { success: false, message: 'notSignedIn' }
+	const user = await getSignedInUser()
+	if (!user) return { success: false, message: 'notSignedIn' }
+	const userId = user.id
 
 	const cart = await getMyCart()
 	if (!cart || cart.items.length === 0) {
 		return { success: false, message: 'emptyCart', redirectTo: '/cart' }
 	}
-
-	const user = await getUserById(userId)
 
 	// The address and payment method are stored on the user, so check them again
 	const address = shippingAddressSchema.safeParse(user.address)
@@ -127,8 +126,7 @@ export async function createOrder(): Promise<CreateOrderResult> {
 export async function getOrderById(orderId: string) {
 	if (!z.uuid().safeParse(orderId).success) return null
 
-	const session = await auth()
-	const userId = session?.user?.id
+	const userId = await getUserId()
 	if (!userId) return null
 
 	const order = await prisma.order.findUnique({
@@ -169,34 +167,23 @@ const orderListSelect = {
 
 // One page of orders matching `where`, newest first, plus how many pages there are.
 // NOT exported: it does no permission checks (see getMyOrders and getAllOrders).
-// The page size is always PAGE_SIZE, and a bad page number means page 1.
 async function findOrdersPage<S extends Prisma.OrderSelect>(
 	where: Prisma.OrderWhereInput,
 	page: number,
 	select: S,
 ) {
-	const safePage = parsePage(page)
-
-	// Both queries in one transaction, so the count matches the page we read
-	const [orders, totalCount] = await prisma.$transaction([
-		prisma.order.findMany({
-			where,
-			orderBy: { createdAt: 'desc' },
-			take: PAGE_SIZE,
-			skip: (safePage - 1) * PAGE_SIZE,
-			select,
-		}),
-		prisma.order.count({ where }),
-	])
-
-	return { orders, totalPages: Math.ceil(totalCount / PAGE_SIZE) }
+	const { items, totalPages } = await findPage(
+		page,
+		(paging) => prisma.order.findMany({ where, orderBy: { createdAt: 'desc' }, select, ...paging }),
+		() => prisma.order.count({ where }),
+	)
+	return { orders: items, totalPages }
 }
 
 // One page of the signed-in user's orders (My Orders).
 // Empty for signed-out callers (server actions can be called by anyone).
 export async function getMyOrders({ page }: { page: number }) {
-	const session = await auth()
-	const userId = session?.user?.id
+	const userId = await getUserId()
 	if (!userId) return { orders: [], totalPages: 0 }
 
 	const { orders, totalPages } = await findOrdersPage({ userId }, page, orderListSelect)
@@ -212,7 +199,7 @@ export async function getMyOrders({ page }: { page: number }) {
 export async function getAllOrders({ page, query }: { page: number; query?: string }) {
 	if (!(await getAdminId())) return { orders: [], totalPages: 0 }
 
-	const search = query?.trim().slice(0, 100)
+	const search = cleanSearch(query)
 	const where: Prisma.OrderWhereInput = search
 		? {
 				OR: [
@@ -238,12 +225,11 @@ export async function getAllOrders({ page, query }: { page: number; query?: stri
 // PayPal payment
 // ---------------------------------------------------------------------------
 
-type PaymentError = keyof Messages['Payment']['errors']
+type PaymentError = ErrorKeyOf<'Payment'>
 
 // On failure, message is a translation key (Payment.errors.*)
-export type CreatePayPalOrderResult =
-	{ success: true; paypalOrderId: string } | { success: false; message: PaymentError }
-export type ApprovePayPalOrderResult = { success: true } | { success: false; message: PaymentError }
+export type CreatePayPalOrderResult = ActionResult<PaymentError, { paypalOrderId: string }>
+export type ApprovePayPalOrderResult = ActionResult<PaymentError>
 
 // Thrown when the order can't be marked paid anymore: another request already
 // did it, or an admin cancelled the order in the meantime
@@ -261,8 +247,7 @@ async function getPayableOrder(orderId: string) {
 		return { success: false, message: 'orderNotFound' } as const
 	}
 
-	const session = await auth()
-	const userId = session?.user?.id
+	const userId = await getUserId()
 	if (!userId) return { success: false, message: 'notSignedIn' } as const
 
 	const order = await prisma.order.findUnique({ where: { id: orderId } })
@@ -373,11 +358,8 @@ export async function approvePayPalOrder(
 // Admin: cash on delivery
 // ---------------------------------------------------------------------------
 
-type AdminOrderError = keyof Messages['AdminOrder']['errors']
-
 // On failure, message is a translation key (AdminOrder.errors.*)
-export type AdminOrderActionResult =
-	{ success: true } | { success: false; message: AdminOrderError }
+export type AdminOrderActionResult = ActionResult<ErrorKeyOf<'AdminOrder'>>
 
 // An admin confirms that a cash-on-delivery order was paid (the customer paid
 // the driver). Only admins, only unpaid cash-on-delivery orders: PayPal orders

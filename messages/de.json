@@ -68,6 +68,13 @@
 		"description": "Die angeforderte Seite wurde nicht gefunden",
 		"backHome": "Zurück zur Startseite"
 	},
+	"Error": {
+		"title": "Etwas ist schiefgelaufen",
+		"description": "Diese Seite konnte leider nicht geladen werden. Bitte versuche es gleich noch einmal.",
+		"tryAgain": "Erneut versuchen",
+		"backHome": "Zur Startseite",
+		"reference": "Referenz: {digest}"
+	},
 	"Loading": {
 		"alt": "Wird geladen..."
 	},
@@ -147,6 +154,7 @@
 			"cityTooShort": "Die Stadt muss mindestens 3 Zeichen lang sein",
 			"postalCodeTooShort": "Die Postleitzahl muss mindestens 3 Zeichen lang sein",
 			"countryTooShort": "Das Land muss mindestens 3 Zeichen lang sein",
+			"tooLong": "Das ist zu lang",
 			"notSignedIn": "Bitte melde dich an, um fortzufahren",
 			"invalidAddress": "Bitte überprüfe deine Adresse",
 			"unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut."

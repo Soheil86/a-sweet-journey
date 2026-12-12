@@ -80,6 +80,12 @@
   @apply font-bold text-xl lg:text-2xl;
 }
 
+/* A link inside a table or text: a light underline shows it's clickable,
+   and it gets darker on hover */
+@utility link-subtle {
+  @apply underline decoration-muted-foreground/40 underline-offset-4 hover:decoration-current;
+}
+
 /* Color tokens: warm palette taken from the logo (copper lettering on cream paper).
    Hue ~45 = copper/brown, ~70-75 = cream. */
 :root {

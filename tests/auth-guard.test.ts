@@ -20,10 +20,10 @@ import { auth } from '@/auth'
 import { prisma } from '@/db/prisma'
 import { redirect } from '@/i18n/navigation'
 import { getAdminId, requireAdmin, requireUser } from '@/lib/auth-guard'
+import { asMock } from './helpers'
 
-type AnyMock = jest.Mock<(...args: unknown[]) => Promise<unknown>>
-const authMock = auth as unknown as AnyMock
-const findUserMock = prisma.user.findUnique as unknown as AnyMock
+const authMock = asMock(auth)
+const findUserMock = asMock(prisma.user.findUnique)
 
 const customer = { user: { id: 'user-1', roles: ['USER'] } }
 const admin = { user: { id: 'admin-1', roles: ['USER', 'ADMIN'] } }

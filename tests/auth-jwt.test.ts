@@ -14,9 +14,9 @@ jest.mock('@/db/prisma', () => ({ prisma: { user: { findUnique: jest.fn() } } })
 import type { JWT } from '@auth/core/jwt'
 import { prisma } from '@/db/prisma'
 import { config } from '@/auth'
+import { asMock } from './helpers'
 
-type AnyMock = jest.Mock<(...args: unknown[]) => Promise<unknown>>
-const findUserMock = prisma.user.findUnique as unknown as AnyMock
+const findUserMock = asMock(prisma.user.findUnique)
 const jwt = config.callbacks.jwt as unknown as (params: {
 	token: JWT
 	user?: unknown

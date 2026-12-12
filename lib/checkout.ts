@@ -1,10 +1,9 @@
 import 'server-only'
 
-import { auth } from '@/auth'
 import { redirect } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import { getMyCart } from '@/lib/actions/cart.actions'
-import { getUserById } from '@/lib/actions/user.actions'
+import { requireSignedInUser } from '@/lib/auth-guard'
 import { shippingAddressSchema } from '@/lib/validators'
 
 // Shared start of every checkout page (shipping address, payment method, place order):
@@ -17,16 +16,7 @@ export async function getCheckoutData(locale: Locale, path: string) {
 		return redirect({ href: '/cart', locale })
 	}
 
-	const session = await auth()
-	const userId = session?.user?.id
-	if (!userId) {
-		return redirect({
-			href: { pathname: '/sign-in', query: { callbackUrl: `/${locale}${path}` } },
-			locale,
-		})
-	}
-
-	const user = await getUserById(userId)
+	const user = await requireSignedInUser(locale, path)
 	// The address is stored as JSON, so check its shape before using it
 	const address = shippingAddressSchema.safeParse(user.address).data ?? null
 

@@ -1,11 +1,11 @@
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
-import { CircleAlert, CircleX, Pencil, Star } from 'lucide-react'
+import { CircleAlert, CircleX, Pencil, Star, Trash2 } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
-import { cn } from '@/lib/utils'
 import { LOW_STOCK_THRESHOLD, PRODUCT_PLACEHOLDER_IMAGE } from '@/lib/constants'
-import type { AdminProductRow } from '@/lib/actions/admin-product.actions'
+import { deleteProduct, type AdminProductRow } from '@/lib/actions/admin-product.actions'
 import ProductPrice from '@/components/shared/product/product-price'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import {
@@ -16,7 +16,7 @@ import {
 	TableHeader,
 	TableRow,
 } from '@/components/ui/table'
-import DeleteProductButton from './delete-product-button'
+import ConfirmActionButton from './confirm-action-button'
 
 // The admin products list: photo + name, category, price, stock, featured, Edit.
 // Delete only for products that were never ordered (old orders still need them).
@@ -59,10 +59,7 @@ const ProductsTable = ({ products }: { products: AdminProductRow[] }) => {
 											sizes='40px'
 											className='size-10 shrink-0 rounded-md object-cover'
 										/>
-										{/* A light underline: shows it's a link */}
-										<span className='underline decoration-muted-foreground/40 underline-offset-4 hover:decoration-current'>
-											{product.name}
-										</span>
+										<span className='link-subtle'>{product.name}</span>
 									</Link>
 								</TableCell>
 								<TableCell className='text-muted-foreground'>{product.category}</TableCell>
@@ -84,7 +81,19 @@ const ProductsTable = ({ products }: { products: AdminProductRow[] }) => {
 								</TableCell>
 								<TableCell className='pr-0 text-right'>
 									{product.orderCount === 0 ? (
-										<DeleteProductButton productId={product.id} name={product.name} />
+										<ConfirmActionButton
+											action={deleteProduct.bind(null, product.id)}
+											errorNamespace='AdminProduct'
+											successMessage={t('deleted', { name: product.name })}
+											label={t('delete')}
+											ariaLabel={t('deleteTitle', { name: product.name })}
+											title={t('deleteTitle', { name: product.name })}
+											description={t('deleteConfirm')}
+											confirmLabel={t('deleteYes')}
+											cancelLabel={t('back')}
+											icon={<Trash2 />}
+											variant='destructive'
+										/>
 									) : (
 										// Why there's no Delete: the product is part of past orders
 										<span className='text-xs text-muted-foreground'>
@@ -121,17 +130,11 @@ const StockPill = ({ stock }: { stock: number }) => {
 	}
 
 	const soldOut = stock <= 0
-	const Icon = soldOut ? CircleX : CircleAlert
 	return (
-		<span
-			className={cn(
-				'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap',
-				soldOut ? 'bg-destructive/10 text-destructive' : 'bg-warning/10 text-warning',
-			)}
-		>
-			<Icon className='size-3.5' />
+		<Badge variant={soldOut ? 'destructive' : 'warning'}>
+			{soldOut ? <CircleX /> : <CircleAlert />}
 			{soldOut ? t('soldOut') : t('fewLeft', { count: stock })}
-		</span>
+		</Badge>
 	)
 }
 

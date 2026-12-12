@@ -1,7 +1,7 @@
 'use client'
 
 import { useTransition } from 'react'
-import { useTranslations, type Messages } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -22,11 +22,10 @@ import {
 	FormLabel,
 	FormMessage,
 } from '@/components/ui/form'
+import { useErrorMessage } from '@/lib/use-error-message'
 
 type PaymentMethodValues = z.infer<typeof paymentMethodSchema>
 // Message keys (PaymentMethod.errors.* and PaymentMethod.methods.*)
-type ErrorCode = keyof Messages['PaymentMethod']['errors']
-type MethodName = keyof Messages['PaymentMethod']['methods']
 
 // Used in two places:
 // - 'checkout': step 3 of checkout, with a heading; saving goes on to place the order
@@ -41,7 +40,7 @@ const PaymentMethodForm = ({ preferredPaymentMethod, variant = 'checkout' }: Pro
 	const t = useTranslations('PaymentMethod')
 	const tAccount = useTranslations('Account')
 	const isCheckout = variant === 'checkout'
-	const translateError = (code: string) => t(`errors.${code as ErrorCode}`)
+	const translateError = useErrorMessage('PaymentMethod')
 	const [isPending, startTransition] = useTransition()
 
 	const form = useForm<PaymentMethodValues>({
@@ -49,9 +48,8 @@ const PaymentMethodForm = ({ preferredPaymentMethod, variant = 'checkout' }: Pro
 		defaultValues: {
 			// The saved method may no longer be offered; then use the default
 			type:
-				preferredPaymentMethod && PAYMENT_METHODS.includes(preferredPaymentMethod)
-					? preferredPaymentMethod
-					: DEFAULT_PAYMENT_METHOD,
+				PAYMENT_METHODS.find((method) => method === preferredPaymentMethod) ??
+				DEFAULT_PAYMENT_METHOD,
 		},
 	})
 
@@ -105,7 +103,7 @@ const PaymentMethodForm = ({ preferredPaymentMethod, variant = 'checkout' }: Pro
 												className='cursor-pointer gap-3 rounded-lg border p-4 font-normal transition-colors hover:bg-accent/50 has-[[data-checked]]:border-primary has-[[data-checked]]:bg-accent'
 											>
 												<RadioGroupItem value={method} />
-												{t(`methods.${method as MethodName}`)}
+												{t(`methods.${method}`)}
 											</Label>
 										))}
 									</RadioGroup>

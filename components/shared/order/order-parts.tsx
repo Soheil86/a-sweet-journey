@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { useFormatter, useTranslations, type Messages } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
 import {
 	Banknote,
 	CircleCheck,
@@ -11,9 +11,15 @@ import {
 } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { cn } from '@/lib/utils'
-import { CURRENCY, TAX_RATE } from '@/lib/constants'
+import {
+	CURRENCY,
+	TAX_RATE,
+	isPaymentMethodName,
+	type PaymentMethodName,
+} from '@/lib/constants'
 import type { OrderItem, ShippingAddress } from '@/types'
 import ProductPrice from '@/components/shared/product/product-price'
+import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
 	Table,
@@ -27,10 +33,8 @@ import {
 // Building blocks shared by the place order page and the order details page.
 // No 'use client': they work in server and client components alike.
 
-export type MethodName = keyof Messages['PaymentMethod']['methods']
-
-// An icon for each payment method (a card icon for anything new)
-const methodIcons: Record<string, LucideIcon> = {
+// An icon for each payment method (TypeScript makes sure none is missing)
+const methodIcons: Record<PaymentMethodName, LucideIcon> = {
 	PayPal: Wallet,
 	Stripe: CreditCard,
 	CashOnDelivery: Banknote,
@@ -52,15 +56,17 @@ export const ShippingAddressDetails = ({ address }: { address: ShippingAddress }
 	</div>
 )
 
-// The payment method's icon and translated name
+// The payment method's icon and translated name. Orders store the method as
+// text: a name the shop doesn't know (anymore) is shown as it is.
 export const PaymentMethodDetails = ({ method }: { method: string }) => {
 	const t = useTranslations('PaymentMethod.methods')
-	const Icon = methodIcons[method] ?? CreditCard
+	const known = isPaymentMethodName(method)
+	const Icon = known ? methodIcons[method] : CreditCard
 
 	return (
 		<div className='flex items-center gap-3'>
 			<Icon className='size-5 text-muted-foreground' />
-			<span className='font-medium'>{t(method as MethodName)}</span>
+			<span className='font-medium'>{known ? t(method) : method}</span>
 		</div>
 	)
 }
@@ -222,13 +228,8 @@ export const OrderSummaryCard = ({
 // A small "done" (green, with date) or "pending" (amber) label,
 // e.g. for paid and delivered in the orders list
 export const StatusPill = ({ doneLabel, pendingLabel }: { doneLabel?: string; pendingLabel: string }) => (
-	<span
-		className={cn(
-			'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap',
-			doneLabel ? 'bg-success/10 text-success' : 'bg-warning/10 text-warning',
-		)}
-	>
-		{doneLabel ? <CircleCheck className='size-3.5' /> : <Clock className='size-3.5' />}
+	<Badge variant={doneLabel ? 'success' : 'warning'}>
+		{doneLabel ? <CircleCheck /> : <Clock />}
 		{doneLabel ?? pendingLabel}
-	</span>
+	</Badge>
 )

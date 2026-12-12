@@ -16,11 +16,11 @@ import { handleUploadPresigned } from '@vercel/blob/client'
 import { getAdminId } from '@/lib/auth-guard'
 import { POST } from '@/app/api/upload/route'
 import { PRODUCT_IMAGE_MAX_MB, PRODUCT_IMAGE_TYPES } from '@/lib/constants'
+import { asMock } from './helpers'
 
-type AnyMock = jest.Mock<(...args: unknown[]) => Promise<unknown>>
-const adminIdMock = getAdminId as unknown as AnyMock
-const issueMock = issueSignedToken as unknown as AnyMock
-const handleMock = handleUploadPresigned as unknown as AnyMock
+const adminIdMock = asMock(getAdminId)
+const issueMock = asMock(issueSignedToken)
+const handleMock = asMock(handleUploadPresigned)
 
 // Like the real handleUploadPresigned: asks getSignedToken for this path
 const fakeHandle = (pathname: string, multipart = false) =>

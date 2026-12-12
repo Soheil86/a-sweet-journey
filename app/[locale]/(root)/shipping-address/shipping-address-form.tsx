@@ -1,7 +1,7 @@
 'use client'
 
 import { useTransition } from 'react'
-import { useTranslations, type Messages } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowRight, Check, Loader } from 'lucide-react'
@@ -20,9 +20,9 @@ import {
 	FormLabel,
 	FormMessage,
 } from '@/components/ui/form'
+import { useErrorMessage } from '@/lib/use-error-message'
 
 // Message keys from shippingAddressSchema and updateUserAddress (ShippingAddress.errors.*)
-type ErrorCode = keyof Messages['ShippingAddress']['errors']
 
 // Used in two places:
 // - 'checkout': step 2 of checkout, with a heading; saving goes on to the payment step
@@ -37,7 +37,7 @@ const ShippingAddressForm = ({ address, variant = 'checkout' }: Props) => {
 	const t = useTranslations('ShippingAddress')
 	const tAccount = useTranslations('Account')
 	const isCheckout = variant === 'checkout'
-	const translateError = (code: string) => t(`errors.${code as ErrorCode}`)
+	const translateError = useErrorMessage('ShippingAddress')
 
 	const form = useForm<ShippingAddress>({
 		resolver: zodResolver(shippingAddressSchema),

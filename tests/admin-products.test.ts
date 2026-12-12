@@ -30,9 +30,9 @@ import {
 	updateProduct,
 } from '@/lib/actions/admin-product.actions'
 import { PAGE_SIZE } from '@/lib/constants'
+import { type AnyMock, asMock, prismaError } from './helpers'
 
-type AnyMock = jest.Mock<(...args: unknown[]) => Promise<unknown>>
-const adminIdMock = getAdminId as unknown as AnyMock
+const adminIdMock = asMock(getAdminId)
 const db = prisma as unknown as {
 	product: {
 		findMany: AnyMock
@@ -124,7 +124,7 @@ describe('deleteProduct', () => {
 	})
 
 	test('ordered at the same moment: the database refuses (P2003)', async () => {
-		db.product.deleteMany.mockRejectedValue(Object.assign(new Error('fk'), { code: 'P2003' }))
+		db.product.deleteMany.mockRejectedValue(prismaError('P2003'))
 		expect(await deleteProduct(PRODUCT_ID)).toEqual({
 			success: false,
 			message: 'productHasOrders',
@@ -173,7 +173,7 @@ describe('createProduct', () => {
 	})
 
 	test('a slug that another product uses', async () => {
-		db.product.create.mockRejectedValue(Object.assign(new Error('unique'), { code: 'P2002' }))
+		db.product.create.mockRejectedValue(prismaError('P2002'))
 		expect(await createProduct(formValues())).toEqual({
 			success: false,
 			message: 'slugTaken',

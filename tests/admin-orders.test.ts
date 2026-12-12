@@ -24,9 +24,9 @@ import { prisma } from '@/db/prisma'
 import { getAdminId } from '@/lib/auth-guard'
 import { getAllOrders, getOrderSummary } from '@/lib/actions/order.actions'
 import { PAGE_SIZE } from '@/lib/constants'
+import { type AnyMock, asMock } from './helpers'
 
-type AnyMock = jest.Mock<(...args: unknown[]) => Promise<unknown>>
-const adminIdMock = getAdminId as unknown as AnyMock
+const adminIdMock = asMock(getAdminId)
 const db = prisma as unknown as {
 	order: { findMany: AnyMock; count: AnyMock; aggregate: AnyMock }
 	user: { count: AnyMock }

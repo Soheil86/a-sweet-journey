@@ -1,23 +1,24 @@
 'use server'
 
 import { cookies } from 'next/headers'
-import type { Messages } from 'next-intl'
+import type { ActionResult, ErrorKeyOf } from '../action-result'
 import { revalidatePath } from 'next/cache'
 import { CartItem } from '@/types'
-import { auth } from '@/auth'
+import { getUserId } from '@/lib/session'
 import { prisma } from '@/db/prisma'
 import { Prisma } from '@/lib/generated/prisma/client'
 import { cartItemSchema, insertCartSchema } from '../validators'
 import { PRODUCT_PLACEHOLDER_IMAGE } from '../constants'
 import { calcPrice } from '../pricing'
 
-type CartError = keyof Messages['CartActions']['errors']
+type CartError = ErrorKeyOf<'CartActions'>
 
 // message is a translation key: CartActions.toast.* on success (with the
 // product name for the text), CartActions.errors.* on failure
-export type CartActionResult =
-	| { success: true; message: 'added' | 'updated' | 'removed'; name: string }
-	| { success: false; message: CartError }
+export type CartActionResult = ActionResult<
+	CartError,
+	{ message: 'added' | 'updated' | 'removed'; name: string }
+>
 
 export async function addItemToCart(data: CartItem): Promise<CartActionResult> {
 	try {
@@ -25,9 +26,8 @@ export async function addItemToCart(data: CartItem): Promise<CartActionResult> {
 		const sessionCartId = (await cookies()).get('sessionCartId')?.value
 		if (!sessionCartId) return { success: false, message: 'noSession' }
 
-		// Get session and user ID
-		const session = await auth()
-		const userId = session?.user?.id
+		// The signed-in user (null for guests)
+		const userId = await getUserId()
 
 		// Parse and validate the item sent by the browser
 		const input = cartItemSchema.parse(data)
@@ -105,9 +105,8 @@ export async function getMyCart() {
 	const sessionCartId = (await cookies()).get('sessionCartId')?.value
 	if (!sessionCartId) throw new Error('Cart session not found')
 
-	// Get session and user ID
-	const session = await auth()
-	const userId = session?.user?.id
+	// The signed-in user (null for guests)
+	const userId = await getUserId()
 
 	// Signed in: the user's cart. Guest: the cookie's cart, but never one that
 	// belongs to a user (e.g. after signing out on this browser).

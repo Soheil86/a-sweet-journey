@@ -2,14 +2,15 @@
 
 import { useActionState } from 'react'
 import { useFormStatus } from 'react-dom'
-import { useTranslations, type Messages } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { signInUser, type SignInState } from '@/lib/actions/user.actions'
+import { useErrorMessage } from '@/lib/use-error-message'
+import FieldError from '@/components/shared/field-error'
 
-type ErrorCode = keyof Messages['SignIn']['errors']
 
 // Defined outside the form, so React keeps the same button between renders.
 // useFormStatus only works in a component rendered INSIDE the <form>.
@@ -24,20 +25,9 @@ const SignInButton = () => {
 	)
 }
 
-// Shows the first error of a field (if any), translated
-const FieldError = ({ id, codes }: { id: string; codes?: string[] }) => {
-	const t = useTranslations('SignIn.errors')
-	if (!codes?.length) return null
-
-	return (
-		<p id={id} className='text-sm text-destructive'>
-			{t(codes[0] as ErrorCode)}
-		</p>
-	)
-}
-
 const CredentialsSignInForm = ({ callbackUrl }: { callbackUrl: string }) => {
 	const t = useTranslations('SignIn')
+	const errorMessage = useErrorMessage('SignIn')
 	const [state, action] = useActionState<SignInState, FormData>(signInUser, {})
 
 	const emailError = state.errors?.email
@@ -60,7 +50,7 @@ const CredentialsSignInForm = ({ callbackUrl }: { callbackUrl: string }) => {
 					aria-invalid={!!emailError}
 					aria-describedby={emailError ? 'email-error' : undefined}
 				/>
-				<FieldError id='email-error' codes={emailError} />
+				<FieldError id='email-error' codes={emailError} section='SignIn' />
 			</div>
 
 			<div className='space-y-2'>
@@ -74,14 +64,14 @@ const CredentialsSignInForm = ({ callbackUrl }: { callbackUrl: string }) => {
 					aria-invalid={!!passwordError}
 					aria-describedby={passwordError ? 'password-error' : undefined}
 				/>
-				<FieldError id='password-error' codes={passwordError} />
+				<FieldError id='password-error' codes={passwordError} section='SignIn' />
 			</div>
 
 			<SignInButton />
 
 			{state.message && (
 				<p role='alert' className='text-center text-sm text-destructive'>
-					{t(`errors.${state.message as ErrorCode}`)}
+					{errorMessage(state.message)}
 				</p>
 			)}
 

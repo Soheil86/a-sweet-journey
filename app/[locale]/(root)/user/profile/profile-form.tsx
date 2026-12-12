@@ -1,7 +1,7 @@
 'use client'
 
 import { useTransition } from 'react'
-import { useTranslations, type Messages } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -21,15 +21,15 @@ import {
 	FormLabel,
 	FormMessage,
 } from '@/components/ui/form'
+import { useErrorMessage } from '@/lib/use-error-message'
 
 type ProfileValues = z.infer<typeof updateProfileSchema>
-type ErrorCode = keyof Messages['Account']['errors']
 
 // "Personal details": the name can be changed, the email is only shown
 const ProfileForm = ({ name, email }: { name: string; email: string }) => {
 	const router = useRouter()
 	const t = useTranslations('Account')
-	const translateError = (code: string) => t(`errors.${code as ErrorCode}`)
+	const translateError = useErrorMessage('Account')
 	const [isPending, startTransition] = useTransition()
 
 	const form = useForm<ProfileValues>({

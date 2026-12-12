@@ -1,8 +1,7 @@
 import { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import type { Locale } from '@/i18n/routing'
-import { requireUser } from '@/lib/auth-guard'
-import { getUserById } from '@/lib/actions/user.actions'
+import { requireSignedInUser } from '@/lib/auth-guard'
 import { shippingAddressSchema } from '@/lib/validators'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import ShippingAddressForm from '../../shipping-address/shipping-address-form'
@@ -26,11 +25,10 @@ const ProfilePage = async ({ params }: Props) => {
 	const { locale } = await params
 	setRequestLocale(locale as Locale)
 
-	const sessionUser = await requireUser(locale as Locale, '/user/profile')
+	// From the database, not the session: the session only has name and email
+	const user = await requireSignedInUser(locale as Locale, '/user/profile')
 	const t = await getTranslations('Account')
 
-	// Read from the database, not the session: the session only has name and email
-	const user = await getUserById(sessionUser.id)
 	// The address is stored as JSON, so check its shape before using it
 	const address = shippingAddressSchema.safeParse(user.address).data ?? null
 
@@ -52,7 +50,7 @@ const ProfilePage = async ({ params }: Props) => {
 				</ProfileCard>
 
 				{/* Only for accounts that sign in with a password */}
-				{user.password && (
+				{user.hasPassword && (
 					<ProfileCard title={t('password')} description={t('passwordDescription')}>
 						<PasswordForm />
 					</ProfileCard>

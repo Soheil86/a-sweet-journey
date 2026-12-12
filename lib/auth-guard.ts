@@ -5,20 +5,32 @@ import { auth } from '@/auth'
 import { prisma } from '@/db/prisma'
 import { redirect } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
+import { getSignedInUser } from './session'
 
-// For pages that need a signed-in user: returns the user, or sends the visitor
-// to sign-in and back to `path` afterwards (e.g. '/user/orders').
+// To sign-in, and back to `path` (e.g. '/user/orders') afterwards
+function redirectToSignIn(locale: Locale, path: string): never {
+	return redirect({
+		href: { pathname: '/sign-in', query: { callbackUrl: `/${locale}${path}` } },
+		locale,
+	})
+}
+
+// For pages that need a signed-in user: returns the session's user, or sends
+// the visitor to sign-in and back to `path` afterwards.
 // Call it in every page, not in a layout: layouts don't run again when the
 // visitor moves between the pages under them.
 export async function requireUser(locale: Locale, path: string) {
 	const session = await auth()
-	if (!session?.user?.id) {
-		return redirect({
-			href: { pathname: '/sign-in', query: { callbackUrl: `/${locale}${path}` } },
-			locale,
-		})
-	}
+	if (!session?.user?.id) return redirectToSignIn(locale, path)
 	return session.user
+}
+
+// Like requireUser, but returns the account from the database (address,
+// payment method, ...). An account deleted while still signed in goes to sign-in too.
+export async function requireSignedInUser(locale: Locale, path: string) {
+	const user = await getSignedInUser()
+	if (!user) return redirectToSignIn(locale, path)
+	return user
 }
 
 // Is this user an admin right now? Read from the database, not from the login

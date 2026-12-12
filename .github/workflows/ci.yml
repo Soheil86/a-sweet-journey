@@ -1,0 +1,42 @@
+# Checks every push, on any branch: types, lint, translations, formatting and tests.
+# A red ✗ next to the commit (and on its pull request) means one of them
+# failed; the log says which.
+name: CI
+
+on:
+  push:
+
+# A newer push to the same branch cancels the older, still running check
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # `prisma generate` (run by npm ci) needs a database address, but never
+      # connects. The tests use a fake database, so no real secrets are needed here.
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Lint and translations
+        run: npm run lint
+
+      - name: Formatting
+        run: npm run format:check
+
+      - name: Tests
+        run: npm test

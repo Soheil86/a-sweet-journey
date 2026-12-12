@@ -1,0 +1,9 @@
+# Prettier also skips everything in .gitignore (node_modules, .next, .env*, ...)
+
+# Generated code: rewritten by its tools, never edited by hand
+lib/generated/
+prisma/migrations/
+package-lock.json
+
+# shadcn components keep the style they come in, so `npx shadcn add` updates stay easy to compare
+components/ui/

@@ -1,8 +1,8 @@
 import { useFormatter, useTranslations } from 'next-intl'
-import { ShieldCheck } from 'lucide-react'
+import { ShieldCheck, ShieldOff, Trash2 } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { listHref } from '@/lib/utils'
-import type { AdminUserRow } from '@/lib/actions/admin-user.actions'
+import { deleteUser, setUserAdmin, type AdminUserRow } from '@/lib/actions/admin-user.actions'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import {
@@ -13,8 +13,7 @@ import {
 	TableHeader,
 	TableRow,
 } from '@/components/ui/table'
-import DeleteUserButton from './delete-user-button'
-import UserRoleButton from './user-role-button'
+import ConfirmActionButton from './confirm-action-button'
 
 // The admin users list: name, email, role, number of orders, sign-up date, and
 // the actions (none on the admin's own row): Delete for customers without orders
@@ -65,8 +64,7 @@ const UsersTable = ({ users }: { users: AdminUserRow[] }) => {
 										// The admin orders search also matches the customer's email
 										<Link
 											href={listHref('/admin/orders', { query: user.email })}
-											// A light underline: shows it's a link to this customer's orders
-											className='underline decoration-muted-foreground/40 underline-offset-4 hover:decoration-current'
+											className='link-subtle'
 											aria-label={t('ordersOf', { count: user.orderCount, name: user.name })}
 										>
 											{user.orderCount}
@@ -82,14 +80,24 @@ const UsersTable = ({ users }: { users: AdminUserRow[] }) => {
 								    admin role first) without orders. Nothing on your own row. */}
 								<TableCell className='pr-0 text-right'>
 									{!user.isSelf && !user.isAdmin && user.orderCount === 0 && (
-										<DeleteUserButton userId={user.id} name={user.name} />
+										<ConfirmActionButton
+											action={deleteUser.bind(null, user.id)}
+											errorNamespace='AdminUser'
+											successMessage={t('deleted', { name: user.name })}
+											label={t('delete')}
+											ariaLabel={t('deleteTitle', { name: user.name })}
+											title={t('deleteTitle', { name: user.name })}
+											description={t('deleteConfirm')}
+											confirmLabel={t('deleteYes')}
+											cancelLabel={t('back')}
+											icon={<Trash2 />}
+											variant='destructive'
+										/>
 									)}
 								</TableCell>
 								{/* h-11: as tall as a row with buttons, also on your own row */}
 								<TableCell className='h-11 text-right'>
-									{!user.isSelf && (
-										<UserRoleButton userId={user.id} name={user.name} isAdmin={user.isAdmin} />
-									)}
+									{!user.isSelf && <UserRoleButton user={user} />}
 								</TableCell>
 							</TableRow>
 						))}
@@ -97,6 +105,30 @@ const UsersTable = ({ users }: { users: AdminUserRow[] }) => {
 				</Table>
 			</CardContent>
 		</Card>
+	)
+}
+
+// "Make admin" for a customer, "Remove admin" for an admin
+const UserRoleButton = ({ user }: { user: AdminUserRow }) => {
+	const t = useTranslations('AdminUser')
+	const makeAdmin = !user.isAdmin
+	const { name } = user
+	const title = makeAdmin ? t('makeAdminTitle', { name }) : t('removeAdminTitle', { name })
+
+	return (
+		<ConfirmActionButton
+			action={setUserAdmin.bind(null, user.id, makeAdmin)}
+			errorNamespace='AdminUser'
+			successMessage={makeAdmin ? t('madeAdmin', { name }) : t('removedAdmin', { name })}
+			label={makeAdmin ? t('makeAdmin') : t('removeAdmin')}
+			ariaLabel={title}
+			title={title}
+			description={makeAdmin ? t('makeAdminConfirm') : t('removeAdminConfirm')}
+			confirmLabel={makeAdmin ? t('makeAdminYes') : t('removeAdminYes')}
+			cancelLabel={t('back')}
+			icon={makeAdmin ? <ShieldCheck /> : <ShieldOff />}
+			variant={makeAdmin ? 'outline' : 'destructive'}
+		/>
 	)
 }
 

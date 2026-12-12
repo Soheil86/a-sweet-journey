@@ -1,10 +1,8 @@
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { auth } from '@/auth'
-import { redirect } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
-import { getAdminId } from '@/lib/auth-guard'
+import { getAdminId, requireUser } from '@/lib/auth-guard'
 import { getOrderById } from '@/lib/actions/order.actions'
 import OrderDetailsTable from './order-details-table'
 
@@ -27,16 +25,7 @@ const OrderDetailsPage = async ({ params }: Props) => {
 	setRequestLocale(locale as Locale)
 
 	// Not signed in? Sign in first, then come back to this order.
-	const session = await auth()
-	if (!session?.user?.id) {
-		return redirect({
-			href: {
-				pathname: '/sign-in',
-				query: { callbackUrl: `/${locale}/order/${id}` },
-			},
-			locale: locale as Locale,
-		})
-	}
+	const sessionUser = await requireUser(locale as Locale, `/order/${id}`)
 
 	// null for unknown ids and for other people's orders (unless you're an admin).
 	// Both show "not found", so nobody can find out which order ids exist.
@@ -46,7 +35,7 @@ const OrderDetailsPage = async ({ params }: Props) => {
 	// PayPal buttons only for the owner of an unpaid PayPal order. Admins can
 	// open other people's orders, but only the owner may pay for one.
 	const canPayWithPayPal =
-		order.userId === session.user.id &&
+		order.userId === sessionUser.id &&
 		!order.isPaid &&
 		!order.cancelledAt &&
 		order.paymentMethod === 'PayPal'

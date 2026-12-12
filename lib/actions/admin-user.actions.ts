@@ -2,10 +2,9 @@
 
 import { z } from 'zod'
 import { revalidatePath } from 'next/cache'
-import type { Messages } from 'next-intl'
+import type { ActionResult, ErrorKeyOf } from '../action-result'
 import { prisma } from '@/db/prisma'
-import { PAGE_SIZE } from '../constants'
-import { parsePage } from '../utils'
+import { cleanSearch, findPage, isPrismaError } from '../db-helpers'
 import type { Prisma, UserRole } from '@/lib/generated/prisma/client'
 import { getAdminId } from '@/lib/auth-guard'
 
@@ -29,8 +28,7 @@ export async function getAdminUsers({ page, query }: { page: number; query?: str
 	const adminId = await getAdminId()
 	if (!adminId) return { users: [], totalPages: 0 }
 
-	const safePage = parsePage(page)
-	const search = query?.trim().slice(0, 100)
+	const search = cleanSearch(query)
 	const where: Prisma.UserWhereInput = search
 		? {
 				OR: [
@@ -40,36 +38,36 @@ export async function getAdminUsers({ page, query }: { page: number; query?: str
 			}
 		: {}
 
-	// Both queries in one transaction, so the count matches the page we read
-	const [users, totalCount] = await prisma.$transaction([
-		prisma.user.findMany({
-			where,
-			orderBy: { createdAt: 'desc' },
-			take: PAGE_SIZE,
-			skip: (safePage - 1) * PAGE_SIZE,
-			select: userListSelect,
-		}),
-		prisma.user.count({ where }),
-	])
+	const { items, totalPages } = await findPage(
+		page,
+		(paging) =>
+			prisma.user.findMany({
+				where,
+				orderBy: { createdAt: 'desc' },
+				select: userListSelect,
+				...paging,
+			}),
+		() => prisma.user.count({ where }),
+	)
 
 	return {
-		users: users.map(({ _count, roles, ...user }) => ({
+		users: items.map(({ _count, roles, ...user }) => ({
 			...user,
 			isAdmin: roles.includes('ADMIN'),
 			// The admin looking at the list: shown as "You"
 			isSelf: user.id === adminId,
 			orderCount: _count.orders,
 		})),
-		totalPages: Math.ceil(totalCount / PAGE_SIZE),
+		totalPages,
 	}
 }
 
 export type AdminUserRow = Awaited<ReturnType<typeof getAdminUsers>>['users'][number]
 
-type AdminUserError = keyof Messages['AdminUser']['errors']
+type AdminUserError = ErrorKeyOf<'AdminUser'>
 
 // On failure, message is a translation key (AdminUser.errors.*)
-export type AdminUserActionResult = { success: true } | { success: false; message: AdminUserError }
+export type AdminUserActionResult = ActionResult<AdminUserError>
 
 // Thrown inside the transaction to stop it with a message for the admin
 class UserActionError extends Error {
@@ -119,7 +117,7 @@ export async function setUserAdmin(
 	} catch (error) {
 		if (error instanceof UserActionError) return { success: false, message: error.reason }
 		// Another change to these users at the same moment
-		if ((error as { code?: string }).code === 'P2034') {
+		if (isPrismaError(error, 'writeConflict')) {
 			return { success: false, message: 'userChanged' }
 		}
 		console.error('Changing the user role failed:', { userId, makeAdmin, error })
@@ -158,7 +156,7 @@ export async function deleteUser(userId: string): Promise<AdminUserActionResult>
 		}
 	} catch (error) {
 		// The user placed an order at the same moment: the database refused
-		if ((error as { code?: string }).code === 'P2003') {
+		if (isPrismaError(error, 'foreignKeyViolation')) {
 			return { success: false, message: 'userHasOrders' }
 		}
 		console.error('Deleting the user failed:', { userId, error })

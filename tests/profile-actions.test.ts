@@ -23,10 +23,10 @@ jest.mock('@/db/prisma', () => ({
 import { auth, updateSession } from '@/auth'
 import { prisma } from '@/db/prisma'
 import { changePassword, updateProfile } from '@/lib/actions/user.actions'
+import { type AnyMock, asMock } from './helpers'
 
-type AnyMock = jest.Mock<(...args: unknown[]) => Promise<unknown>>
-const authMock = auth as unknown as AnyMock
-const updateSessionMock = updateSession as unknown as AnyMock
+const authMock = asMock(auth)
+const updateSessionMock = asMock(updateSession)
 const db = prisma as unknown as { user: { findUnique: AnyMock; update: AnyMock } }
 
 const USER_ID = '22222222-2222-4222-8222-222222222222'

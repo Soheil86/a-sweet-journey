@@ -1,13 +1,12 @@
 // Tests for createOrder: stock goes down when the order is placed, all or
-// nothing. Sign-in, cart, user and database are fakes, so nothing real changes.
+// nothing. The signed-in user, cart and database are fakes, so nothing real changes.
 import { beforeEach, describe, expect, jest, test } from '@jest/globals'
 
-jest.mock('@/auth', () => ({ auth: jest.fn() }))
 jest.mock('next/cache', () => ({ revalidatePath: jest.fn() }))
 jest.mock('@/lib/auth-guard', () => ({ getAdminId: jest.fn() }))
 jest.mock('@/lib/paypal', () => ({ paypal: {} }))
 jest.mock('@/lib/actions/cart.actions', () => ({ getMyCart: jest.fn() }))
-jest.mock('@/lib/actions/user.actions', () => ({ getUserById: jest.fn() }))
+jest.mock('@/lib/session', () => ({ getSignedInUser: jest.fn(), getUserId: jest.fn() }))
 jest.mock('@/db/prisma', () => {
 	const prisma = {
 		cart: { updateMany: jest.fn() },
@@ -20,16 +19,14 @@ jest.mock('@/db/prisma', () => {
 	return { prisma }
 })
 
-import { auth } from '@/auth'
 import { prisma } from '@/db/prisma'
 import { getMyCart } from '@/lib/actions/cart.actions'
-import { getUserById } from '@/lib/actions/user.actions'
+import { getSignedInUser } from '@/lib/session'
 import { createOrder } from '@/lib/actions/order.actions'
+import { type AnyMock, asMock } from './helpers'
 
-type AnyMock = jest.Mock<(...args: unknown[]) => Promise<unknown>>
-const authMock = auth as unknown as AnyMock
-const cartMock = getMyCart as unknown as AnyMock
-const userMock = getUserById as unknown as AnyMock
+const cartMock = asMock(getMyCart)
+const userMock = asMock(getSignedInUser)
 const db = prisma as unknown as {
 	cart: { updateMany: AnyMock }
 	product: { updateMany: AnyMock }
@@ -50,7 +47,6 @@ const item = (productId: string, qty: number) => ({
 })
 
 beforeEach(() => {
-	authMock.mockResolvedValue({ user: { id: USER_ID } })
 	cartMock.mockResolvedValue({
 		id: 'cart-1',
 		updatedAt: new Date('2026-12-01'),
@@ -61,6 +57,7 @@ beforeEach(() => {
 		totalPrice: 114,
 	})
 	userMock.mockResolvedValue({
+		id: USER_ID,
 		address: {
 			fullName: 'Arezoo M',
 			streetAddress: 'Hauptstr. 1',
@@ -106,6 +103,16 @@ describe('createOrder', () => {
 		db.cart.updateMany.mockResolvedValue({ count: 0 }) // the first request emptied the cart
 		expect(await createOrder()).toEqual({ success: false, message: 'cartChanged' })
 		expect(db.product.updateMany).not.toHaveBeenCalled()
+		expect(db.order.create).not.toHaveBeenCalled()
+	})
+})
+
+describe('createOrder: who may order', () => {
+	// getSignedInUser is null when nobody is signed in, and also when the
+	// account was deleted while its sign-in cookie still works
+	test('refused without a signed-in account, nothing saved', async () => {
+		userMock.mockResolvedValue(null)
+		expect(await createOrder()).toEqual({ success: false, message: 'notSignedIn' })
 		expect(db.order.create).not.toHaveBeenCalled()
 	})
 })

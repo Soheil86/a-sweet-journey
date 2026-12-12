@@ -2,10 +2,9 @@
 
 import { z } from 'zod'
 import { revalidatePath } from 'next/cache'
-import type { Messages } from 'next-intl'
+import type { ActionResult, ErrorKeyOf } from '../action-result'
 import { prisma } from '@/db/prisma'
-import { PAGE_SIZE } from '../constants'
-import { parsePage } from '../utils'
+import { cleanSearch, findPage, isPrismaError } from '../db-helpers'
 import type { Prisma } from '@/lib/generated/prisma/client'
 import { getAdminId } from '@/lib/auth-guard'
 import { productFormSchema, toProductData } from '../validators'
@@ -33,8 +32,7 @@ const productListSelect = {
 export async function getAdminProducts({ page, query }: { page: number; query?: string }) {
 	if (!(await getAdminId())) return { products: [], totalPages: 0 }
 
-	const safePage = parsePage(page)
-	const search = query?.trim().slice(0, 100)
+	const search = cleanSearch(query)
 	const where: Prisma.ProductWhereInput = search
 		? {
 				OR: [
@@ -44,35 +42,34 @@ export async function getAdminProducts({ page, query }: { page: number; query?: 
 			}
 		: {}
 
-	// Both queries in one transaction, so the count matches the page we read
-	const [products, totalCount] = await prisma.$transaction([
-		prisma.product.findMany({
-			where,
-			orderBy: { createdAt: 'desc' },
-			take: PAGE_SIZE,
-			skip: (safePage - 1) * PAGE_SIZE,
-			select: productListSelect,
-		}),
-		prisma.product.count({ where }),
-	])
+	const { items, totalPages } = await findPage(
+		page,
+		(paging) =>
+			prisma.product.findMany({
+				where,
+				orderBy: { createdAt: 'desc' },
+				select: productListSelect,
+				...paging,
+			}),
+		() => prisma.product.count({ where }),
+	)
 
 	return {
-		products: products.map(({ _count, price, ...product }) => ({
+		products: items.map(({ _count, price, ...product }) => ({
 			...product,
 			price: price.toNumber(),
 			orderCount: _count.orderItems,
 		})),
-		totalPages: Math.ceil(totalCount / PAGE_SIZE),
+		totalPages,
 	}
 }
 
 export type AdminProductRow = Awaited<ReturnType<typeof getAdminProducts>>['products'][number]
 
-type AdminProductError = keyof Messages['AdminProduct']['errors']
+type AdminProductError = ErrorKeyOf<'AdminProduct'>
 
 // On failure, message is a translation key (AdminProduct.errors.*)
-export type AdminProductActionResult =
-	{ success: true } | { success: false; message: AdminProductError }
+export type AdminProductActionResult = ActionResult<AdminProductError>
 
 // An admin deletes a product for good. Only products that were NEVER ordered:
 // old orders still show their products, so those must stay (the database
@@ -97,7 +94,7 @@ export async function deleteProduct(productId: string): Promise<AdminProductActi
 		}
 	} catch (error) {
 		// An order for this product was placed at the same moment: the database refused
-		if ((error as { code?: string }).code === 'P2003') {
+		if (isPrismaError(error, 'foreignKeyViolation')) {
 			return { success: false, message: 'productHasOrders' }
 		}
 		console.error('Deleting the product failed:', { productId, error })
@@ -116,9 +113,11 @@ type ProductFormValues = z.infer<typeof productFormSchema>
 
 // On failure, message is a translation key (AdminProduct.errors.*) and field,
 // if set, is the form field it belongs to (the form shows it there)
-export type SaveProductResult =
-	| { success: true }
-	| { success: false; message: AdminProductError; field?: keyof ProductFormValues }
+export type SaveProductResult = ActionResult<
+	AdminProductError,
+	object,
+	{ field?: keyof ProductFormValues }
+>
 
 // One product for the edit form, with the price as text like the form needs it.
 // null for non-admins and unknown ids.
@@ -234,7 +233,7 @@ function invalidForm(error: z.ZodError): SaveProductResult {
 
 // Saving failed: another product already has this slug, or something unexpected
 function saveFailed(error: unknown): SaveProductResult {
-	if ((error as { code?: string }).code === 'P2002') {
+	if (isPrismaError(error, 'uniqueViolation')) {
 		return { success: false, message: 'slugTaken', field: 'slug' }
 	}
 	console.error('Saving the product failed:', error)

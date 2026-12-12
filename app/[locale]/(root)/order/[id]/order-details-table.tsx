@@ -2,8 +2,8 @@ import { useFormatter, useTranslations } from 'next-intl'
 import { Ban, CircleCheck, Clock } from 'lucide-react'
 import type { Order } from '@/types'
 import { cn, formatOrderNumber } from '@/lib/utils'
+import { isPaymentMethodName } from '@/lib/constants'
 import {
-	type MethodName,
 	OrderItemsTable,
 	OrderSummaryCard,
 	PaymentMethodDetails,
@@ -184,7 +184,9 @@ const OrderDetailsTable = ({
 							<p className='mt-1 flex items-center gap-2 rounded-lg bg-success/10 p-3 text-sm font-medium text-success'>
 								<CircleCheck className='size-4 shrink-0' />
 								{t('paidWith', {
-									method: tMethods(order.paymentMethod as MethodName),
+									method: isPaymentMethodName(order.paymentMethod)
+										? tMethods(order.paymentMethod)
+										: order.paymentMethod,
 								})}
 							</p>
 						)}

@@ -1,12 +1,14 @@
 import { useFormatter, useTranslations } from 'next-intl'
-import { Ban, ChevronRight } from 'lucide-react'
+import { Ban, ChevronRight, Trash2 } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { formatOrderNumber } from '@/lib/utils'
+import { deleteOrder } from '@/lib/actions/order.actions'
 import ProductPrice from '@/components/shared/product/product-price'
 import { StatusPill } from '@/components/shared/order/order-parts'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import DeleteOrderButton from '@/components/admin/delete-order-button'
+import ConfirmActionButton from '@/components/admin/confirm-action-button'
 import {
 	Table,
 	TableBody,
@@ -42,6 +44,7 @@ const OrdersTable = ({
 	canDelete?: boolean
 }) => {
 	const t = useTranslations('Orders')
+	const tAdmin = useTranslations('AdminOrder')
 	const format = useFormatter()
 	const formatDate = (date: Date) => format.dateTime(date, { dateStyle: 'medium' })
 
@@ -75,11 +78,7 @@ const OrdersTable = ({
 						{orders.map((order) => (
 							<TableRow key={order.id}>
 								<TableCell className='font-medium tabular-nums'>
-									{/* A light underline: shows it's a link */}
-									<Link
-										href={`/order/${order.id}`}
-										className='underline decoration-muted-foreground/40 underline-offset-4 hover:decoration-current'
-									>
+									<Link href={`/order/${order.id}`} className='link-subtle'>
 										#{formatOrderNumber(order.id)}
 									</Link>
 								</TableCell>
@@ -97,10 +96,10 @@ const OrdersTable = ({
 								{order.cancelledAt ? (
 									// Cancelled: one label across Payment and Delivery
 									<TableCell colSpan={2}>
-										<span className='inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-destructive'>
-											<Ban className='size-3.5' />
+										<Badge variant='destructive'>
+											<Ban />
 											{t('cancelled')} · {formatDate(order.cancelledAt)}
-										</span>
+										</Badge>
 									</TableCell>
 								) : (
 									<>
@@ -137,7 +136,21 @@ const OrdersTable = ({
 								{canDelete && (
 									// Only cancelled orders can be deleted
 									<TableCell className='pr-0 text-right'>
-										{order.cancelledAt && <DeleteOrderButton orderId={order.id} />}
+										{order.cancelledAt && (
+											<ConfirmActionButton
+												action={deleteOrder.bind(null, order.id)}
+												errorNamespace='AdminOrder'
+												successMessage={tAdmin('deleted')}
+												label={tAdmin('delete')}
+												ariaLabel={tAdmin('deleteTitle', { number: formatOrderNumber(order.id) })}
+												title={tAdmin('deleteTitle', { number: formatOrderNumber(order.id) })}
+												description={tAdmin('deleteConfirm')}
+												confirmLabel={tAdmin('deleteYes')}
+												cancelLabel={tAdmin('back')}
+												icon={<Trash2 />}
+												variant='destructive'
+											/>
+										)}
 									</TableCell>
 								)}
 								<TableCell className='text-right'>

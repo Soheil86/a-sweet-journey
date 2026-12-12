@@ -2,8 +2,9 @@
 
 import { z } from 'zod'
 import { AuthError } from 'next-auth'
-import type { Messages } from 'next-intl'
-import { auth, signIn, signOut, updateSession } from '@/auth'
+import type { ActionResult, ErrorKeyOf } from '../action-result'
+import { signIn, signOut, updateSession } from '@/auth'
+import { getUserId } from '@/lib/session'
 import {
 	changePasswordSchema,
 	paymentMethodSchema,
@@ -15,7 +16,7 @@ import {
 import { ShippingAddress } from '@/types'
 import { toLocalPath } from '@/lib/utils'
 import { prisma } from '@/db/prisma'
-import { Prisma } from '@/lib/generated/prisma/client'
+import { isPrismaError } from '../db-helpers'
 import { compare, hash } from 'bcrypt-ts-edge'
 
 // What the sign-in form gets back. Messages are translation keys (SignIn.errors.*).
@@ -105,10 +106,7 @@ export async function signUpUser(
 		})
 	} catch (error) {
 		// P2002 = unique constraint failed, i.e. this email already has an account
-		if (
-			error instanceof Prisma.PrismaClientKnownRequestError &&
-			error.code === 'P2002'
-		) {
+		if (isPrismaError(error, 'uniqueViolation')) {
 			return { errors: { email: ['emailTaken'] }, values }
 		}
 		console.error('Sign up failed:', error)
@@ -126,24 +124,12 @@ export async function signUpUser(
 	return {}
 }
 
-// Get user by the ID
-export async function getUserById(userId: string) {
-	const user = await prisma.user.findFirst({
-		where: { id: userId },
-	})
-	if (!user) throw new Error('User not found')
-	return user
-}
-
 // Save the signed-in user's shipping address.
 // On failure, message is a translation key (ShippingAddress.errors.*).
 export async function updateUserAddress(
 	data: ShippingAddress,
-): Promise<
-	{ success: true } | { success: false; message: keyof Messages['ShippingAddress']['errors'] }
-> {
-	const session = await auth()
-	const userId = session?.user?.id
+): Promise<ActionResult<ErrorKeyOf<'ShippingAddress'>>> {
+	const userId = await getUserId()
 	if (!userId) return { success: false, message: 'notSignedIn' }
 
 	const parsed = shippingAddressSchema.safeParse(data)
@@ -162,11 +148,8 @@ export async function updateUserAddress(
 // On failure, message is a translation key (PaymentMethod.errors.*).
 export async function updateUserPaymentMethod(
 	data: z.infer<typeof paymentMethodSchema>,
-): Promise<
-	{ success: true } | { success: false; message: keyof Messages['PaymentMethod']['errors'] }
-> {
-	const session = await auth()
-	const userId = session?.user?.id
+): Promise<ActionResult<ErrorKeyOf<'PaymentMethod'>>> {
+	const userId = await getUserId()
 	if (!userId) return { success: false, message: 'notSignedIn' }
 
 	const parsed = paymentMethodSchema.safeParse(data)
@@ -188,20 +171,17 @@ export async function updateUserPaymentMethod(
 // Profile page
 // ---------------------------------------------------------------------------
 
-type AccountError = keyof Messages['Account']['errors']
+type AccountError = ErrorKeyOf<'Account'>
 
 // On failure, message is a translation key (Account.errors.*). field, if set,
 // is the form field the error belongs to (shown under it instead of in a toast).
-export type AccountActionResult =
-	| { success: true }
-	| { success: false; message: AccountError; field?: 'currentPassword' }
+export type AccountActionResult = ActionResult<AccountError, object, { field?: 'currentPassword' }>
 
 // Change the signed-in user's name
 export async function updateProfile(
 	data: z.infer<typeof updateProfileSchema>,
 ): Promise<AccountActionResult> {
-	const session = await auth()
-	const userId = session?.user?.id
+	const userId = await getUserId()
 	if (!userId) return { success: false, message: 'notSignedIn' }
 
 	const parsed = updateProfileSchema.safeParse(data)
@@ -224,8 +204,7 @@ export async function updateProfile(
 export async function changePassword(
 	data: z.infer<typeof changePasswordSchema>,
 ): Promise<AccountActionResult> {
-	const session = await auth()
-	const userId = session?.user?.id
+	const userId = await getUserId()
 	if (!userId) return { success: false, message: 'notSignedIn' }
 
 	const parsed = changePasswordSchema.safeParse(data)
