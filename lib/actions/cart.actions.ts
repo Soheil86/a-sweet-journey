@@ -22,7 +22,7 @@ export type CartActionResult = ActionResult<
 
 export async function addItemToCart(data: CartItem): Promise<CartActionResult> {
 	try {
-		// Check for cart cookie (set by middleware.ts)
+		// Check for cart cookie (set by proxy.ts)
 		const sessionCartId = (await cookies()).get('sessionCartId')?.value
 		if (!sessionCartId) return { success: false, message: 'noSession' }
 

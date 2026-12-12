@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 import {
 	DropdownMenu,
 	DropdownMenuCheckboxItem,
@@ -14,13 +14,15 @@ import { SunIcon, MoonIcon, SunMoon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslations } from 'next-intl'
 
+const subscribeToNothing = () => () => {}
+const isBrowser = () => true
+const isServer = () => false
+
 const ModeToggle = () => {
 	const t = useTranslations('ModeToggle')
 	const { theme, setTheme } = useTheme()
-	const [mounted, setMounted] = useState(false)
-
-	// The theme is only known in the browser, so wait until mounted
-	useEffect(() => setMounted(true), [])
+	// The theme is only known in the browser: false on the server and during hydration, then true
+	const mounted = useSyncExternalStore(subscribeToNothing, isBrowser, isServer)
 
 	// Until then, an invisible button of the same size, so the header doesn't jump
 	if (!mounted) {

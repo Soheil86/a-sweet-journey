@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { uploadPresigned } from '@vercel/blob/client'
@@ -33,7 +33,9 @@ const ImagesInput = ({
 	const inputId = useId()
 	// The latest list, also inside uploads that finish one after another
 	const valueRef = useRef(value)
-	valueRef.current = value
+	useEffect(() => {
+		valueRef.current = value
+	}, [value])
 	const setImages = (images: string[]) => {
 		valueRef.current = images
 		onChange(images)

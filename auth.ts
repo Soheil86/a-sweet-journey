@@ -126,8 +126,8 @@ export const config = {
 
 			return session
 		},
-		// Runs in middleware.ts for every page. Return false to send the user to sign-in.
-		// The sessionCartId cookie is set in middleware.ts, not here: returning a
+		// Runs in proxy.ts for every page. Return false to send the user to sign-in.
+		// The sessionCartId cookie is set in proxy.ts, not here: returning a
 		// response from this callback would skip next-intl.
 		authorized() {
 			return true

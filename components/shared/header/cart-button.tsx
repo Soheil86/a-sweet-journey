@@ -12,7 +12,7 @@ const CartButton = async () => {
 	const t = await getTranslations('Header')
 
 	// On a visitor's very first request the cart cookie doesn't exist yet
-	// (the middleware only just created it), and getMyCart throws: no cart yet.
+	// (proxy.ts only just created it), and getMyCart throws: no cart yet.
 	const cart = await getMyCart().catch(() => undefined)
 	const count = cart?.items.reduce((sum, item) => sum + item.qty, 0) ?? 0
 

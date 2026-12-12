@@ -22,9 +22,8 @@ export default auth((req) => {
 	return response
 })
 
+// proxy.ts always runs on Node.js, which auth.ts needs: it imports Prisma
 export const config = {
 	// Skip API routes, Next.js internals and any file with an extension (images, favicon, ...)
 	matcher: '/((?!api|trpc|_next|_vercel|.*\\..*).*)',
-	// Run on Node.js instead of Edge: auth.ts imports Prisma, which needs Node modules like node:path
-	runtime: 'nodejs',
 }

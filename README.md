@@ -6,7 +6,7 @@ manage products (with photo upload), orders and users.
 
 ## Tech
 
-- **Next.js 15** (App Router, server actions) with **React 19** and TypeScript
+- **Next.js 16** (App Router, server actions) with **React 19** and TypeScript
 - **next-intl** for German and English (`messages/de.json`, `messages/en.json`)
 - **Prisma 7** on a **Neon** Postgres database
 - **Auth.js v5** (email + password, sessions in a signed cookie)
