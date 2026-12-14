@@ -222,7 +222,23 @@
 		"pending": "Pending",
 		"paidWith": "Paid with {method}. Thank you!",
 		"cancelledAt": "This order was cancelled on {date}.",
-		"cancelledHelp": "Questions? Contact us on Instagram."
+		"cancelledHelp": "Questions? Contact us on Instagram.",
+		"waiting": {
+			"payment": "Waiting for payment",
+			"onDelivery": "On delivery",
+			"preparing": "In preparation"
+		},
+		"next": {
+			"payHeading": "One step left: pay for your order",
+			"payText": "Pay with PayPal to confirm your order. We start preparing it as soon as your payment has arrived.",
+			"thanks": "Thank you, {name}!",
+			"paid": "Your payment was received. We're now preparing your order and will deliver it to {city}.",
+			"cash": "Your order is confirmed. We're preparing it and will deliver it to {city}. You pay in cash on delivery.",
+			"payLater": "Your order is confirmed. We'll start preparing it as soon as your payment has arrived.",
+			"emailSent": "We've sent you a confirmation by email.",
+			"continueShopping": "Continue shopping",
+			"myOrders": "My orders"
+		}
 	},
 	"Payment": {
 		"paid": "Thank you! Your order has been paid.",

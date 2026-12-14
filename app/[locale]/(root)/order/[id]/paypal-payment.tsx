@@ -60,7 +60,7 @@ const PayPalPayment = ({
 	}
 
 	return (
-		<div className='mt-4 flex flex-col gap-2'>
+		<div className='flex flex-col gap-2'>
 			{/* currency must match the orders we create (PayPal's default is USD) */}
 			<PayPalScriptProvider options={{ clientId: paypalClientId, currency: CURRENCY }}>
 				<PayPalStatus />

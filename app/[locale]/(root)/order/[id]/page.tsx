@@ -56,6 +56,7 @@ const OrderDetailsPage = async ({ params }: Props) => {
 		<OrderDetailsTable
 			order={order}
 			paypalClientId={canPayWithPayPal ? paypalClientId : undefined}
+			isOwner={order.userId === sessionUser.id}
 			canMarkPaid={canMarkPaid}
 			canCancel={canCancel}
 			canDelete={canDelete}

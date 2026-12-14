@@ -51,7 +51,7 @@ const PlaceOrderPage = async () => {
 		<>
 			<CheckoutSteps current={3} />
 			<h1 className='h2-bold mb-6'>{t('title')}</h1>
-			<div className='grid gap-6 md:grid-cols-3'>
+			<div className='grid grid-cols-1 gap-6 md:grid-cols-3'>
 				<div className='flex flex-col gap-6 md:col-span-2'>
 					<Card>
 						<CardHeader>

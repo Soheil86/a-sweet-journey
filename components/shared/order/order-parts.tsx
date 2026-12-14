@@ -117,7 +117,8 @@ export const ItemLink = ({ item }: { item: { slug: string; image: string; name: 
 			height={56}
 			className='size-14 shrink-0 rounded-md border object-cover'
 		/>
-		<span>{item.name}</span>
+		{/* Table cells don't wrap: long names may, so the price column stays visible on phones */}
+		<span className='whitespace-normal'>{item.name}</span>
 	</Link>
 )
 

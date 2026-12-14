@@ -101,7 +101,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
 					</Link>
 				</div>
 			) : (
-				<div className='grid gap-6 md:grid-cols-4'>
+				<div className='grid grid-cols-1 gap-6 md:grid-cols-4'>
 					{/* The items in a card, like on the place order and order pages */}
 					<Card className='md:col-span-3 md:self-start'>
 						<CardHeader>

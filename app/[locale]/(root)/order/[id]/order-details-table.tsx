@@ -13,18 +13,18 @@ import CopyButton from '@/components/shared/copy-button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import PayPalPayment from './paypal-payment'
 import AdminOrderActions from './admin-order-actions'
+import OrderNextSteps from './order-next-steps'
 
-type Step = { label: string; doneAt: Date | null }
+// pendingLabel: what a waiting step shows instead of a date ("In preparation")
+type Step = { label: string; doneAt: Date | null; pendingLabel: string }
 
 // Placed → Paid → Delivered, so the whole status can be read at a glance.
-// Done steps are green with their date; waiting steps are amber ("Pending").
+// Done steps are green with their date; waiting steps are amber, with what's happening.
 const OrderStatusTimeline = ({
 	steps,
-	pendingLabel,
 	formatDate,
 }: {
 	steps: Step[]
-	pendingLabel: string
 	formatDate: (date: Date) => string
 }) => (
 	<ol className='grid grid-cols-3'>
@@ -60,7 +60,7 @@ const OrderStatusTimeline = ({
 								done ? 'text-muted-foreground' : 'text-warning',
 							)}
 						>
-							{step.doneAt ? formatDate(step.doneAt) : pendingLabel}
+							{step.doneAt ? formatDate(step.doneAt) : step.pendingLabel}
 						</span>
 					</div>
 				</li>
@@ -73,15 +73,19 @@ const OrderStatusTimeline = ({
 // paypalClientId is only set when the viewer can pay this order with PayPal
 // (the page decides: own order, not paid yet, paid with PayPal).
 // canMarkPaid / canCancel / canDelete show the admin-only buttons (the page decides).
+// isOwner: the viewer placed this order (admins can open other people's orders,
+// but the thank you and "what happens next" box is for the customer).
 const OrderDetailsTable = ({
 	order,
 	paypalClientId,
+	isOwner = false,
 	canMarkPaid = false,
 	canCancel = false,
 	canDelete = false,
 }: {
 	order: Order
 	paypalClientId?: string
+	isOwner?: boolean
 	canMarkPaid?: boolean
 	canCancel?: boolean
 	canDelete?: boolean
@@ -96,6 +100,20 @@ const OrderDetailsTable = ({
 
 	const orderNumber = formatOrderNumber(order.id)
 
+	// Still on its way: the customer sees what happens next
+	const isOpen = !order.cancelledAt && !order.isDelivered
+	const isCash = order.paymentMethod === 'CashOnDelivery'
+	// Accounts made without a name get "NO_NAME" (schema default)
+	const name =
+		order.user.name && order.user.name !== 'NO_NAME'
+			? order.user.name
+			: order.shippingAddress.fullName
+
+	// What a waiting step says: an unpaid PayPal order waits for its payment
+	// (and nothing is prepared yet); paid and cash orders are being prepared
+	const paidPending = isCash ? t('waiting.onDelivery') : t('waiting.payment')
+	const deliveredPending = order.isPaid || isCash ? t('waiting.preparing') : t('pending')
+
 	return (
 		<div className='flex flex-col gap-6'>
 			<div className='flex flex-col gap-1'>
@@ -107,6 +125,17 @@ const OrderDetailsTable = ({
 					{t('placedAt', { date: formatDate(order.createdAt) })}
 				</p>
 			</div>
+
+			{isOwner && isOpen && (
+				<OrderNextSteps
+					name={name}
+					city={order.shippingAddress.city}
+					paymentMethod={order.paymentMethod}
+					isPaid={order.isPaid}
+				>
+					{paypalClientId && <PayPalPayment orderId={order.id} paypalClientId={paypalClientId} />}
+				</OrderNextSteps>
+			)}
 
 			{/* Cancelled: a clear notice instead of the Placed → Paid → Delivered steps */}
 			{order.cancelledAt ? (
@@ -127,21 +156,25 @@ const OrderDetailsTable = ({
 					<CardContent>
 						<OrderStatusTimeline
 							steps={[
-								{ label: t('steps.placed'), doneAt: order.createdAt },
-								{ label: t('steps.paid'), doneAt: order.isPaid ? order.paidAt : null },
+								{ label: t('steps.placed'), doneAt: order.createdAt, pendingLabel: '' },
+								{
+									label: t('steps.paid'),
+									doneAt: order.isPaid ? order.paidAt : null,
+									pendingLabel: paidPending,
+								},
 								{
 									label: t('steps.delivered'),
 									doneAt: order.isDelivered ? order.deliveredAt : null,
+									pendingLabel: deliveredPending,
 								},
 							]}
-							pendingLabel={t('pending')}
 							formatDate={formatDate}
 						/>
 					</CardContent>
 				</Card>
 			)}
 
-			<div className='grid gap-6 md:grid-cols-3'>
+			<div className='grid grid-cols-1 gap-6 md:grid-cols-3'>
 				<div className='flex flex-col gap-6 md:col-span-2'>
 					<Card>
 						<CardHeader>
@@ -184,7 +217,6 @@ const OrderDetailsTable = ({
 								})}
 							</p>
 						)}
-						{paypalClientId && <PayPalPayment orderId={order.id} paypalClientId={paypalClientId} />}
 						<AdminOrderActions
 							orderId={order.id}
 							totalPrice={order.totalPrice}
