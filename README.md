@@ -4,6 +4,20 @@ The online shop for Arezoo's cakes and pastries, in German and English.
 Customers browse, fill a cart and pay with PayPal or cash on delivery; admins
 manage products (with photo upload), orders and users.
 
+**Live:** [asweetjourney.de](https://asweetjourney.de)
+
+![Product page](docs/screenshots/product.jpg)
+
+| After paying: what happens next                         | On a phone, in German                                       |
+| ------------------------------------------------------- | ----------------------------------------------------------- |
+| ![Order page after payment](docs/screenshots/order.png) | ![Order page on a phone](docs/screenshots/order-mobile.png) |
+
+| The order email (React Email + Resend)                        | Admin dashboard                                          |
+| ------------------------------------------------------------- | -------------------------------------------------------- |
+| ![Order confirmation email](docs/screenshots/order-email.png) | ![Admin dashboard](docs/screenshots/admin-dashboard.png) |
+
+<sub>Screenshots use a sample customer (Lena Schmidt, Hamburg).</sub>
+
 ## Tech
 
 - **Next.js 16** (App Router, server actions) with **React 19** and TypeScript
