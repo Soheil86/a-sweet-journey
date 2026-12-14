@@ -2,6 +2,8 @@
 
 import { z } from 'zod'
 import { revalidatePath } from 'next/cache'
+import { after } from 'next/server'
+import { getLocale } from 'next-intl/server'
 import type { ActionResult, ErrorKeyOf } from '../action-result'
 import { prisma } from '@/db/prisma'
 import { getMyCart } from './cart.actions'
@@ -20,6 +22,7 @@ import type { PaymentResult } from '@/types'
 import type { Prisma } from '@/lib/generated/prisma/client'
 import { getAdminId } from '@/lib/auth-guard'
 import { getSignedInUser, getUserId } from '@/lib/session'
+import { sendOrderEmail } from '@/lib/order-emails'
 
 type PlaceOrderError = ErrorKeyOf<'PlaceOrder'>
 
@@ -75,6 +78,9 @@ export async function createOrder(): Promise<CreateOrderResult> {
 		return { success: false, message: 'unknown' }
 	}
 
+	// The language of the page the order was placed from: its emails use it
+	const locale = await getLocale()
+
 	try {
 		// All or nothing: the cart is emptied and the order is saved together
 		const created = await prisma.$transaction(async (tx) => {
@@ -99,11 +105,13 @@ export async function createOrder(): Promise<CreateOrderResult> {
 
 			// The order and all its items in one query
 			return tx.order.create({
-				data: { ...order.data, orderItems: { create: items.data } },
+				data: { ...order.data, locale, orderItems: { create: items.data } },
 				select: { id: true },
 			})
 		})
 
+		// Emails go out after the response, so the customer doesn't wait for them
+		after(() => sendOrderEmail(created.id, 'placed'))
 		return { success: true, orderId: created.id }
 	} catch (error) {
 		if (error instanceof CartChangedError) {
@@ -349,6 +357,8 @@ export async function approvePayPalOrder(
 		return { success: false, message: 'unknown' }
 	}
 
+	after(() => sendOrderEmail(order.id, 'paid'))
+
 	// The order page lives under /en/... and /de/..., so revalidate the route pattern
 	revalidatePath('/[locale]/order/[id]', 'page')
 	return { success: true }
@@ -393,6 +403,8 @@ export async function markCashOrderPaid(orderId: string): Promise<AdminOrderActi
 		console.error('Marking the order as paid failed:', { orderId, error })
 		return { success: false, message: 'unknown' }
 	}
+
+	after(() => sendOrderEmail(order.id, 'paid'))
 
 	revalidatePath('/[locale]/order/[id]', 'page')
 	revalidatePath('/[locale]/admin/orders', 'page')
@@ -443,6 +455,8 @@ export async function cancelOrder(orderId: string): Promise<AdminOrderActionResu
 		console.error('Cancelling the order failed:', { orderId, error })
 		return { success: false, message: 'unknown' }
 	}
+
+	after(() => sendOrderEmail(order.id, 'cancelled'))
 
 	revalidatePath('/[locale]/order/[id]', 'page')
 	revalidatePath('/[locale]/admin/orders', 'page')

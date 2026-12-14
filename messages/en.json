@@ -507,5 +507,41 @@
 			"userHasOrders": "Customers with orders can’t be deleted: orders must be kept.",
 			"removeAdminFirst": "Remove the admin role first, then delete the account."
 		}
+	},
+	"Email": {
+		"greeting": "Hi {name},",
+		"placed": {
+			"subject": "Thank you for your order #{number}",
+			"heading": "Thank you for your order!",
+			"intro": "We've received your order and can't wait to bake it for you.",
+			"payPayPal": "Please pay with PayPal on your order page, so we can start preparing it.",
+			"payCash": "You pay in cash when your order is delivered.",
+			"payLater": "We'll let you know as soon as your payment has arrived."
+		},
+		"paid": {
+			"subject": "Payment received for order #{number}",
+			"heading": "Payment received",
+			"intro": "We've received your payment of {total}. We're now preparing your order.",
+			"introCash": "Thank you, we've received your payment of {total}. Enjoy your treats!"
+		},
+		"cancelled": {
+			"subject": "Your order #{number} was cancelled",
+			"heading": "Order cancelled",
+			"intro": "Your order has been cancelled.",
+			"help": "Questions? Write to us on <instagram>Instagram</instagram>."
+		},
+		"orderNumber": "Order #{number}",
+		"placedAt": "Placed on {date}",
+		"qty": "Qty: {qty}",
+		"subtotal": "Subtotal",
+		"shipping": "Shipping",
+		"free": "Free",
+		"total": "Total",
+		"vatIncluded": "incl. {rate} VAT",
+		"deliveryAddress": "Delivery address",
+		"payment": "Payment",
+		"viewOrder": "View order",
+		"payNow": "Pay now",
+		"footer": "You're receiving this email because you placed an order at {appName}."
 	}
 }

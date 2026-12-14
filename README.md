@@ -11,6 +11,7 @@ manage products (with photo upload), orders and users.
 - **Prisma 7** on a **Neon** Postgres database
 - **Auth.js v5** (email + password, sessions in a signed cookie)
 - **PayPal** for payments, **Vercel Blob** for product photos
+- **Resend** and **React Email** for order emails
 - **Tailwind CSS v4** and shadcn components (on Base UI)
 - **Jest** for tests; hosted on **Vercel**
 
@@ -44,6 +45,7 @@ npm run db:seed
 | `npm run lint`      | ESLint, then checks that both languages have the same texts     |
 | `npm run format`    | Formats all files with Prettier (`format:check` only checks)    |
 | `npm run db:seed`   | Sample data, see the warning above                              |
+| `npm run email:dev` | Previews the order emails at http://localhost:3001              |
 
 GitHub runs typecheck, lint, format check and tests on every push
 (`.github/workflows/ci.yml`).
@@ -56,6 +58,7 @@ app/[locale]/        Pages, by language (/de/..., /en/...)
   (auth)/            Sign in and sign up
   admin/             Admin area: overview, products, orders, users
 app/api/             Auth.js and the photo upload endpoint
+emails/              Order email templates (placed, paid, cancelled); npm run email:dev
 components/
   ui/                shadcn components (kept as generated)
   shared/            Shared by the shop pages (header, footer, order parts, ...)
@@ -66,6 +69,7 @@ lib/
   session.ts         getUserId / getSignedInUser (server-only)
   validators.ts      Zod schemas for forms and stored data
   pricing.ts         Prices: all include VAT (7%), free shipping from 100 €
+  order-emails.tsx   Sends the order emails through Resend, in the order's language
 messages/            The texts in English and German
 prisma/              Database schema and migrations
 tests/               Jest tests

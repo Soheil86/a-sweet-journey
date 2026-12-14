@@ -507,5 +507,41 @@
 			"userHasOrders": "Kunden mit Bestellungen können nicht gelöscht werden: Bestellungen müssen aufbewahrt werden.",
 			"removeAdminFirst": "Entferne zuerst die Admin-Rechte, dann kannst du das Konto löschen."
 		}
+	},
+	"Email": {
+		"greeting": "Hallo {name},",
+		"placed": {
+			"subject": "Danke für deine Bestellung #{number}",
+			"heading": "Danke für deine Bestellung!",
+			"intro": "Wir haben deine Bestellung erhalten und freuen uns schon darauf, sie für dich zu backen.",
+			"payPayPal": "Bitte bezahle sie auf deiner Bestellseite mit PayPal, damit wir mit der Zubereitung beginnen können.",
+			"payCash": "Du bezahlst bar bei der Lieferung.",
+			"payLater": "Wir melden uns, sobald deine Zahlung eingegangen ist."
+		},
+		"paid": {
+			"subject": "Zahlung für Bestellung #{number} erhalten",
+			"heading": "Zahlung erhalten",
+			"intro": "Wir haben deine Zahlung über {total} erhalten. Jetzt bereiten wir deine Bestellung vor.",
+			"introCash": "Danke, wir haben deine Zahlung über {total} erhalten. Lass es dir schmecken!"
+		},
+		"cancelled": {
+			"subject": "Deine Bestellung #{number} wurde storniert",
+			"heading": "Bestellung storniert",
+			"intro": "Deine Bestellung wurde storniert.",
+			"help": "Fragen? Schreib uns auf <instagram>Instagram</instagram>."
+		},
+		"orderNumber": "Bestellung #{number}",
+		"placedAt": "Bestellt am {date}",
+		"qty": "Menge: {qty}",
+		"subtotal": "Zwischensumme",
+		"shipping": "Versand",
+		"free": "Kostenlos",
+		"total": "Gesamt",
+		"vatIncluded": "inkl. {rate} MwSt.",
+		"deliveryAddress": "Lieferadresse",
+		"payment": "Zahlungsart",
+		"viewOrder": "Bestellung ansehen",
+		"payNow": "Jetzt bezahlen",
+		"footer": "Du bekommst diese E-Mail, weil du bei {appName} bestellt hast."
 	}
 }

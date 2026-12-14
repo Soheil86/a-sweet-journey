@@ -3,6 +3,10 @@
 import { beforeEach, describe, expect, jest, test } from '@jest/globals'
 
 jest.mock('next/cache', () => ({ revalidatePath: jest.fn() }))
+// Emails: after() runs its callback right away here, and nothing is really sent
+jest.mock('next/server', () => ({ after: jest.fn((callback: () => unknown) => callback()) }))
+jest.mock('next-intl/server', () => ({ getLocale: jest.fn(async () => 'de') }))
+jest.mock('@/lib/order-emails', () => ({ sendOrderEmail: jest.fn() }))
 jest.mock('@/lib/auth-guard', () => ({ getAdminId: jest.fn() }))
 jest.mock('@/lib/paypal', () => ({ paypal: {} }))
 jest.mock('@/lib/actions/cart.actions', () => ({ getMyCart: jest.fn() }))
@@ -23,6 +27,7 @@ import { prisma } from '@/db/prisma'
 import { getMyCart } from '@/lib/actions/cart.actions'
 import { getSignedInUser } from '@/lib/session'
 import { createOrder } from '@/lib/actions/order.actions'
+import { sendOrderEmail } from '@/lib/order-emails'
 import { type AnyMock, asMock } from './helpers'
 
 const cartMock = asMock(getMyCart)
@@ -85,6 +90,15 @@ describe('createOrder', () => {
 		})
 	})
 
+	test('remembers the language and emails the customer', async () => {
+		await createOrder()
+		// Its emails are sent in the language of the page it was placed from
+		expect(db.order.create).toHaveBeenCalledWith(
+			expect.objectContaining({ data: expect.objectContaining({ locale: 'de' }) }),
+		)
+		expect(sendOrderEmail).toHaveBeenCalledWith('order-1', 'placed')
+	})
+
 	test('not enough stock: no order, back to the cart', async () => {
 		// The cake has enough, the tarte (second item) not anymore
 		db.product.updateMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 })
@@ -95,6 +109,7 @@ describe('createOrder', () => {
 			redirectTo: '/cart',
 		})
 		expect(db.order.create).not.toHaveBeenCalled()
+		expect(sendOrderEmail).not.toHaveBeenCalled()
 	})
 
 	test('double-click: the second request changes no stock', async () => {
@@ -102,6 +117,7 @@ describe('createOrder', () => {
 		expect(await createOrder()).toEqual({ success: false, message: 'cartChanged' })
 		expect(db.product.updateMany).not.toHaveBeenCalled()
 		expect(db.order.create).not.toHaveBeenCalled()
+		expect(sendOrderEmail).not.toHaveBeenCalled()
 	})
 })
 

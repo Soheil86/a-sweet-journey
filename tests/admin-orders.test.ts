@@ -4,6 +4,10 @@ import { beforeEach, describe, expect, jest, test } from '@jest/globals'
 
 jest.mock('@/auth', () => ({ auth: jest.fn() }))
 jest.mock('next/cache', () => ({ revalidatePath: jest.fn() }))
+// Emails: after() runs its callback right away here, and nothing is really sent
+jest.mock('next/server', () => ({ after: jest.fn((callback: () => unknown) => callback()) }))
+jest.mock('next-intl/server', () => ({ getLocale: jest.fn(async () => 'de') }))
+jest.mock('@/lib/order-emails', () => ({ sendOrderEmail: jest.fn() }))
 jest.mock('@/lib/auth-guard', () => ({ getAdminId: jest.fn() }))
 jest.mock('@/lib/paypal', () => ({ paypal: {} }))
 jest.mock('@/lib/actions/cart.actions', () => ({}))

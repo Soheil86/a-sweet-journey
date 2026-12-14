@@ -122,6 +122,8 @@ model Order {
   deliveredAt     DateTime?   @db.Timestamp(6)
   // Set when an admin cancelled the order (its items went back into stock)
   cancelledAt     DateTime?   @db.Timestamp(6)
+  // The language the order was placed in ("de", "en"): its emails are sent in it
+  locale          String      @default("de")
   createdAt       DateTime    @default(now()) @db.Timestamp(6)
   updatedAt       DateTime    @updatedAt
   // Restrict: orders are business records, so a user with orders can't be deleted

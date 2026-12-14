@@ -5,6 +5,10 @@ import { beforeEach, describe, expect, jest, test } from '@jest/globals'
 // jest.mock calls are moved to the top of the file by Jest, before the imports
 jest.mock('@/auth', () => ({ auth: jest.fn() }))
 jest.mock('next/cache', () => ({ revalidatePath: jest.fn() }))
+// Emails: after() runs its callback right away here, and nothing is really sent
+jest.mock('next/server', () => ({ after: jest.fn((callback: () => unknown) => callback()) }))
+jest.mock('next-intl/server', () => ({ getLocale: jest.fn(async () => 'de') }))
+jest.mock('@/lib/order-emails', () => ({ sendOrderEmail: jest.fn() }))
 jest.mock('@/lib/auth-guard', () => ({ getAdminId: jest.fn() }))
 jest.mock('@/lib/paypal', () => ({
 	paypal: { createOrder: jest.fn(), capturePayment: jest.fn() },
@@ -38,6 +42,7 @@ import {
 	deleteOrder,
 	markCashOrderPaid,
 } from '@/lib/actions/order.actions'
+import { sendOrderEmail } from '@/lib/order-emails'
 import { type AnyMock, asMock } from './helpers'
 
 // Typed handles to the fakes (the real types are too strict for fakes)
@@ -168,6 +173,7 @@ describe('approvePayPalOrder', () => {
 		})
 		// Stock was taken when the order was placed: paying must not take it again
 		expect(db.product.update).not.toHaveBeenCalled()
+		expect(sendOrderEmail).toHaveBeenCalledWith(ORDER_ID, 'paid')
 	})
 
 	test('refuses a PayPal id that does not belong to this order', async () => {
@@ -185,6 +191,7 @@ describe('approvePayPalOrder', () => {
 			message: 'paymentFailed',
 		})
 		expect(db.order.updateMany).not.toHaveBeenCalled()
+		expect(sendOrderEmail).not.toHaveBeenCalled()
 	})
 
 	test('does not mark paid when PayPal captured another currency', async () => {
@@ -255,11 +262,13 @@ describe('markCashOrderPaid (admin)', () => {
 		})
 		// Stock was taken when the order was placed: paying must not take it again
 		expect(db.product.update).not.toHaveBeenCalled()
+		expect(sendOrderEmail).toHaveBeenCalledWith(ORDER_ID, 'paid')
 	})
 
 	test('two admins at once: only the first one wins', async () => {
 		db.order.updateMany.mockResolvedValue({ count: 0 })
 		expect(await markCashOrderPaid(ORDER_ID)).toEqual({ success: false, message: 'alreadyPaid' })
+		expect(sendOrderEmail).not.toHaveBeenCalled()
 	})
 })
 
@@ -331,12 +340,14 @@ describe('cancelOrder (admin)', () => {
 			where: { id: 'product-1' },
 			data: { stock: { increment: 2 } },
 		})
+		expect(sendOrderEmail).toHaveBeenCalledWith(ORDER_ID, 'cancelled')
 	})
 
 	test('changed at the same moment (paid or cancelled): stock is not put back', async () => {
 		db.order.updateMany.mockResolvedValue({ count: 0 })
 		expect(await cancelOrder(ORDER_ID)).toEqual({ success: false, message: 'orderChanged' })
 		expect(db.product.updateMany).not.toHaveBeenCalled()
+		expect(sendOrderEmail).not.toHaveBeenCalled()
 	})
 })
 
