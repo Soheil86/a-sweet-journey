@@ -6,13 +6,16 @@ import { beforeEach, describe, expect, jest, test } from '@jest/globals'
 
 const send = jest.fn<(...args: unknown[]) => Promise<unknown>>()
 jest.mock('resend', () => ({ Resend: jest.fn(() => ({ emails: { send } })) }))
-jest.mock('@/db/prisma', () => ({ prisma: { order: { findUnique: jest.fn() } } }))
+jest.mock('@/db/prisma', () => ({
+	prisma: { order: { findUnique: jest.fn() }, user: { findMany: jest.fn() } },
+}))
 
 import { prisma } from '@/db/prisma'
 import { sendOrderEmail } from '@/lib/order-emails'
 import { type AnyMock } from './helpers'
 
 const findOrder = prisma.order.findUnique as unknown as AnyMock
+const findAdmins = prisma.user.findMany as unknown as AnyMock
 const ORDER_ID = '7c9e6679-7425-40de-944b-e07fc1f90ae7'
 
 // Stands in for Prisma's Decimal
@@ -45,7 +48,11 @@ function fakeOrder(overrides: Record<string, unknown> = {}) {
 }
 
 // The options and request options of the one send() call
-const sent = () => send.mock.calls[0] as [Record<string, string>, { idempotencyKey: string }]
+const sent = () =>
+	send.mock.calls[0] as [
+		Record<'to' | 'subject' | 'html' | 'text' | 'replyTo', string>,
+		{ idempotencyKey: string },
+	]
 
 beforeEach(() => {
 	process.env.RESEND_API_KEY = 're_test'
@@ -152,4 +159,67 @@ describe('sendOrderEmail', () => {
 		await sendOrderEmail(ORDER_ID, 'paid')
 		expect(send).not.toHaveBeenCalled()
 	})
+})
+
+describe('newOrder: tells the admins there is something to bake', () => {
+	beforeEach(() => {
+		findAdmins.mockResolvedValue([
+			{ id: 'a1', email: 'arezoo@example.com' },
+			{ id: 'a2', email: 'second@example.com' },
+		])
+	})
+
+	test('goes to every admin in the default language, and "Reply" goes to the customer', async () => {
+		// The customer ordered in German: that doesn't change the admins' email
+		findOrder.mockResolvedValue(fakeOrder({ isPaid: true, locale: 'de' }))
+		await sendOrderEmail(ORDER_ID, 'newOrder')
+
+		expect(findAdmins).toHaveBeenCalledWith(
+			expect.objectContaining({ where: { roles: { has: 'ADMIN' } } }),
+		)
+		const [email, options] = sent()
+		// One email each, so admins don't see each other's address
+		expect(send.mock.calls.map(([mail]) => (mail as { to: string }).to)).toEqual([
+			'arezoo@example.com',
+			'second@example.com',
+		])
+		expect(email.replyTo).toBe('lena@example.com')
+		expect(email.subject).toBe('New order #C1F90AE7')
+		expect(email.html).toContain('You can start baking')
+		expect(email.html).toContain(`/en/order/${ORDER_ID}`)
+		expect(email.text).toContain('Lindenstraße 12')
+		// The customer's greeting and footer don't belong here
+		expect(email.html).not.toContain('Hi Lena')
+		expect(email.html).not.toContain('you placed an order')
+		expect(options.idempotencyKey).toBe(`order-newOrder/${ORDER_ID}/a1`)
+	})
+
+	test('cash on delivery: says the customer pays at the door', async () => {
+		findOrder.mockResolvedValue(fakeOrder({ paymentMethod: 'CashOnDelivery' }))
+		await sendOrderEmail(ORDER_ID, 'newOrder')
+		expect(sent()[0].html).toContain('in cash on delivery')
+	})
+
+	test.each([
+		['refused', () => send.mockResolvedValueOnce({ data: null, error: { message: 'bad' } })],
+		['failing', () => send.mockRejectedValueOnce(new Error('network down'))],
+	])('one address %s: the other admins still get theirs', async (_name, breakFirst) => {
+		const logged = jest.spyOn(console, 'error').mockImplementation(() => {})
+		breakFirst()
+		await sendOrderEmail(ORDER_ID, 'newOrder')
+		expect(send).toHaveBeenCalledTimes(2)
+		expect(logged).toHaveBeenCalledTimes(1)
+	})
+
+	test('without an admin account nothing is sent', async () => {
+		jest.spyOn(console, 'warn').mockImplementation(() => {})
+		findAdmins.mockResolvedValue([])
+		await sendOrderEmail(ORDER_ID, 'newOrder')
+		expect(send).not.toHaveBeenCalled()
+	})
+})
+
+test('customer emails have no reply address of their own', async () => {
+	await sendOrderEmail(ORDER_ID, 'placed')
+	expect(sent()[0].replyTo).toBeUndefined()
 })

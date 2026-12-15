@@ -1,6 +1,6 @@
-// The layout shared by the order emails (placed, paid, cancelled): greeting, a
-// short message, a button to the order page, the items and prices, the address
-// and payment method. The three templates in emails/ only choose the `kind`.
+// The layout shared by the order emails (placed, paid, cancelled for the customer,
+// newOrder for the shop's admins): greeting, a short message, a button to the order page, the items and prices, the address
+// and payment method. The templates in emails/ only choose the `kind`.
 // This folder starts with "_", so the React Email preview doesn't list it as an email.
 import {
 	Body,
@@ -34,7 +34,7 @@ import {
 } from '../../lib/constants'
 import { formatOrderNumber } from '../../lib/utils'
 
-export type OrderEmailKind = 'placed' | 'paid' | 'cancelled'
+export type OrderEmailKind = 'placed' | 'paid' | 'cancelled' | 'newOrder'
 
 // What the emails show of an order (prices as numbers)
 export type OrderEmailOrder = {
@@ -54,7 +54,7 @@ export type OrderEmailOrder = {
 		country: string
 	}
 	orderItems: { productId: string; name: string; qty: number; price: number; image: string }[]
-	user: { name: string }
+	user: { name: string; email: string }
 }
 
 export type OrderEmailProps = { order: OrderEmailOrder; locale: Locale }
@@ -117,13 +117,22 @@ export default function OrderEmail({
 	// Accounts made without a name get "NO_NAME" (schema default): greet them by
 	// the name on the delivery address instead
 	const name = order.user.name && order.user.name !== 'NO_NAME' ? order.user.name : address.fullName
+	// newOrder goes to the admins: what to do now, instead of a greeting
+	const forAdmin = kind === 'newOrder'
+	const adminIntro = order.isPaid ? 'newOrder.introPaid' : 'newOrder.introCash'
+	const total = money(order.totalPrice)
 	// Cash is paid to the driver, so the order has already arrived by then
 	const paidIntro = method === 'CashOnDelivery' ? 'paid.introCash' : 'paid.intro'
 
 	return (
 		<Html lang={locale}>
 			<Head />
-			<Preview>{t(`${kind}.subject`, { number })}</Preview>
+			{/* The line after the subject in the inbox: admins see there what to bake */}
+			<Preview>
+				{forAdmin
+					? order.orderItems.map((item) => `${item.qty} × ${item.name}`).join(', ')
+					: t(`${kind}.subject`, { number })}
+			</Preview>
 			<Body style={{ backgroundColor: colors.background, color: colors.text, ...font }}>
 				<Container style={{ maxWidth: 560, padding: '32px 20px' }}>
 					<Img
@@ -138,12 +147,15 @@ export default function OrderEmail({
 						<Heading as='h1' style={{ fontSize: 24, margin: '0 0 16px', ...serif }}>
 							{t(`${kind}.heading`)}
 						</Heading>
-						<Text style={paragraph}>{t('greeting', { name })}</Text>
+						{!forAdmin && <Text style={paragraph}>{t('greeting', { name })}</Text>}
 						<Text style={paragraph}>
-							{kind === 'paid'
-								? t(paidIntro, { total: money(order.totalPrice) })
-								: t(`${kind}.intro`)}
+							{kind === 'newOrder'
+								? t(adminIntro, { total })
+								: kind === 'paid'
+									? t(paidIntro, { total })
+									: t(`${kind}.intro`)}
 						</Text>
+						{forAdmin && <Text style={paragraph}>{t('newOrder.delivered')}</Text>}
 						{paymentNote && <Text style={paragraph}>{paymentNote}</Text>}
 						{kind === 'cancelled' && (
 							<Text style={paragraph}>
@@ -197,7 +209,7 @@ export default function OrderEmail({
 							label={t('shipping')}
 							value={order.shippingPrice === 0 ? t('free') : money(order.shippingPrice)}
 						/>
-						<PriceRow label={t('total')} value={money(order.totalPrice)} bold />
+						<PriceRow label={t('total')} value={total} bold />
 						<PriceRow
 							label={t('vatIncluded', { rate: format.number(TAX_RATE, { style: 'percent' }) })}
 							value={money(order.taxPrice)}
@@ -218,6 +230,13 @@ export default function OrderEmail({
 									<br />
 									{address.country}
 								</Text>
+								{forAdmin && (
+									<Text style={{ ...small, margin: '8px 0 0' }}>
+										<Link href={`mailto:${order.user.email}`} style={{ color: colors.primary }}>
+											{order.user.email}
+										</Link>
+									</Text>
+								)}
 							</Column>
 							<Column style={{ verticalAlign: 'top' }}>
 								<Text style={label}>{t('payment')}</Text>
@@ -229,7 +248,7 @@ export default function OrderEmail({
 					</Section>
 
 					<Text style={{ ...small, textAlign: 'center', marginTop: 24 }}>
-						{t('footer', { appName: APP_NAME })}
+						{t(forAdmin ? 'newOrder.footer' : 'footer', { appName: APP_NAME })}
 						<br />
 						<Link href={INSTAGRAM_URL} style={{ color: colors.muted }}>
 							{INSTAGRAM_HANDLE}

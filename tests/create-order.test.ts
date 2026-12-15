@@ -99,6 +99,21 @@ describe('createOrder', () => {
 		expect(sendOrderEmail).toHaveBeenCalledWith('order-1', 'placed')
 	})
 
+	test.each(['PayPal', 'Stripe'])(
+		'%s: the admins are not told yet, because it is not paid',
+		async (paymentMethod) => {
+			userMock.mockResolvedValue({ ...(await getSignedInUser()), paymentMethod })
+			expect(await createOrder()).toMatchObject({ success: true })
+			expect(sendOrderEmail).not.toHaveBeenCalledWith('order-1', 'newOrder')
+		},
+	)
+
+	test('cash on delivery: the admins are told right away', async () => {
+		userMock.mockResolvedValue({ ...(await getSignedInUser()), paymentMethod: 'CashOnDelivery' })
+		await createOrder()
+		expect(sendOrderEmail).toHaveBeenCalledWith('order-1', 'newOrder')
+	})
+
 	test('not enough stock: no order, back to the cart', async () => {
 		// The cake has enough, the tarte (second item) not anymore
 		db.product.updateMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 })

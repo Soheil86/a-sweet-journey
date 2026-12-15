@@ -588,6 +588,14 @@
 			"intro": "Your order has been cancelled.",
 			"help": "Questions? Write to us on <instagram>Instagram</instagram>."
 		},
+		"newOrder": {
+			"subject": "New order #{number}",
+			"heading": "New order: time to bake!",
+			"introPaid": "The customer has paid {total}. You can start baking.",
+			"introCash": "The customer pays {total} in cash on delivery. You can start baking.",
+			"delivered": "Once the customer has their order, open it and click “Mark as delivered”.",
+			"footer": "You’re receiving this email because you are an admin of {appName}."
+		},
 		"orderNumber": "Order #{number}",
 		"placedAt": "Placed on {date}",
 		"qty": "Qty: {qty}",

@@ -175,6 +175,8 @@ describe('approvePayPalOrder', () => {
 		// Stock was taken when the order was placed: paying must not take it again
 		expect(db.product.update).not.toHaveBeenCalled()
 		expect(sendOrderEmail).toHaveBeenCalledWith(ORDER_ID, 'paid')
+		// Paid: now the admins are told to start baking
+		expect(sendOrderEmail).toHaveBeenCalledWith(ORDER_ID, 'newOrder')
 	})
 
 	test('refuses a PayPal id that does not belong to this order', async () => {

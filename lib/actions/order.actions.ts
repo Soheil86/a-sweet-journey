@@ -112,6 +112,11 @@ export async function createOrder(): Promise<CreateOrderResult> {
 
 		// Emails go out after the response, so the customer doesn't wait for them
 		after(() => sendOrderEmail(created.id, 'placed'))
+		// Tell the admins there is something to bake. Only cash orders: online payments do
+		// it once they are paid (see approvePayPalOrder), because some never are.
+		if (order.data.paymentMethod === 'CashOnDelivery') {
+			after(() => sendOrderEmail(created.id, 'newOrder'))
+		}
 		return { success: true, orderId: created.id }
 	} catch (error) {
 		if (error instanceof CartChangedError) {
@@ -363,6 +368,8 @@ export async function approvePayPalOrder(
 	}
 
 	after(() => sendOrderEmail(order.id, 'paid'))
+	// Now the admins can start baking
+	after(() => sendOrderEmail(order.id, 'newOrder'))
 
 	// The order page lives under /en/... and /de/..., so revalidate the route pattern
 	revalidatePath('/[locale]/order/[id]', 'page')

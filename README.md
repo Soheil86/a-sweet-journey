@@ -73,7 +73,7 @@ app/[locale]/        Pages, by language (/de/..., /en/...)
   (auth)/            Sign in and sign up
   admin/             Admin area: overview, products, orders, users
 app/api/             Auth.js and the photo upload endpoint
-emails/              Order email templates (placed, paid, cancelled); npm run email:dev
+emails/              Order email templates (customer: placed, paid, cancelled; admins: new order); npm run email:dev
 components/
   ui/                shadcn components (kept as generated)
   shared/            Shared by the shop pages (header, footer, order parts, ...)
@@ -85,7 +85,8 @@ lib/
   session.ts         getUserId / getSignedInUser (server-only)
   validators.ts      Zod schemas for forms and stored data
   pricing.ts         Prices: all include VAT (7%), free shipping from 100 €
-  order-emails.tsx   Sends the order emails through Resend, in the order's language
+  order-emails.tsx   Sends the order emails through Resend: customers in the order's
+                     language, admins in the shop's default language
 messages/            The texts in English and German
 prisma/              Database schema and migrations
 tests/               Jest tests

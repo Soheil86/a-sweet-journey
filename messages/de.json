@@ -588,6 +588,14 @@
 			"intro": "Deine Bestellung wurde storniert.",
 			"help": "Fragen? Schreib uns auf <instagram>Instagram</instagram>."
 		},
+		"newOrder": {
+			"subject": "Neue Bestellung #{number}",
+			"heading": "Neue Bestellung: Ab in die Backstube!",
+			"introPaid": "{total} sind bezahlt. Du kannst mit dem Backen beginnen.",
+			"introCash": "Der Kunde bezahlt {total} bar bei der Lieferung. Du kannst mit dem Backen beginnen.",
+			"delivered": "Sobald der Kunde seine Bestellung hat, öffne sie und klicke auf „Als geliefert markieren“.",
+			"footer": "Du bekommst diese E-Mail, weil du Admin von {appName} bist."
+		},
 		"orderNumber": "Bestellung #{number}",
 		"placedAt": "Bestellt am {date}",
 		"qty": "Menge: {qty}",

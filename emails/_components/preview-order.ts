@@ -33,5 +33,5 @@ export const previewOrder: OrderEmailOrder = {
 			image: '/images/placeholder-product.jpg',
 		},
 	],
-	user: { name: 'Lena' },
+	user: { name: 'Lena', email: 'lena@example.com' },
 }
