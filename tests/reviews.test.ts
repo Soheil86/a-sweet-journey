@@ -74,7 +74,7 @@ describe('saveReview', () => {
 		expect(db.review.upsert).not.toHaveBeenCalled()
 	})
 
-	test('only for customers with a paid, not cancelled order of the product', async () => {
+	test('only for customers with a paid and delivered order of the product', async () => {
 		signedIn()
 		db.orderItem.findFirst.mockResolvedValue(null)
 
@@ -83,11 +83,19 @@ describe('saveReview', () => {
 			expect.objectContaining({
 				where: {
 					productId: PRODUCT_ID,
-					order: { userId: USER_ID, isPaid: true, cancelledAt: null },
+					order: { userId: USER_ID, isPaid: true, isDelivered: true, cancelledAt: null },
 				},
 			}),
 		)
 		expect(db.review.upsert).not.toHaveBeenCalled()
+	})
+
+	test('a review already written can always be changed', async () => {
+		signedIn()
+		db.orderItem.findFirst.mockResolvedValue(null)
+		db.review.findUnique.mockResolvedValue({ id: REVIEW_ID, rating: 3, comment: '' })
+
+		expect(await saveReview(PRODUCT_ID, review)).toEqual({ success: true })
 	})
 
 	test.each([0, 6, 2.5, NaN])('rejects %p stars', async (rating) => {

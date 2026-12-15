@@ -61,7 +61,7 @@
 	},
 	"Review": {
 		"title": "Customer reviews",
-		"verifiedNote": "Only customers who bought this product here can review it. We check every review against a paid order in their account.",
+		"verifiedNote": "Only customers who bought this product here can review it. We check every review against a paid and delivered order in their account.",
 		"write": "Write a review",
 		"yourReview": "Your review",
 		"yourRating": "Your rating",
@@ -72,7 +72,7 @@
 		"submit": "Submit review",
 		"update": "Save changes",
 		"saved": "Thank you! Your review has been saved",
-		"onlyBuyers": "You can review this product once you have bought it and the order is paid.",
+		"onlyBuyers": "You can review this product once you have bought it and your order is paid and delivered.",
 		"signInNote": "Bought this product? Sign in to review it.",
 		"signIn": "Sign in",
 		"empty": "No reviews yet",
@@ -89,7 +89,7 @@
 			"ratingRequired": "Please choose 1 to 5 stars",
 			"commentTooLong": "Your review can have at most 1000 characters",
 			"notSignedIn": "Please sign in to continue",
-			"notBought": "Only customers who bought this product can review it",
+			"notBought": "You can review this product once your paid order has been delivered",
 			"reviewNotFound": "Review not found",
 			"notAllowed": "You can only delete your own review",
 			"unknown": "Something went wrong. Please try again."
@@ -307,9 +307,10 @@
 			"orderCancelled": "This order was cancelled",
 			"alreadyCancelled": "This order is already cancelled",
 			"cannotCancelPaid": "Paid orders can’t be cancelled here. Refund the payment first.",
-			"cannotCancelDelivered": "Delivered orders can’t be cancelled",
 			"orderChanged": "The order has just changed. Please reload the page.",
-			"onlyCancelledCanBeDeleted": "Only cancelled orders can be deleted. Cancel the order first."
+			"onlyCancelledCanBeDeleted": "Only cancelled orders can be deleted. Cancel the order first.",
+			"alreadyDelivered": "This order is already marked as delivered",
+			"notPaidYet": "This order isn’t paid yet, so it can’t be marked as delivered"
 		},
 		"cancelConfirm": "Cancel this order? Its items go back into stock. This can’t be undone.",
 		"cancelYes": "Yes, cancel order",
@@ -321,7 +322,11 @@
 		"deleteYes": "Yes, delete order",
 		"deleted": "Order deleted",
 		"deleteTitle": "Delete order #{number}?",
-		"delete": "Delete"
+		"delete": "Delete",
+		"markDelivered": "Mark as delivered",
+		"deliveredConfirm": "Does the customer have this order? They will see it as delivered and, once it is paid, can review the products. This can’t be undone.",
+		"deliveredYes": "Yes, mark as delivered",
+		"markedDelivered": "Order marked as delivered"
 	},
 	"Info": {
 		"comingSoon": "We are preparing this page. In the meantime, you can reach us on Instagram.",

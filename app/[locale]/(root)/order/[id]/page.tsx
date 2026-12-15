@@ -40,8 +40,14 @@ const OrderDetailsPage = async ({ params }: Props) => {
 	const isOpen = !order.isPaid && !order.cancelledAt
 	// Cash on delivery is confirmed by hand once the customer paid the driver
 	const canMarkPaid = isAdmin && isOpen && order.paymentMethod === 'CashOnDelivery'
-	// Not paid and not delivered yet (e.g. a PayPal order that was never paid)
-	const canCancel = isAdmin && isOpen && !order.isDelivered
+	// Paid, or cash on delivery (paid at the door)
+	const canMarkDelivered =
+		isAdmin &&
+		!order.isDelivered &&
+		!order.cancelledAt &&
+		(order.isPaid || order.paymentMethod === 'CashOnDelivery')
+	// Not paid (e.g. a PayPal order that was never paid, or cash the customer refused to pay)
+	const canCancel = isAdmin && isOpen
 	// Only cancelled orders can be deleted (stock is back, no money was taken)
 	const canDelete = isAdmin && !!order.cancelledAt
 
@@ -58,6 +64,7 @@ const OrderDetailsPage = async ({ params }: Props) => {
 			paypalClientId={canPayWithPayPal ? paypalClientId : undefined}
 			isOwner={order.userId === sessionUser.id}
 			canMarkPaid={canMarkPaid}
+			canMarkDelivered={canMarkDelivered}
 			canCancel={canCancel}
 			canDelete={canDelete}
 		/>

@@ -82,7 +82,8 @@ const ProductReviews = async ({
 						</CardTitle>
 					</CardHeader>
 					<CardContent className='flex flex-col gap-4'>
-						{hasBought ? (
+						{/* Who already wrote one can always change it */}
+						{hasBought || myReview ? (
 							// key: a new form when the review was created or deleted
 							<ReviewForm
 								key={myReview?.id ?? 'new'}

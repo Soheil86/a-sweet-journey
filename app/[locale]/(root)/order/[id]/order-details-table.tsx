@@ -72,7 +72,7 @@ const OrderStatusTimeline = ({
 // The details of one order: status, payment, delivery, items and totals.
 // paypalClientId is only set when the viewer can pay this order with PayPal
 // (the page decides: own order, not paid yet, paid with PayPal).
-// canMarkPaid / canCancel / canDelete show the admin-only buttons (the page decides).
+// canMarkPaid / canMarkDelivered / canCancel / canDelete show the admin-only buttons (the page decides).
 // isOwner: the viewer placed this order (admins can open other people's orders,
 // but the thank you and "what happens next" box is for the customer).
 const OrderDetailsTable = ({
@@ -80,6 +80,7 @@ const OrderDetailsTable = ({
 	paypalClientId,
 	isOwner = false,
 	canMarkPaid = false,
+	canMarkDelivered = false,
 	canCancel = false,
 	canDelete = false,
 }: {
@@ -87,6 +88,7 @@ const OrderDetailsTable = ({
 	paypalClientId?: string
 	isOwner?: boolean
 	canMarkPaid?: boolean
+	canMarkDelivered?: boolean
 	canCancel?: boolean
 	canDelete?: boolean
 }) => {
@@ -111,7 +113,7 @@ const OrderDetailsTable = ({
 
 	// What a waiting step says: an unpaid PayPal order waits for its payment
 	// (and nothing is prepared yet); paid and cash orders are being prepared
-	const paidPending = isCash ? t('waiting.onDelivery') : t('waiting.payment')
+	const paidPending = isCash && !order.isDelivered ? t('waiting.onDelivery') : t('waiting.payment')
 	const deliveredPending = order.isPaid || isCash ? t('waiting.preparing') : t('pending')
 
 	return (
@@ -199,10 +201,10 @@ const OrderDetailsTable = ({
 							<CardTitle className='text-lg font-semibold'>{tOrder('orderItems')}</CardTitle>
 						</CardHeader>
 						<CardContent className='overflow-x-auto'>
-							{/* Only customers who paid can review (the server checks again) */}
+							{/* Reviews open once it's paid and delivered (the server checks again) */}
 							<OrderItemsTable
 								items={order.orderItems}
-								reviewLinks={isOwner && order.isPaid && !order.cancelledAt}
+								reviewLinks={isOwner && order.isPaid && order.isDelivered && !order.cancelledAt}
 							/>
 						</CardContent>
 					</Card>
@@ -225,6 +227,7 @@ const OrderDetailsTable = ({
 							orderId={order.id}
 							totalPrice={order.totalPrice}
 							canMarkPaid={canMarkPaid}
+							canMarkDelivered={canMarkDelivered}
 							canCancel={canCancel}
 							canDelete={canDelete}
 						/>

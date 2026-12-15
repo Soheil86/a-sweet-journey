@@ -47,11 +47,11 @@ export async function getProductReviews({
 	}
 }
 
-// Did this user buy the product? Only paid orders count (cash on delivery: once an
-// admin marked it as paid), and only these customers can write a review.
+// Did this user buy and receive the product? Only orders that are paid and that an
+// admin marked as delivered count, and only these customers can write a review.
 export async function hasBoughtProduct(userId: string, productId: string) {
 	const item = await prisma.orderItem.findFirst({
-		where: { productId, order: { userId, isPaid: true, cancelledAt: null } },
+		where: { productId, order: { userId, isPaid: true, isDelivered: true, cancelledAt: null } },
 		select: { productId: true },
 	})
 	return item !== null

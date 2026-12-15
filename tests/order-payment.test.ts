@@ -41,6 +41,7 @@ import {
 	createPayPalOrder,
 	deleteOrder,
 	markCashOrderPaid,
+	markOrderDelivered,
 } from '@/lib/actions/order.actions'
 import { sendOrderEmail } from '@/lib/order-emails'
 import { type AnyMock, asMock } from './helpers'
@@ -272,6 +273,47 @@ describe('markCashOrderPaid (admin)', () => {
 	})
 })
 
+describe('markOrderDelivered (admin)', () => {
+	beforeEach(() => {
+		adminIdMock.mockResolvedValue('33333333-3333-4333-8333-333333333333')
+		db.order.findUnique.mockResolvedValue(fakeOrder({ isPaid: true }))
+	})
+
+	test('only admins', async () => {
+		adminIdMock.mockResolvedValue(null)
+		expect(await markOrderDelivered(ORDER_ID)).toEqual({ success: false, message: 'notAllowed' })
+		expect(db.order.findUnique).not.toHaveBeenCalled()
+	})
+
+	test.each([
+		['missing', null, 'orderNotFound'],
+		['cancelled', fakeOrder({ isPaid: true, cancelledAt: new Date() }), 'orderCancelled'],
+		['delivered', fakeOrder({ isPaid: true, isDelivered: true }), 'alreadyDelivered'],
+		['unpaid PayPal', fakeOrder(), 'notPaidYet'],
+	])('refuses a %s order', async (_name, order, message) => {
+		db.order.findUnique.mockResolvedValue(order)
+		expect(await markOrderDelivered(ORDER_ID)).toEqual({ success: false, message })
+		expect(db.order.updateMany).not.toHaveBeenCalled()
+	})
+
+	test.each([
+		['a paid order', fakeOrder({ isPaid: true })],
+		['cash on delivery, before it is paid', fakeOrder({ paymentMethod: 'CashOnDelivery' })],
+	])('marks %s', async (_name, order) => {
+		db.order.findUnique.mockResolvedValue(order)
+		expect(await markOrderDelivered(ORDER_ID)).toEqual({ success: true })
+		expect(db.order.updateMany).toHaveBeenCalledWith({
+			where: { id: ORDER_ID, isDelivered: false, cancelledAt: null },
+			data: { isDelivered: true, deliveredAt: expect.any(Date) },
+		})
+	})
+
+	test('cancelled or delivered at the same moment: says it changed', async () => {
+		db.order.updateMany.mockResolvedValue({ count: 0 })
+		expect(await markOrderDelivered(ORDER_ID)).toEqual({ success: false, message: 'orderChanged' })
+	})
+})
+
 describe('cancelling and paying', () => {
 	test('a cancelled order can not be paid with PayPal', async () => {
 		db.order.findUnique.mockResolvedValue(fakeOrder({ cancelledAt: new Date() }))
@@ -322,7 +364,6 @@ describe('cancelOrder (admin)', () => {
 
 	test.each([
 		['paid', { isPaid: true }, 'cannotCancelPaid'],
-		['delivered', { isDelivered: true }, 'cannotCancelDelivered'],
 		['already cancelled', { cancelledAt: new Date() }, 'alreadyCancelled'],
 	])('refuses an order that is %s', async (_, overrides, message) => {
 		db.order.findUnique.mockResolvedValue(order(overrides))
@@ -343,12 +384,40 @@ describe('cancelOrder (admin)', () => {
 		expect(sendOrderEmail).toHaveBeenCalledWith(ORDER_ID, 'cancelled')
 	})
 
+	test('delivered but unpaid cash (refused, or marked by mistake): can be cancelled', async () => {
+		db.order.findUnique.mockResolvedValue(
+			order({ paymentMethod: 'CashOnDelivery', isDelivered: true }),
+		)
+		expect(await cancelOrder(ORDER_ID)).toEqual({ success: true })
+		expect(db.order.updateMany).toHaveBeenCalledWith({
+			where: { id: ORDER_ID, isPaid: false, isDelivered: true, cancelledAt: null },
+			data: { cancelledAt: expect.any(Date) },
+		})
+		expect(db.product.updateMany).toHaveBeenCalledWith({
+			where: { id: 'product-1' },
+			data: { stock: { increment: 2 } },
+		})
+	})
+
 	test('changed at the same moment (paid or cancelled): stock is not put back', async () => {
 		db.order.updateMany.mockResolvedValue({ count: 0 })
 		expect(await cancelOrder(ORDER_ID)).toEqual({ success: false, message: 'orderChanged' })
 		expect(db.product.updateMany).not.toHaveBeenCalled()
 		expect(sendOrderEmail).not.toHaveBeenCalled()
 	})
+})
+
+test.each([
+	['markCashOrderPaid', markCashOrderPaid],
+	['markOrderDelivered', markOrderDelivered],
+	['cancelOrder', cancelOrder],
+])('%s: a database failure gives a message, not a crash', async (_name, action) => {
+	adminIdMock.mockResolvedValue('admin-id')
+	db.order.findUnique.mockRejectedValue(new Error('connection lost'))
+	jest.spyOn(console, 'error').mockImplementation(() => {})
+
+	expect(await action(ORDER_ID)).toEqual({ success: false, message: 'unknown' })
+	expect(sendOrderEmail).not.toHaveBeenCalled()
 })
 
 describe('deleteOrder (admin)', () => {

@@ -1,33 +1,40 @@
 'use client'
 
 import { useFormatter, useTranslations } from 'next-intl'
-import { Ban, Banknote, ShieldCheck, Trash2 } from 'lucide-react'
+import { Ban, Banknote, PackageCheck, ShieldCheck, Trash2 } from 'lucide-react'
 import { CURRENCY } from '@/lib/constants'
 import { formatOrderNumber } from '@/lib/utils'
-import { cancelOrder, deleteOrder, markCashOrderPaid } from '@/lib/actions/order.actions'
+import {
+	cancelOrder,
+	deleteOrder,
+	markCashOrderPaid,
+	markOrderDelivered,
+} from '@/lib/actions/order.actions'
 import ConfirmActionButton from '@/components/admin/confirm-action-button'
 
-// Admins only: "Mark as paid" (unpaid cash on delivery), "Cancel order"
-// (not paid, not delivered) and "Delete order" (cancelled orders). None can be
+// Admins only: "Mark as paid" (unpaid cash on delivery), "Mark as delivered" (paid or
+// cash), "Cancel order" (not paid) and "Delete order" (cancelled). None can be
 // undone, so each asks "Are you sure?" first, in the same dialog as the admin
 // lists. The page decides which are shown; the server checks again.
 const AdminOrderActions = ({
 	orderId,
 	totalPrice,
 	canMarkPaid,
+	canMarkDelivered,
 	canCancel,
 	canDelete,
 }: {
 	orderId: string
 	totalPrice: number
 	canMarkPaid: boolean
+	canMarkDelivered: boolean
 	canCancel: boolean
 	canDelete: boolean
 }) => {
 	const t = useTranslations('AdminOrder')
 	const format = useFormatter()
 
-	if (!canMarkPaid && !canCancel && !canDelete) return null
+	if (!canMarkPaid && !canMarkDelivered && !canCancel && !canDelete) return null
 
 	return (
 		// Dashed frame + "Admin" label: customers never see this, and admins can tell
@@ -49,6 +56,20 @@ const AdminOrderActions = ({
 					confirmLabel={t('confirmYes')}
 					cancelLabel={t('cancel')}
 					icon={<Banknote />}
+					size='default'
+				/>
+			)}
+			{canMarkDelivered && (
+				<ConfirmActionButton
+					action={() => markOrderDelivered(orderId)}
+					errorNamespace='AdminOrder'
+					successMessage={t('markedDelivered')}
+					label={t('markDelivered')}
+					title={t('markDelivered')}
+					description={t('deliveredConfirm')}
+					confirmLabel={t('deliveredYes')}
+					cancelLabel={t('cancel')}
+					icon={<PackageCheck />}
 					size='default'
 				/>
 			)}

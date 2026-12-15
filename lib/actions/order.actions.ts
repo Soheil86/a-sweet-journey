@@ -384,23 +384,24 @@ export async function markCashOrderPaid(orderId: string): Promise<AdminOrderActi
 	if (!adminId) return { success: false, message: 'notAllowed' }
 
 	if (!z.uuid().safeParse(orderId).success) return { success: false, message: 'orderNotFound' }
-	const order = await prisma.order.findUnique({ where: { id: orderId } })
-	if (!order) return { success: false, message: 'orderNotFound' }
-	if (order.isPaid) return { success: false, message: 'alreadyPaid' }
-	if (order.cancelledAt) return { success: false, message: 'orderCancelled' }
-	if (order.paymentMethod !== 'CashOnDelivery') {
-		return { success: false, message: 'notCashOnDelivery' }
-	}
-
-	// There is no payment provider id for cash, so `id` records which admin confirmed it
-	const paymentResult = paymentResultSchema.parse({
-		id: `cash:${adminId}`,
-		status: 'COMPLETED',
-		email_address: '',
-		pricePaid: order.totalPrice.toFixed(2),
-	})
 
 	try {
+		const order = await prisma.order.findUnique({ where: { id: orderId } })
+		if (!order) return { success: false, message: 'orderNotFound' }
+		if (order.isPaid) return { success: false, message: 'alreadyPaid' }
+		if (order.cancelledAt) return { success: false, message: 'orderCancelled' }
+		if (order.paymentMethod !== 'CashOnDelivery') {
+			return { success: false, message: 'notCashOnDelivery' }
+		}
+
+		// There is no payment provider id for cash, so `id` records which admin confirmed it
+		const paymentResult = paymentResultSchema.parse({
+			id: `cash:${adminId}`,
+			status: 'COMPLETED',
+			email_address: '',
+			pricePaid: order.totalPrice.toFixed(2),
+		})
+
 		await updateOrderToPaid(order.id, paymentResult)
 	} catch (error) {
 		// Another admin was faster (marked it paid, or cancelled it)
@@ -409,7 +410,7 @@ export async function markCashOrderPaid(orderId: string): Promise<AdminOrderActi
 		return { success: false, message: 'unknown' }
 	}
 
-	after(() => sendOrderEmail(order.id, 'paid'))
+	after(() => sendOrderEmail(orderId, 'paid'))
 
 	revalidatePath('/[locale]/order/[id]', 'page')
 	revalidatePath('/[locale]/admin/orders', 'page')
@@ -417,32 +418,71 @@ export async function markCashOrderPaid(orderId: string): Promise<AdminOrderActi
 	return { success: true }
 }
 
+// An admin confirms that the customer has the order. Paid orders, or cash on delivery
+// (also before it's marked as paid: the money is handed over at the door).
+// An unpaid PayPal order isn't prepared, so it can't be delivered.
+export async function markOrderDelivered(orderId: string): Promise<AdminOrderActionResult> {
+	if (!(await getAdminId())) return { success: false, message: 'notAllowed' }
+
+	if (!z.uuid().safeParse(orderId).success) return { success: false, message: 'orderNotFound' }
+
+	try {
+		const order = await prisma.order.findUnique({
+			where: { id: orderId },
+			select: { isPaid: true, isDelivered: true, cancelledAt: true, paymentMethod: true },
+		})
+		if (!order) return { success: false, message: 'orderNotFound' }
+		if (order.cancelledAt) return { success: false, message: 'orderCancelled' }
+		if (order.isDelivered) return { success: false, message: 'alreadyDelivered' }
+		if (!order.isPaid && order.paymentMethod !== 'CashOnDelivery') {
+			return { success: false, message: 'notPaidYet' }
+		}
+
+		// Only if it wasn't cancelled or delivered by someone else at the same moment
+		const marked = await prisma.order.updateMany({
+			where: { id: orderId, isDelivered: false, cancelledAt: null },
+			data: { isDelivered: true, deliveredAt: new Date() },
+		})
+		if (marked.count === 0) return { success: false, message: 'orderChanged' }
+	} catch (error) {
+		console.error('Marking the order as delivered failed:', { orderId, error })
+		return { success: false, message: 'unknown' }
+	}
+
+	revalidatePath('/[locale]/order/[id]', 'page')
+	revalidatePath('/[locale]/admin/orders', 'page')
+	revalidatePath('/[locale]/admin/overview', 'page')
+	revalidatePath('/[locale]/user/orders', 'page')
+	return { success: true }
+}
+
 // Thrown inside the cancel transaction when the order changed after we read it
 class OrderChangedError extends Error {}
 
-// An admin cancels an order that is not paid and not delivered yet (e.g. a
-// PayPal order that was never paid). Its items go back into stock, all or nothing.
+// An admin cancels an order that is not paid (e.g. a PayPal order that was never
+// paid). Its items go back into stock, all or nothing. Delivered but unpaid works too:
+// cash on delivery that the customer refused, or that was marked by mistake.
 // Paid orders can't be cancelled here: the money would have to be refunded first.
 export async function cancelOrder(orderId: string): Promise<AdminOrderActionResult> {
 	const adminId = await getAdminId()
 	if (!adminId) return { success: false, message: 'notAllowed' }
 
 	if (!z.uuid().safeParse(orderId).success) return { success: false, message: 'orderNotFound' }
-	const order = await prisma.order.findUnique({
-		where: { id: orderId },
-		include: { orderItems: { select: { productId: true, qty: true } } },
-	})
-	if (!order) return { success: false, message: 'orderNotFound' }
-	if (order.cancelledAt) return { success: false, message: 'alreadyCancelled' }
-	if (order.isPaid) return { success: false, message: 'cannotCancelPaid' }
-	if (order.isDelivered) return { success: false, message: 'cannotCancelDelivered' }
 
 	try {
+		const order = await prisma.order.findUnique({
+			where: { id: orderId },
+			include: { orderItems: { select: { productId: true, qty: true } } },
+		})
+		if (!order) return { success: false, message: 'orderNotFound' }
+		if (order.cancelledAt) return { success: false, message: 'alreadyCancelled' }
+		if (order.isPaid) return { success: false, message: 'cannotCancelPaid' }
+
 		await prisma.$transaction(async (tx) => {
 			// Only if nothing changed since we read it (paid, delivered or cancelled by
 			// someone else at the same moment): then the items aren't put back twice
 			const cancelled = await tx.order.updateMany({
-				where: { id: orderId, isPaid: false, isDelivered: false, cancelledAt: null },
+				where: { id: orderId, isPaid: false, isDelivered: order.isDelivered, cancelledAt: null },
 				data: { cancelledAt: new Date() },
 			})
 			if (cancelled.count === 0) throw new OrderChangedError()
@@ -461,7 +501,7 @@ export async function cancelOrder(orderId: string): Promise<AdminOrderActionResu
 		return { success: false, message: 'unknown' }
 	}
 
-	after(() => sendOrderEmail(order.id, 'cancelled'))
+	after(() => sendOrderEmail(orderId, 'cancelled'))
 
 	revalidatePath('/[locale]/order/[id]', 'page')
 	revalidatePath('/[locale]/admin/orders', 'page')

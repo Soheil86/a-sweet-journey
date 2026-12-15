@@ -69,7 +69,7 @@ export const PaymentMethodDetails = ({ method }: { method: string }) => {
 
 // The products with image, quantity and line total ("€90.00", with "€45.00 each"
 // underneath when there is more than one), so the column adds up to the subtotal
-// reviewLinks: "Write a review" under each product (the customer's paid orders).
+// reviewLinks: "Write a review" under each product (the customer's delivered orders).
 export const OrderItemsTable = ({
 	items,
 	reviewLinks = false,

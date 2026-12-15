@@ -61,7 +61,7 @@
 	},
 	"Review": {
 		"title": "Kundenbewertungen",
-		"verifiedNote": "Nur Kunden, die dieses Produkt hier gekauft haben, können es bewerten. Wir prüfen bei jeder Bewertung, ob es eine bezahlte Bestellung im Kundenkonto gibt.",
+		"verifiedNote": "Nur Kunden, die dieses Produkt hier gekauft haben, können es bewerten. Wir prüfen bei jeder Bewertung, ob es eine bezahlte und gelieferte Bestellung im Kundenkonto gibt.",
 		"write": "Bewertung schreiben",
 		"yourReview": "Deine Bewertung",
 		"yourRating": "Deine Sterne",
@@ -72,7 +72,7 @@
 		"submit": "Bewertung abschicken",
 		"update": "Änderungen speichern",
 		"saved": "Danke! Deine Bewertung wurde gespeichert",
-		"onlyBuyers": "Du kannst dieses Produkt bewerten, sobald du es gekauft hast und die Bestellung bezahlt ist.",
+		"onlyBuyers": "Du kannst dieses Produkt bewerten, sobald du es gekauft hast und deine Bestellung bezahlt und geliefert ist.",
 		"signInNote": "Produkt gekauft? Melde dich an, um es zu bewerten.",
 		"signIn": "Anmelden",
 		"empty": "Noch keine Bewertungen",
@@ -89,7 +89,7 @@
 			"ratingRequired": "Bitte wähle 1 bis 5 Sterne",
 			"commentTooLong": "Deine Bewertung darf höchstens 1000 Zeichen haben",
 			"notSignedIn": "Bitte melde dich an, um fortzufahren",
-			"notBought": "Nur Kunden, die dieses Produkt gekauft haben, können es bewerten",
+			"notBought": "Du kannst dieses Produkt bewerten, sobald deine bezahlte Bestellung geliefert wurde",
 			"reviewNotFound": "Bewertung nicht gefunden",
 			"notAllowed": "Du kannst nur deine eigene Bewertung löschen",
 			"unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
@@ -307,9 +307,10 @@
 			"orderCancelled": "Diese Bestellung wurde storniert",
 			"alreadyCancelled": "Diese Bestellung ist bereits storniert",
 			"cannotCancelPaid": "Bezahlte Bestellungen können hier nicht storniert werden. Erstatte zuerst die Zahlung.",
-			"cannotCancelDelivered": "Gelieferte Bestellungen können nicht storniert werden",
 			"orderChanged": "Die Bestellung wurde gerade geändert. Bitte lade die Seite neu.",
-			"onlyCancelledCanBeDeleted": "Nur stornierte Bestellungen können gelöscht werden. Storniere die Bestellung zuerst."
+			"onlyCancelledCanBeDeleted": "Nur stornierte Bestellungen können gelöscht werden. Storniere die Bestellung zuerst.",
+			"alreadyDelivered": "Diese Bestellung ist bereits als geliefert markiert",
+			"notPaidYet": "Diese Bestellung ist noch nicht bezahlt und kann nicht als geliefert markiert werden"
 		},
 		"cancelConfirm": "Diese Bestellung stornieren? Die Artikel kommen zurück ins Lager. Das kann nicht rückgängig gemacht werden.",
 		"cancelYes": "Ja, stornieren",
@@ -321,7 +322,11 @@
 		"deleteYes": "Ja, löschen",
 		"deleted": "Bestellung gelöscht",
 		"deleteTitle": "Bestellung #{number} löschen?",
-		"delete": "Löschen"
+		"delete": "Löschen",
+		"markDelivered": "Als geliefert markieren",
+		"deliveredConfirm": "Hat der Kunde diese Bestellung erhalten? Er sieht sie dann als geliefert und kann die Produkte bewerten, sobald sie bezahlt ist. Das kann nicht rückgängig gemacht werden.",
+		"deliveredYes": "Ja, als geliefert markieren",
+		"markedDelivered": "Bestellung als geliefert markiert"
 	},
 	"Info": {
 		"comingSoon": "Diese Seite ist in Vorbereitung. Bis dahin erreichst du uns auf Instagram.",

@@ -6,7 +6,7 @@ import type { ActionResult, ErrorKeyOf } from '../action-result'
 import { prisma } from '@/db/prisma'
 import type { Prisma } from '@/lib/generated/prisma/client'
 import { getAdminId } from '@/lib/auth-guard'
-import { hasBoughtProduct } from '@/lib/reviews'
+import { getMyReview, hasBoughtProduct } from '@/lib/reviews'
 import { getUserId } from '@/lib/session'
 import { round2 } from '@/lib/utils'
 import { reviewSchema } from '../validators'
@@ -17,7 +17,7 @@ type ReviewError = ErrorKeyOf<'Review'>
 export type ReviewActionResult = ActionResult<ReviewError>
 
 // Write a review, or change the one the customer already wrote (one per product).
-// Only for customers who bought the product.
+// A new one only for customers who bought the product and received it.
 export async function saveReview(
 	productId: string,
 	values: z.infer<typeof reviewSchema>,
@@ -32,7 +32,9 @@ export async function saveReview(
 	}
 
 	try {
-		if (!(await hasBoughtProduct(userId, productId))) {
+		const mayReview =
+			(await hasBoughtProduct(userId, productId)) || (await getMyReview(userId, productId))
+		if (!mayReview) {
 			return { success: false, message: 'notBought' }
 		}
 

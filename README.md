@@ -81,7 +81,7 @@ components/
 lib/
   actions/           Server actions ('use server'): each one checks who is calling
   auth-guard.ts      requireUser / requireAdmin for pages, getAdminId for actions
-  reviews.ts         Reads product reviews; only customers with a paid order can write one
+  reviews.ts         Reads product reviews; only customers with a paid, delivered order can write one
   session.ts         getUserId / getSignedInUser (server-only)
   validators.ts      Zod schemas for forms and stored data
   pricing.ts         Prices: all include VAT (7%), free shipping from 100 €

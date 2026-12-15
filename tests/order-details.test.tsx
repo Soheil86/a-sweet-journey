@@ -111,4 +111,27 @@ describe('order page: what happens next', () => {
 		).not.toContain('Thank you, Lena')
 		expect(render(fakeOrder({ cancelledAt: new Date() }))).not.toContain('One step left')
 	})
+
+	test('review links only for the customer, once the order is paid and delivered', () => {
+		const orderItems = [
+			{ productId: 'p1', name: 'Torte', slug: 'torte', image: '/t.jpg', price: 38, qty: 1 },
+		] as Order['orderItems']
+		const delivered = { orderItems, isDelivered: true, deliveredAt: new Date() }
+		const paid = { isPaid: true, paidAt: new Date() }
+		const link = 'href="/products/torte#reviews"'
+
+		expect(render(fakeOrder({ ...delivered, ...paid }))).toContain(link)
+		expect(render(fakeOrder({ ...delivered, ...paid }), { isOwner: false })).not.toContain(link)
+		expect(render(fakeOrder({ orderItems, ...paid }))).not.toContain(link)
+		// Cash handed over but not marked as paid yet
+		expect(render(fakeOrder({ ...delivered, paymentMethod: 'CashOnDelivery' }))).not.toContain(link)
+	})
+
+	test('cash order delivered but not marked as paid: waiting for the payment', () => {
+		const html = render(
+			fakeOrder({ paymentMethod: 'CashOnDelivery', isDelivered: true, deliveredAt: new Date() }),
+		)
+		expect(html).toContain('Waiting for payment')
+		expect(html).not.toContain('On delivery')
+	})
 })
