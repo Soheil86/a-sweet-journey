@@ -28,7 +28,7 @@ const sampleData = {
 				'Luftiger Biskuit mit Safrancreme, gerösteten Pistazien und Rosenblüten. Ø 20 cm.',
 			images: ['/images/sample-products/safran-pistazien-torte-1.jpg'],
 			price: 45.0,
-			rating: 4,
+			rating: 0,
 			numReviews: 0,
 			stock: 5,
 			isFeatured: true,

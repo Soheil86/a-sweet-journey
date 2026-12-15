@@ -2,6 +2,7 @@ import * as rootParams from 'next/root-params'
 import { notFound, unstable_rethrow } from 'next/navigation'
 import { getRequestConfig } from 'next-intl/server'
 import { hasLocale } from 'next-intl'
+import { TIME_ZONE } from '@/lib/constants'
 import { routing } from './routing'
 
 // The [locale] segment of the URL. Server actions and route handlers can't read root
@@ -33,6 +34,8 @@ export default getRequestConfig(async ({ locale: explicitLocale, requestLocale }
 
 	return {
 		locale,
+		// Dates in the shop's time (servers run on UTC); client components get it too
+		timeZone: TIME_ZONE,
 		messages: (await import(`../messages/${locale}.json`)).default,
 	}
 })

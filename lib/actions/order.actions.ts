@@ -140,7 +140,7 @@ export async function getOrderById(orderId: string) {
 	const order = await prisma.order.findUnique({
 		where: { id: orderId },
 		include: {
-			orderItems: true,
+			orderItems: { include: { product: { select: { slug: true } } } },
 			user: { select: { name: true, email: true } },
 		},
 	})
@@ -157,7 +157,12 @@ export async function getOrderById(orderId: string) {
 		shippingPrice: order.shippingPrice.toNumber(),
 		taxPrice: order.taxPrice.toNumber(),
 		totalPrice: order.totalPrice.toNumber(),
-		orderItems: order.orderItems.map((item) => ({ ...item, price: item.price.toNumber() })),
+		// The product's link as it is today: the saved one stops working when an admin changes it
+		orderItems: order.orderItems.map(({ product, ...item }) => ({
+			...item,
+			slug: product.slug,
+			price: item.price.toNumber(),
+		})),
 	}
 }
 

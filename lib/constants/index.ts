@@ -58,5 +58,8 @@ export const PRODUCT_MAX_IMAGES = 8
 // The "from" address of order emails. onboarding@resend.dev (Resend's test sender)
 // can only send to your own Resend account: verify your domain to email customers.
 export const SENDER_EMAIL = process.env.SENDER_EMAIL || 'onboarding@resend.dev'
-// Dates in emails are shown in the shop's time zone (servers run on UTC)
+// Dates on the pages and in emails are shown in the shop's time zone (servers run on UTC)
 export const TIME_ZONE = 'Europe/Berlin'
+
+// The longest text a product review can have
+export const REVIEW_COMMENT_MAX = 1000

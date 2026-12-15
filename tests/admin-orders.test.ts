@@ -14,7 +14,7 @@ jest.mock('@/lib/actions/cart.actions', () => ({}))
 jest.mock('@/lib/actions/user.actions', () => ({}))
 jest.mock('@/db/prisma', () => {
 	const prisma = {
-		order: { findMany: jest.fn(), count: jest.fn(), aggregate: jest.fn() },
+		order: { findUnique: jest.fn(), findMany: jest.fn(), count: jest.fn(), aggregate: jest.fn() },
 		user: { count: jest.fn() },
 		product: { count: jest.fn() },
 		$queryRaw: jest.fn(),
@@ -24,15 +24,16 @@ jest.mock('@/db/prisma', () => {
 	return { prisma }
 })
 
+import { auth } from '@/auth'
 import { prisma } from '@/db/prisma'
 import { getAdminId } from '@/lib/auth-guard'
-import { getAllOrders, getOrderSummary } from '@/lib/actions/order.actions'
+import { getAllOrders, getOrderById, getOrderSummary } from '@/lib/actions/order.actions'
 import { PAGE_SIZE } from '@/lib/constants'
 import { type AnyMock, asMock } from './helpers'
 
 const adminIdMock = asMock(getAdminId)
 const db = prisma as unknown as {
-	order: { findMany: AnyMock; count: AnyMock; aggregate: AnyMock }
+	order: { findUnique: AnyMock; findMany: AnyMock; count: AnyMock; aggregate: AnyMock }
 	user: { count: AnyMock }
 	product: { count: AnyMock }
 	$queryRaw: AnyMock
@@ -126,4 +127,27 @@ describe('getOrderSummary', () => {
 		expect(salesByMonth.at(-1)).toEqual({ month: thisMonth(), total: 113.5 })
 		expect(salesByMonth.slice(0, 11).every((row) => row.total === 0)).toBe(true)
 	})
+})
+
+test("an order links to the product's current address, not the one saved with it", async () => {
+	const price = { toNumber: () => 45 }
+	asMock(auth).mockResolvedValue({ user: { id: 'u1' } })
+	db.order.findUnique.mockResolvedValue({
+		userId: 'u1',
+		shippingAddress: {
+			fullName: 'Lena Schmidt',
+			streetAddress: 'Lindenstraße 12',
+			city: 'Hamburg',
+			postalCode: '20095',
+			country: 'Germany',
+		},
+		itemsPrice: price,
+		shippingPrice: price,
+		taxPrice: price,
+		totalPrice: price,
+		orderItems: [{ name: 'Torte', slug: 'old-link', price, product: { slug: 'new-link' } }],
+	})
+
+	const order = await getOrderById('11111111-1111-4111-8111-111111111111')
+	expect(order?.orderItems).toEqual([{ name: 'Torte', slug: 'new-link', price: 45 }])
 })

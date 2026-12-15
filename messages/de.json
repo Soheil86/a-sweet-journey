@@ -45,7 +45,7 @@
 	},
 	"ProductCard": {
 		"outOfStock": "Ausverkauft",
-		"rating": "{rating} Sterne"
+		"rating": "{rating} von 5 Sternen, {count, plural, one {# Bewertung} other {# Bewertungen}}"
 	},
 	"ProductDetail": {
 		"reviews": "{count, plural, =0 {Noch keine Bewertungen} one {# Bewertung} other {# Bewertungen}}",
@@ -58,6 +58,42 @@
 		"backToShop": "Zurück zum Shop",
 		"vatIncluded": "inkl. MwSt.",
 		"plusShipping": "zzgl. Versand"
+	},
+	"Review": {
+		"title": "Kundenbewertungen",
+		"verifiedNote": "Nur Kunden, die dieses Produkt hier gekauft haben, können es bewerten. Wir prüfen bei jeder Bewertung, ob es eine bezahlte Bestellung im Kundenkonto gibt.",
+		"write": "Bewertung schreiben",
+		"yourReview": "Deine Bewertung",
+		"yourRating": "Deine Sterne",
+		"stars": "{count, plural, one {# Stern} other {# Sterne}}",
+		"comment": "Dein Text (optional)",
+		"commentPlaceholder": "Wie hat es geschmeckt? Wie war die Lieferung?",
+		"nameNote": "Deine Bewertung ist öffentlich und erscheint mit deinem Vornamen und dem Anfangsbuchstaben deines Nachnamens.",
+		"submit": "Bewertung abschicken",
+		"update": "Änderungen speichern",
+		"saved": "Danke! Deine Bewertung wurde gespeichert",
+		"onlyBuyers": "Du kannst dieses Produkt bewerten, sobald du es gekauft hast und die Bestellung bezahlt ist.",
+		"signInNote": "Produkt gekauft? Melde dich an, um es zu bewerten.",
+		"signIn": "Anmelden",
+		"empty": "Noch keine Bewertungen",
+		"ratingLabel": "{rating} von 5 Sternen",
+		"customer": "Kunde",
+		"you": "Du",
+		"delete": "Löschen",
+		"deleteTitle": "Diese Bewertung löschen?",
+		"deleteConfirm": "Die Bewertung wird endgültig aus dem Shop entfernt. Das kann nicht rückgängig gemacht werden.",
+		"deleteYes": "Ja, Bewertung löschen",
+		"back": "Behalten",
+		"deleted": "Bewertung gelöscht",
+		"errors": {
+			"ratingRequired": "Bitte wähle 1 bis 5 Sterne",
+			"commentTooLong": "Deine Bewertung darf höchstens 1000 Zeichen haben",
+			"notSignedIn": "Bitte melde dich an, um fortzufahren",
+			"notBought": "Nur Kunden, die dieses Produkt gekauft haben, können es bewerten",
+			"reviewNotFound": "Bewertung nicht gefunden",
+			"notAllowed": "Du kannst nur deine eigene Bewertung löschen",
+			"unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+		}
 	},
 	"ProductImages": {
 		"imageAlt": "{name} – Bild {index} von {total}",
@@ -206,7 +242,8 @@
 		},
 		"free": "Kostenlos",
 		"each": "{price} pro Stück",
-		"vatIncluded": "inkl. {rate} MwSt."
+		"vatIncluded": "inkl. {rate} MwSt.",
+		"writeReview": "Bewertung schreiben"
 	},
 	"OrderDetails": {
 		"title": "Bestelldetails",

@@ -6,6 +6,7 @@ import {
 	Clock,
 	CreditCard,
 	MapPin,
+	Star,
 	Wallet,
 	type LucideIcon,
 } from 'lucide-react'
@@ -68,7 +69,14 @@ export const PaymentMethodDetails = ({ method }: { method: string }) => {
 
 // The products with image, quantity and line total ("€90.00", with "€45.00 each"
 // underneath when there is more than one), so the column adds up to the subtotal
-export const OrderItemsTable = ({ items }: { items: OrderItem[] }) => {
+// reviewLinks: "Write a review" under each product (the customer's paid orders).
+export const OrderItemsTable = ({
+	items,
+	reviewLinks = false,
+}: {
+	items: OrderItem[]
+	reviewLinks?: boolean
+}) => {
 	const t = useTranslations('PlaceOrder')
 	const format = useFormatter()
 
@@ -86,6 +94,15 @@ export const OrderItemsTable = ({ items }: { items: OrderItem[] }) => {
 					<TableRow key={item.productId}>
 						<TableCell>
 							<ItemLink item={item} />
+							{reviewLinks && (
+								<Link
+									href={`/products/${item.slug}#reviews`}
+									className='mt-1 ml-17 inline-flex items-center gap-1 text-sm text-primary hover:underline'
+								>
+									<Star className='size-3.5' />
+									{t('writeReview')}
+								</Link>
+							)}
 						</TableCell>
 						<TableCell className='text-center tabular-nums'>{item.qty}</TableCell>
 						<TableCell className='text-right'>

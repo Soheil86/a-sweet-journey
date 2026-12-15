@@ -199,7 +199,11 @@ const OrderDetailsTable = ({
 							<CardTitle className='text-lg font-semibold'>{tOrder('orderItems')}</CardTitle>
 						</CardHeader>
 						<CardContent className='overflow-x-auto'>
-							<OrderItemsTable items={order.orderItems} />
+							{/* Only customers who paid can review (the server checks again) */}
+							<OrderItemsTable
+								items={order.orderItems}
+								reviewLinks={isOwner && order.isPaid && !order.cancelledAt}
+							/>
 						</CardContent>
 					</Card>
 				</div>

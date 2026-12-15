@@ -1,5 +1,6 @@
 import Image from 'next/image'
-import { useTranslations } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
+import { Star } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Link } from '@/i18n/navigation'
 import type { Product } from '@/types'
@@ -8,8 +9,10 @@ import ProductPrice from './product-price'
 
 const ProductCard = ({ product }: { product: Product }) => {
 	const t = useTranslations('ProductCard')
+	const format = useFormatter()
 	const href = `/products/${product.slug}`
 	const inStock = product.stock > 0
+	const rating = format.number(product.rating, { maximumFractionDigits: 1 })
 
 	return (
 		<Card className='w-full h-full pt-0'>
@@ -30,7 +33,18 @@ const ProductCard = ({ product }: { product: Product }) => {
 					<h2 className='text-sm font-medium'>{product.name}</h2>
 				</Link>
 				<div className='mt-auto flex-between gap-4'>
-					<p>{t('rating', { rating: product.rating })}</p>
+					{/* "★ 4.7 (12)"; nothing until the first review */}
+					{product.numReviews > 0 ? (
+						<p className='flex items-center gap-1 text-sm'>
+							<Star aria-hidden className='size-4 fill-yellow-500 text-yellow-500' />
+							<span className='sr-only'>{t('rating', { rating, count: product.numReviews })}</span>
+							<span aria-hidden>
+								{rating} <span className='text-muted-foreground'>({product.numReviews})</span>
+							</span>
+						</p>
+					) : (
+						<span />
+					)}
 					{inStock ? (
 						<ProductPrice value={product.price} />
 					) : (

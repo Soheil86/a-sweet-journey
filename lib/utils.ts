@@ -7,9 +7,11 @@ export function formatOrderNumber(orderId: string): string {
 
 // The page number from a list page's address (?page=3). Anything that isn't a
 // whole number of 1 or more (missing, "abc", "0", "-2", "1.5") means page 1.
+// Capped: the database refuses huge numbers (the pages then go to the last page).
+const MAX_PAGE = 100_000
 export function parsePage(value: unknown): number {
 	const page = Number(value)
-	return Number.isInteger(page) && page >= 1 ? page : 1
+	return Number.isInteger(page) && page >= 1 ? Math.min(page, MAX_PAGE) : 1
 }
 
 // The address of a list page with its parameters. Empty ones and page=1 are left
@@ -58,4 +60,18 @@ export function slugify(text: string): string {
 		.replace(/^-+|-+$/g, '')
 		.slice(0, 80)
 		.replace(/-+$/, '')
+}
+
+// The name shown next to a public review: first name and initial only, e.g.
+// "Lena Schmidt" or "Schmidt, Lena" → "Lena S.". null when there is no name to
+// show: accounts without one ("NO_NAME"), or an email address typed as the name.
+export function formatReviewerName(name: string): string | null {
+	if (name === 'NO_NAME' || name.includes('@')) return null
+	// "Last, First" → "First Last"
+	const [last, ...rest] = name.split(',')
+	const parts = [...rest, last].join(' ').trim().split(/\s+/)
+	if (!parts[0]) return null
+	if (parts.length === 1) return parts[0]
+	const initial = [...parts[parts.length - 1]][0].toUpperCase()
+	return `${parts[0]} ${initial}.`
 }

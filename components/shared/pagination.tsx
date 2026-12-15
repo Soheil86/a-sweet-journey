@@ -11,15 +11,18 @@ type Props = {
 	pathname: string
 	// Other address parameters to keep on every page, e.g. { query: 'torte' }
 	params?: Record<string, string | undefined>
+	// For a list further down a page: the id to jump to, e.g. 'reviews'
+	hash?: string
 }
 
 // Previous / "Page 2 of 5" / Next under a list. Shows nothing when there is only one page.
 // The page number lives in the address (?page=2), so every page can be bookmarked and shared.
-const Pagination = ({ page, totalPages, pathname, params = {} }: Props) => {
+const Pagination = ({ page, totalPages, pathname, params = {}, hash }: Props) => {
 	const t = useTranslations('Pagination')
 	if (totalPages <= 1) return null
 
-	const hrefFor = (target: number) => listHref(pathname, { ...params, page: String(target) })
+	const hrefFor = (target: number) =>
+		listHref(pathname, { ...params, page: String(target) }) + (hash ? `#${hash}` : '')
 
 	return (
 		<nav aria-label={t('label')} className='flex items-center justify-between gap-4'>

@@ -1,5 +1,10 @@
 import { z } from 'zod'
-import { PAYMENT_METHOD_NAMES, PAYMENT_METHODS, PRODUCT_MAX_IMAGES } from './constants'
+import {
+	PAYMENT_METHOD_NAMES,
+	PAYMENT_METHODS,
+	PRODUCT_MAX_IMAGES,
+	REVIEW_COMMENT_MAX,
+} from './constants'
 
 // The admin product form (create and edit).
 // The messages are translation keys (AdminProduct.errors.*), translated in the form.
@@ -173,3 +178,14 @@ export const changePasswordSchema = z
 		message: 'passwordsDontMatch',
 		path: ['confirmPassword'], // Shows the error under the confirm field
 	})
+
+// Schema for a product review: 1 to 5 stars, the text is optional.
+// The messages are translation keys (Review.errors.*), translated in the form.
+export const reviewSchema = z.object({
+	rating: z
+		.number('ratingRequired')
+		.int('ratingRequired')
+		.min(1, 'ratingRequired')
+		.max(5, 'ratingRequired'),
+	comment: z.string().trim().max(REVIEW_COMMENT_MAX, 'commentTooLong'),
+})

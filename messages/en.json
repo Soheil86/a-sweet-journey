@@ -45,7 +45,7 @@
 	},
 	"ProductCard": {
 		"outOfStock": "Out of Stock",
-		"rating": "{rating} Stars"
+		"rating": "{rating} out of 5 stars, {count, plural, one {# review} other {# reviews}}"
 	},
 	"ProductDetail": {
 		"reviews": "{count, plural, =0 {No reviews yet} one {# Review} other {# Reviews}}",
@@ -58,6 +58,42 @@
 		"backToShop": "Back to shop",
 		"vatIncluded": "incl. VAT",
 		"plusShipping": "plus shipping"
+	},
+	"Review": {
+		"title": "Customer reviews",
+		"verifiedNote": "Only customers who bought this product here can review it. We check every review against a paid order in their account.",
+		"write": "Write a review",
+		"yourReview": "Your review",
+		"yourRating": "Your rating",
+		"stars": "{count, plural, one {# star} other {# stars}}",
+		"comment": "Your review (optional)",
+		"commentPlaceholder": "How did it taste? How was the delivery?",
+		"nameNote": "Your review is public and shown with your first name and the initial of your last name.",
+		"submit": "Submit review",
+		"update": "Save changes",
+		"saved": "Thank you! Your review has been saved",
+		"onlyBuyers": "You can review this product once you have bought it and the order is paid.",
+		"signInNote": "Bought this product? Sign in to review it.",
+		"signIn": "Sign in",
+		"empty": "No reviews yet",
+		"ratingLabel": "{rating} out of 5 stars",
+		"customer": "Customer",
+		"you": "You",
+		"delete": "Delete",
+		"deleteTitle": "Delete this review?",
+		"deleteConfirm": "The review is removed from the shop for good. This can’t be undone.",
+		"deleteYes": "Yes, delete review",
+		"back": "Keep review",
+		"deleted": "Review deleted",
+		"errors": {
+			"ratingRequired": "Please choose 1 to 5 stars",
+			"commentTooLong": "Your review can have at most 1000 characters",
+			"notSignedIn": "Please sign in to continue",
+			"notBought": "Only customers who bought this product can review it",
+			"reviewNotFound": "Review not found",
+			"notAllowed": "You can only delete your own review",
+			"unknown": "Something went wrong. Please try again."
+		}
 	},
 	"ProductImages": {
 		"imageAlt": "{name} – image {index} of {total}",
@@ -206,7 +242,8 @@
 		},
 		"free": "Free",
 		"each": "{price} each",
-		"vatIncluded": "incl. {rate} VAT"
+		"vatIncluded": "incl. {rate} VAT",
+		"writeReview": "Write a review"
 	},
 	"OrderDetails": {
 		"title": "Order Details",
