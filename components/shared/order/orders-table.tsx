@@ -8,7 +8,7 @@ import { StatusPill } from '@/components/shared/order/order-parts'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import ConfirmActionButton from '@/components/admin/confirm-action-button'
+import ConfirmActionButton from '@/components/shared/confirm-action-button'
 import {
 	Table,
 	TableBody,

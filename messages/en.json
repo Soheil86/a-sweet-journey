@@ -174,14 +174,10 @@
 		"checkout": "Proceed to Checkout",
 		"removeOne": "Remove one",
 		"addOne": "Add one",
-		"orderSummary": "Order Summary",
-		"shipping": "Shipping",
-		"free": "Free",
 		"total": "Total",
 		"freeShippingHint": "Add {amount} more for free shipping",
 		"freeShippingReached": "You get free shipping!",
 		"each": "{price} each",
-		"vatIncluded": "incl. {rate} VAT",
 		"items": "Items ({count})"
 	},
 	"ShippingAddress": {

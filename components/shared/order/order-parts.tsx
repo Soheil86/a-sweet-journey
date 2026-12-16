@@ -14,9 +14,9 @@ import { Link } from '@/i18n/navigation'
 import { cn } from '@/lib/utils'
 import { CURRENCY, TAX_RATE, isPaymentMethodName, type PaymentMethodName } from '@/lib/constants'
 import type { OrderItem, ShippingAddress } from '@/types'
+import SectionCard from '@/components/shared/section-card'
 import ProductPrice from '@/components/shared/product/product-price'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
 	Table,
 	TableBody,
@@ -26,7 +26,7 @@ import {
 	TableRow,
 } from '@/components/ui/table'
 
-// Building blocks shared by the place order page and the order details page.
+// Building blocks shared by the cart, the place order page and the order details page.
 // No 'use client': they work in server and client components alike.
 
 // An icon for each payment method (TypeScript makes sure none is missing)
@@ -155,9 +155,9 @@ export const LineTotal = ({
 	</div>
 )
 
-// One row of a price summary (cart, place order, order details).
+// One row of OrderSummaryCard.
 // The total row is bigger and bold.
-export const SummaryRow = ({
+const SummaryRow = ({
 	label,
 	children,
 	isTotal,
@@ -179,7 +179,7 @@ export const SummaryRow = ({
 
 // The VAT contained in the total, as a small line under it ("incl. 7% VAT  3,14 €").
 // Prices include VAT, so this is information only: it is not added to the total.
-export const VatRow = ({ label, value }: { label: string; value: number }) => (
+const VatRow = ({ label, value }: { label: string; value: number }) => (
 	<div className='-mt-2 flex items-baseline justify-between gap-2 text-xs text-muted-foreground'>
 		<span>{label}</span>
 		<ProductPrice plain value={value} />
@@ -187,48 +187,46 @@ export const VatRow = ({ label, value }: { label: string; value: number }) => (
 )
 
 // "7 %" / "7%" in the reader's language
-export const useVatRate = () => useFormatter().number(TAX_RATE, { style: 'percent' })
+const useVatRate = () => useFormatter().number(TAX_RATE, { style: 'percent' })
 
 // Shipping price, or a green "Free" when it costs nothing
-export const ShippingPrice = ({ value, freeLabel }: { value: number; freeLabel: string }) =>
+const ShippingPrice = ({ value, freeLabel }: { value: number; freeLabel: string }) =>
 	value === 0 ? (
 		<span className='font-medium text-success'>{freeLabel}</span>
 	) : (
 		<ProductPrice plain value={value} />
 	)
 
-// The "Order Summary" card. `children` goes under the total (e.g. a button).
-// Same rows in the same order as the cart: subtotal, shipping, total (incl. VAT).
+// The "Order Summary" card of the cart, place order and order pages: subtotal,
+// shipping, total (incl. VAT). `children` goes under the total (e.g. a button).
+// subtotalLabel: the cart also says how many items, e.g. "Subtotal (3 items)".
 export const OrderSummaryCard = ({
 	prices,
+	subtotalLabel,
 	children,
 }: {
 	prices: { itemsPrice: number; taxPrice: number; shippingPrice: number; totalPrice: number }
+	subtotalLabel?: string
 	children?: React.ReactNode
 }) => {
 	const t = useTranslations('PlaceOrder')
 	const vatRate = useVatRate()
 
 	return (
-		<Card>
-			<CardHeader>
-				<CardTitle className='text-lg font-semibold'>{t('orderSummary')}</CardTitle>
-			</CardHeader>
-			<CardContent className='flex flex-col gap-3'>
-				<SummaryRow label={t('itemsPrice')}>
-					<ProductPrice plain value={prices.itemsPrice} />
-				</SummaryRow>
-				<SummaryRow label={t('shipping')}>
-					<ShippingPrice value={prices.shippingPrice} freeLabel={t('free')} />
-				</SummaryRow>
-				<div className='my-1 border-t' />
-				<SummaryRow label={t('total')} isTotal>
-					<ProductPrice plain value={prices.totalPrice} />
-				</SummaryRow>
-				<VatRow label={t('vatIncluded', { rate: vatRate })} value={prices.taxPrice} />
-				{children}
-			</CardContent>
-		</Card>
+		<SectionCard title={t('orderSummary')} contentClassName='flex flex-col gap-3'>
+			<SummaryRow label={subtotalLabel ?? t('itemsPrice')}>
+				<ProductPrice plain value={prices.itemsPrice} />
+			</SummaryRow>
+			<SummaryRow label={t('shipping')}>
+				<ShippingPrice value={prices.shippingPrice} freeLabel={t('free')} />
+			</SummaryRow>
+			<div className='my-1 border-t' />
+			<SummaryRow label={t('total')} isTotal>
+				<ProductPrice plain value={prices.totalPrice} />
+			</SummaryRow>
+			<VatRow label={t('vatIncluded', { rate: vatRate })} value={prices.taxPrice} />
+			{children}
+		</SectionCard>
 	)
 }
 

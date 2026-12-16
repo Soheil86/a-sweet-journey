@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { Link } from '@/i18n/navigation'
-import { getProducts } from '@/lib/actions/product.actions'
+import { getProducts } from '@/lib/products'
 import { getCategories } from '@/lib/storefront'
 import { cn } from '@/lib/utils'
 import ProductList from '@/components/shared/product/product-list'

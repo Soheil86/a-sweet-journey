@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Check, Loader } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { Link, useRouter } from '@/i18n/navigation'
 import { slugify } from '@/lib/utils'
 import { productFormSchema } from '@/lib/validators'
@@ -15,6 +15,8 @@ import {
 	type SaveProductResult,
 } from '@/lib/actions/admin-product.actions'
 import { toast } from '@/components/ui/toast'
+import PendingIcon from '@/components/shared/pending-icon'
+import TextField from '@/components/shared/text-field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -177,18 +179,13 @@ const ProductForm = ({
 								</FormItem>
 							)}
 						/>
-						<FormField
+						<TextField
 							control={form.control}
 							name='price'
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>{t('priceEuro')}</FormLabel>
-									<FormControl>
-										<Input inputMode='decimal' placeholder='0,00' {...field} />
-									</FormControl>
-									<FormMessage formatMessage={translateError} />
-								</FormItem>
-							)}
+							label={t('priceEuro')}
+							translateError={translateError}
+							inputMode='decimal'
+							placeholder='0,00'
 						/>
 						<FormField
 							control={form.control}
@@ -209,19 +206,13 @@ const ProductForm = ({
 				<div className='flex flex-col gap-6'>
 					<Card>
 						<CardContent className='grid gap-5'>
-							<FormField
+							<TextField
 								control={form.control}
 								name='stock'
-								render={({ field }) => (
-									<FormItem>
-										<FormLabel>{t('stock')}</FormLabel>
-										<FormControl>
-											<Input inputMode='numeric' {...field} />
-										</FormControl>
-										{isEdit && <p className='text-sm text-muted-foreground'>{t('stockHint')}</p>}
-										<FormMessage formatMessage={translateError} />
-									</FormItem>
-								)}
+								label={t('stock')}
+								hint={isEdit ? t('stockHint') : undefined}
+								translateError={translateError}
+								inputMode='numeric'
 							/>
 							<FormField
 								control={form.control}
@@ -264,7 +255,9 @@ const ProductForm = ({
 
 				<div className='flex flex-wrap gap-2 lg:col-span-3'>
 					<Button type='submit' disabled={isPending || (isEdit && !form.formState.isDirty)}>
-						{isPending ? <Loader className='animate-spin' /> : <Check />}
+						<PendingIcon pending={isPending}>
+							<Check />
+						</PendingIcon>
 						{isEdit ? t('save') : t('create')}
 					</Button>
 					<Button variant='ghost' nativeButton={false} render={<Link href='/admin/products' />}>

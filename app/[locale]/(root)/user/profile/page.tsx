@@ -2,7 +2,7 @@ import { Metadata } from 'next'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { requireSignedInUser } from '@/lib/auth-guard'
 import { shippingAddressSchema } from '@/lib/validators'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import SectionCard from '@/components/shared/section-card'
 import ShippingAddressForm from '../../shipping-address/shipping-address-form'
 import PaymentMethodForm from '../../payment-method/payment-method-form'
 import ProfileForm from './profile-form'
@@ -30,45 +30,27 @@ const ProfilePage = async () => {
 			<h1 className='h2-bold'>{t('profile')}</h1>
 
 			<div className='grid max-w-2xl gap-6'>
-				<ProfileCard title={t('personalDetails')} description={t('personalDetailsDescription')}>
+				<SectionCard title={t('personalDetails')} description={t('personalDetailsDescription')}>
 					<ProfileForm name={user.name} email={user.email} />
-				</ProfileCard>
+				</SectionCard>
 
-				<ProfileCard title={t('shippingAddress')} description={t('shippingAddressDescription')}>
+				<SectionCard title={t('shippingAddress')} description={t('shippingAddressDescription')}>
 					<ShippingAddressForm address={address} variant='profile' />
-				</ProfileCard>
+				</SectionCard>
 
-				<ProfileCard title={t('paymentMethod')} description={t('paymentMethodDescription')}>
+				<SectionCard title={t('paymentMethod')} description={t('paymentMethodDescription')}>
 					<PaymentMethodForm preferredPaymentMethod={user.paymentMethod} variant='profile' />
-				</ProfileCard>
+				</SectionCard>
 
 				{/* Only for accounts that sign in with a password */}
 				{user.hasPassword && (
-					<ProfileCard title={t('password')} description={t('passwordDescription')}>
+					<SectionCard title={t('password')} description={t('passwordDescription')}>
 						<PasswordForm />
-					</ProfileCard>
+					</SectionCard>
 				)}
 			</div>
 		</div>
 	)
 }
-
-const ProfileCard = ({
-	title,
-	description,
-	children,
-}: {
-	title: string
-	description: string
-	children: React.ReactNode
-}) => (
-	<Card>
-		<CardHeader>
-			<CardTitle className='text-lg font-semibold'>{title}</CardTitle>
-			<CardDescription>{description}</CardDescription>
-		</CardHeader>
-		<CardContent>{children}</CardContent>
-	</Card>
-)
 
 export default ProfilePage

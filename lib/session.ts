@@ -35,5 +35,3 @@ export const getSignedInUser = cache(async () => {
 	const { password, ...rest } = user
 	return { ...rest, hasPassword: password !== null }
 })
-
-export type SignedInUser = NonNullable<Awaited<ReturnType<typeof getSignedInUser>>>

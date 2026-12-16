@@ -2,7 +2,7 @@
 
 import { useTransition } from 'react'
 import { useTranslations } from 'next-intl'
-import { Ban, Loader, Minus, Plus } from 'lucide-react'
+import { Ban, Minus, Plus } from 'lucide-react'
 import { Cart, CartItem } from '@/types'
 import {
 	addItemToCart,
@@ -11,8 +11,9 @@ import {
 } from '@/lib/actions/cart.actions'
 import { useRouter } from '@/i18n/navigation'
 import { toast } from '@/components/ui/toast'
+import PendingIcon from '@/components/shared/pending-icon'
 import { Button } from '@/components/ui/button'
-import QuantityStepper, { stepperButton } from '@/components/shared/quantity-stepper'
+import QuantityStepper, { StepperButton } from '@/components/shared/quantity-stepper'
 
 // "Add to cart" on the product page. Once the product is in the cart it turns
 // into − qty + buttons. `stock` limits how many can be added: sold out shows a
@@ -76,34 +77,21 @@ const AddToCart = ({ cart, item, stock }: { cart?: Cart; item: CartItem; stock: 
 					className='w-full justify-between'
 					qty={existItem.qty}
 					decrease={
-						<Button
-							type='button'
-							variant='ghost'
-							size='icon'
-							className={stepperButton}
+						<StepperButton
+							icon={Minus}
+							label={t('removeOne')}
+							pending={isPending}
 							onClick={handleRemoveFromCart}
-							disabled={isPending}
-							aria-label={t('removeOne')}
-						>
-							{isPending ? (
-								<Loader className='size-4 animate-spin' />
-							) : (
-								<Minus className='size-4' />
-							)}
-						</Button>
+						/>
 					}
 					increase={
-						<Button
-							type='button'
-							variant='ghost'
-							size='icon'
-							className={stepperButton}
+						<StepperButton
+							icon={Plus}
+							label={t('addOne')}
+							pending={isPending}
+							disabled={reachedStock}
 							onClick={handleAddToCart}
-							disabled={isPending || reachedStock}
-							aria-label={t('addOne')}
-						>
-							{isPending ? <Loader className='size-4 animate-spin' /> : <Plus className='size-4' />}
-						</Button>
+						/>
 					}
 				/>
 				{reachedStock && (
@@ -115,7 +103,9 @@ const AddToCart = ({ cart, item, stock }: { cart?: Cart; item: CartItem; stock: 
 
 	return (
 		<Button className='w-full' type='button' onClick={handleAddToCart} disabled={isPending}>
-			{isPending ? <Loader className='size-4 animate-spin' /> : <Plus className='size-4' />}
+			<PendingIcon pending={isPending}>
+				<Plus />
+			</PendingIcon>
 			{t('addToCart')}
 		</Button>
 	)

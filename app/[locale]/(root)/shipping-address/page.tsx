@@ -3,8 +3,8 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import { getCheckoutData } from '@/lib/checkout'
 import { paymentMethodSchema } from '@/lib/validators'
 import ShippingAddressForm from './shipping-address-form'
-import { CheckoutProvider } from '@/components/shared/checkout-provider'
-import CheckoutSteps from '@/components/shared/checkout-steps'
+import { CheckoutProvider } from '@/components/shared/checkout/checkout-provider'
+import CheckoutSteps from '@/components/shared/checkout/checkout-steps'
 
 export async function generateMetadata(): Promise<Metadata> {
 	const t = await getTranslations('ShippingAddress')

@@ -1,78 +1,39 @@
 'use client'
 
 import { useActionState } from 'react'
-import { useFormStatus } from 'react-dom'
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { signInUser, type SignInState } from '@/lib/actions/user.actions'
-import { useErrorMessage } from '@/lib/use-error-message'
-import FieldError from '@/components/shared/field-error'
-
-// Defined outside the form, so React keeps the same button between renders.
-// useFormStatus only works in a component rendered INSIDE the <form>.
-const SignInButton = () => {
-	const t = useTranslations('SignIn')
-	const { pending } = useFormStatus()
-
-	return (
-		<Button type='submit' disabled={pending} className='w-full'>
-			{pending ? t('submitting') : t('submit')}
-		</Button>
-	)
-}
+import { AuthField, AuthSubmit } from '../auth-form-parts'
 
 const CredentialsSignInForm = ({ callbackUrl }: { callbackUrl: string }) => {
 	const t = useTranslations('SignIn')
-	const errorMessage = useErrorMessage('SignIn')
 	const [state, action] = useActionState<SignInState, FormData>(signInUser, {})
-
-	const emailError = state.errors?.email
-	const passwordError = state.errors?.password
 
 	return (
 		<form action={action} className='space-y-6'>
 			<input type='hidden' name='callbackUrl' value={callbackUrl} />
 
-			<div className='space-y-2'>
-				<Label htmlFor='email'>{t('email')}</Label>
-				<Input
-					id='email'
-					name='email'
-					type='email'
-					required
-					autoComplete='email'
-					// Keeps the typed email after a failed attempt
-					defaultValue={state.email ?? ''}
-					aria-invalid={!!emailError}
-					aria-describedby={emailError ? 'email-error' : undefined}
-				/>
-				<FieldError id='email-error' codes={emailError} section='SignIn' />
-			</div>
+			<AuthField
+				section='SignIn'
+				name='email'
+				label={t('email')}
+				type='email'
+				autoComplete='email'
+				// Keeps the typed email after a failed attempt
+				defaultValue={state.email ?? ''}
+				errors={state.errors?.email}
+			/>
+			<AuthField
+				section='SignIn'
+				name='password'
+				label={t('password')}
+				type='password'
+				autoComplete='current-password'
+				errors={state.errors?.password}
+			/>
 
-			<div className='space-y-2'>
-				<Label htmlFor='password'>{t('password')}</Label>
-				<Input
-					id='password'
-					name='password'
-					type='password'
-					required
-					autoComplete='current-password'
-					aria-invalid={!!passwordError}
-					aria-describedby={passwordError ? 'password-error' : undefined}
-				/>
-				<FieldError id='password-error' codes={passwordError} section='SignIn' />
-			</div>
-
-			<SignInButton />
-
-			{state.message && (
-				<p role='alert' className='text-center text-sm text-destructive'>
-					{errorMessage(state.message)}
-				</p>
-			)}
+			<AuthSubmit section='SignIn' error={state.message} />
 
 			<p className='text-center text-sm text-muted-foreground'>
 				{t('noAccount')}{' '}

@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server'
 import { Link } from '@/i18n/navigation'
-import { getProducts } from '@/lib/actions/product.actions'
+import { getProducts } from '@/lib/products'
 import { HOME_FAVOURITES } from '@/lib/constants'
 import { getCategories, pickFavourites } from '@/lib/storefront'
 import ProductList from '@/components/shared/product/product-list'

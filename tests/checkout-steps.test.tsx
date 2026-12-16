@@ -14,7 +14,7 @@ jest.mock('@/i18n/navigation', () => ({
 	useRouter: jest.fn(),
 }))
 
-import CheckoutSteps, { getCheckoutTarget } from '@/components/shared/checkout-steps'
+import CheckoutSteps, { getCheckoutTarget } from '@/components/shared/checkout/checkout-steps'
 
 const render = (current: number, hasPaymentMethod?: boolean) => {
 	const html = renderToStaticMarkup(

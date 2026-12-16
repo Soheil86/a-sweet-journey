@@ -8,7 +8,8 @@ import { requireAdmin } from '@/lib/auth-guard'
 import { getOrderSummary } from '@/lib/actions/admin-order.actions'
 import OrdersTable from '@/components/shared/order/orders-table'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import SectionCard from '@/components/shared/section-card'
+import { Card, CardContent } from '@/components/ui/card'
 import Charts from './charts'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -57,15 +58,9 @@ const AdminOverviewPage = async () => {
 				/>
 			</div>
 
-			<Card>
-				<CardHeader>
-					<CardTitle className='text-lg font-semibold'>{t('dashboard.revenueByMonth')}</CardTitle>
-					<CardDescription>{t('dashboard.last12Months')}</CardDescription>
-				</CardHeader>
-				<CardContent>
-					<Charts salesByMonth={summary.salesByMonth} />
-				</CardContent>
-			</Card>
+			<SectionCard title={t('dashboard.revenueByMonth')} description={t('dashboard.last12Months')}>
+				<Charts salesByMonth={summary.salesByMonth} />
+			</SectionCard>
 
 			<section className='flex flex-col gap-3'>
 				<div className='flex items-center justify-between gap-4'>

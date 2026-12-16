@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { ArrowLeft, Check } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import { Button } from '@/components/ui/button'
-import { useCheckout } from '@/components/shared/checkout-provider'
+import { useCheckout } from '@/components/shared/checkout/checkout-provider'
 import { cn } from '@/lib/utils'
 
 // href: the step's page. Signing in has none: it's always done by the time these are shown.

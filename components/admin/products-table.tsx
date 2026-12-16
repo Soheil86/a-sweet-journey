@@ -16,7 +16,7 @@ import {
 	TableHeader,
 	TableRow,
 } from '@/components/ui/table'
-import ConfirmActionButton from './confirm-action-button'
+import ConfirmActionButton from '@/components/shared/confirm-action-button'
 
 // The admin products list: photo + name, category, price, stock, featured, Edit.
 // Delete only for products that were never ordered (old orders still need them).

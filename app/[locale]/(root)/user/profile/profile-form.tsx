@@ -5,22 +5,17 @@ import { useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Check, Loader } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { useRouter } from '@/i18n/navigation'
 import { updateProfileSchema } from '@/lib/validators'
 import { updateProfile } from '@/lib/actions/user.actions'
 import { toast } from '@/components/ui/toast'
+import PendingIcon from '@/components/shared/pending-icon'
+import TextField from '@/components/shared/text-field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import {
-	Form,
-	FormControl,
-	FormField,
-	FormItem,
-	FormLabel,
-	FormMessage,
-} from '@/components/ui/form'
+import { Form } from '@/components/ui/form'
 import { useErrorMessage } from '@/lib/use-error-message'
 
 type ProfileValues = z.infer<typeof updateProfileSchema>
@@ -54,18 +49,12 @@ const ProfileForm = ({ name, email }: { name: string; email: string }) => {
 	return (
 		<Form {...form}>
 			<form className='space-y-5' method='post' onSubmit={form.handleSubmit(onSubmit)}>
-				<FormField
+				<TextField
 					control={form.control}
 					name='name'
-					render={({ field }) => (
-						<FormItem>
-							<FormLabel>{t('name')}</FormLabel>
-							<FormControl>
-								<Input autoComplete='name' {...field} />
-							</FormControl>
-							<FormMessage formatMessage={translateError} />
-						</FormItem>
-					)}
+					label={t('name')}
+					translateError={translateError}
+					autoComplete='name'
 				/>
 				{/* Read-only (not part of the form): changing the sign-in email needs a
 				    confirmation email first. Plain Label, because FormLabel needs a FormField. */}
@@ -83,7 +72,9 @@ const ProfileForm = ({ name, email }: { name: string; email: string }) => {
 					</p>
 				</div>
 				<Button type='submit' disabled={isPending || !form.formState.isDirty}>
-					{isPending ? <Loader className='animate-spin' /> : <Check />}
+					<PendingIcon pending={isPending}>
+						<Check />
+					</PendingIcon>
 					{t('save')}
 				</Button>
 			</form>

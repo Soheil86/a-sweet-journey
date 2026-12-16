@@ -76,12 +76,13 @@ app/api/             Auth.js, the photo upload endpoint and the Stripe webhook
 emails/              Order email templates (customer: placed, paid, cancelled; admins: new order); npm run email:dev
 components/
   ui/                shadcn components (kept as generated)
-  shared/            Shared by the shop pages (header, footer, order parts, ...)
-  admin/             Admin tables, list page frame, confirm button
+  shared/            Shared by the shop pages (header, footer, order parts, form fields, ...)
+  admin/             Admin tables, list page frame
 lib/
   actions/           Server actions ('use server'): each one checks who is calling
                      (order: the customer's orders, payment: paying online, admin-*: admins only)
   auth-guard.ts      requireUser / requireAdmin for pages, getAdminId for actions
+  products.ts        Reads products
   reviews.ts         Reads product reviews; only customers with a paid, delivered order can write one
   session.ts         getUserId / getSignedInUser (server-only)
   validators.ts      Zod schemas for forms and stored data

@@ -4,11 +4,12 @@ import { useEffect, useId, useRef, useState } from 'react'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { uploadPresigned } from '@vercel/blob/client'
-import { ImagePlus, Loader, Star, Upload, X } from 'lucide-react'
+import { ImagePlus, Star, Upload, X } from 'lucide-react'
 import { slugify } from '@/lib/utils'
 import type { ErrorKeyOf } from '@/lib/action-result'
 import { PRODUCT_IMAGE_MAX_MB, PRODUCT_IMAGE_TYPES, PRODUCT_MAX_IMAGES } from '@/lib/constants'
 import { PRODUCT_IMAGE_PATTERN } from '@/lib/validators'
+import PendingIcon from '@/components/shared/pending-icon'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
@@ -151,7 +152,9 @@ const ImagesInput = ({
 				disabled={!uploadsEnabled || uploading > 0}
 				onClick={() => fileInputRef.current?.click()}
 			>
-				{uploading > 0 ? <Loader className='animate-spin' /> : <Upload />}
+				<PendingIcon pending={uploading > 0}>
+					<Upload />
+				</PendingIcon>
 				{uploading > 0 ? t('uploading') : t('uploadImages')}
 			</Button>
 			<p className='text-sm text-muted-foreground'>

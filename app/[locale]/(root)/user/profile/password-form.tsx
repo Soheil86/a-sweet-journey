@@ -5,20 +5,14 @@ import { useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { KeyRound, Loader } from 'lucide-react'
+import { KeyRound } from 'lucide-react'
 import { changePasswordSchema } from '@/lib/validators'
 import { changePassword } from '@/lib/actions/user.actions'
 import { toast } from '@/components/ui/toast'
+import PendingIcon from '@/components/shared/pending-icon'
+import TextField from '@/components/shared/text-field'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import {
-	Form,
-	FormControl,
-	FormField,
-	FormItem,
-	FormLabel,
-	FormMessage,
-} from '@/components/ui/form'
+import { Form } from '@/components/ui/form'
 import { useErrorMessage } from '@/lib/use-error-message'
 
 type PasswordValues = z.infer<typeof changePasswordSchema>
@@ -65,23 +59,20 @@ const PasswordForm = () => {
 			{/* method: if it's sent before React has loaded, the passwords must not end up in the URL */}
 			<form className='space-y-5' method='post' onSubmit={form.handleSubmit(onSubmit)}>
 				{FIELDS.map(({ name, autoComplete }) => (
-					<FormField
+					<TextField
 						key={name}
 						control={form.control}
 						name={name}
-						render={({ field }) => (
-							<FormItem>
-								<FormLabel>{t(name)}</FormLabel>
-								<FormControl>
-									<Input type='password' autoComplete={autoComplete} {...field} />
-								</FormControl>
-								<FormMessage formatMessage={translateError} />
-							</FormItem>
-						)}
+						label={t(name)}
+						translateError={translateError}
+						type='password'
+						autoComplete={autoComplete}
 					/>
 				))}
 				<Button type='submit' disabled={isPending}>
-					{isPending ? <Loader className='animate-spin' /> : <KeyRound />}
+					<PendingIcon pending={isPending}>
+						<KeyRound />
+					</PendingIcon>
 					{t('changePassword')}
 				</Button>
 			</form>

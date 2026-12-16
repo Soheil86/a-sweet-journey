@@ -6,13 +6,13 @@ import { deleteReview } from '@/lib/actions/review.actions'
 import { redirectPastLastPage } from '@/lib/list-page'
 import { getMyReview, getProductReviews, hasBoughtProduct } from '@/lib/reviews'
 import { getUserId } from '@/lib/session'
-import ConfirmActionButton from '@/components/admin/confirm-action-button'
+import ConfirmActionButton from '@/components/shared/confirm-action-button'
 import EmptyState from '@/components/shared/empty-state'
 import Pagination from '@/components/shared/pagination'
+import SectionCard from '@/components/shared/section-card'
 import Rating from '@/components/shared/product/rating'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import ReviewForm from './review-form'
 
 // The reviews under a product: the form for customers who bought it (others read
@@ -75,46 +75,43 @@ const ProductReviews = async ({
 			</p>
 
 			<div className='mt-6 grid grid-cols-1 gap-8 md:grid-cols-5 md:items-start'>
-				<Card className='md:col-span-2'>
-					<CardHeader>
-						<CardTitle className='text-lg font-semibold'>
-							{myReview ? t('yourReview') : t('write')}
-						</CardTitle>
-					</CardHeader>
-					<CardContent className='flex flex-col gap-4'>
-						{/* Who already wrote one can always change it */}
-						{hasBought || myReview ? (
-							// key: a new form when the review was created or deleted
-							<ReviewForm
-								key={myReview?.id ?? 'new'}
-								productId={productId}
-								review={myReview ?? undefined}
-							/>
-						) : (
-							<p className='text-sm text-muted-foreground'>
-								{userId ? t('onlyBuyers') : t('signInNote')}
-							</p>
-						)}
-						{myReview && deleteButton(myReview.id)}
-						{!userId && (
-							<Button
-								variant='outline'
-								className='self-start'
-								nativeButton={false}
-								render={
-									<Link
-										href={{
-											pathname: '/sign-in',
-											query: { callbackUrl: `/${locale}${pathname}#reviews` },
-										}}
-									/>
-								}
-							>
-								{t('signIn')}
-							</Button>
-						)}
-					</CardContent>
-				</Card>
+				<SectionCard
+					title={myReview ? t('yourReview') : t('write')}
+					className='md:col-span-2'
+					contentClassName='flex flex-col gap-4'
+				>
+					{/* Who already wrote one can always change it */}
+					{hasBought || myReview ? (
+						// key: a new form when the review was created or deleted
+						<ReviewForm
+							key={myReview?.id ?? 'new'}
+							productId={productId}
+							review={myReview ?? undefined}
+						/>
+					) : (
+						<p className='text-sm text-muted-foreground'>
+							{userId ? t('onlyBuyers') : t('signInNote')}
+						</p>
+					)}
+					{myReview && deleteButton(myReview.id)}
+					{!userId && (
+						<Button
+							variant='outline'
+							className='self-start'
+							nativeButton={false}
+							render={
+								<Link
+									href={{
+										pathname: '/sign-in',
+										query: { callbackUrl: `/${locale}${pathname}#reviews` },
+									}}
+								/>
+							}
+						>
+							{t('signIn')}
+						</Button>
+					)}
+				</SectionCard>
 
 				<div className='flex flex-col gap-6 md:col-span-3'>
 					{reviews.length === 0 ? (

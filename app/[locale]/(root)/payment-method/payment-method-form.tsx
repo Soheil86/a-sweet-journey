@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { ArrowRight, Check, Loader } from 'lucide-react'
+import { ArrowRight, Check } from 'lucide-react'
 import { useRouter } from '@/i18n/navigation'
 import { paymentMethodSchema } from '@/lib/validators'
 import { DEFAULT_PAYMENT_METHOD, PAYMENT_METHODS } from '@/lib/constants'
@@ -13,13 +13,14 @@ import {
 	CHECKOUT_FORM_ID,
 	CheckoutBackButton,
 	getCheckoutTarget,
-} from '@/components/shared/checkout-steps'
+} from '@/components/shared/checkout/checkout-steps'
 import {
 	useCheckout,
 	useCheckoutTransition,
 	useLeaveHandler,
-} from '@/components/shared/checkout-provider'
+} from '@/components/shared/checkout/checkout-provider'
 import { toast } from '@/components/ui/toast'
+import PendingIcon from '@/components/shared/pending-icon'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
@@ -151,13 +152,9 @@ const PaymentMethodForm = ({ preferredPaymentMethod, variant = 'checkout' }: Pro
 							// On the profile page, Save waits until something was changed
 							disabled={isPending || (!isCheckout && !isDirty)}
 						>
-							{isPending ? (
-								<Loader className='w-4 h-4 animate-spin' />
-							) : isCheckout ? (
-								<ArrowRight className='w-4 h-4' />
-							) : (
-								<Check className='w-4 h-4' />
-							)}
+							<PendingIcon pending={isPending}>
+								{isCheckout ? <ArrowRight /> : <Check />}
+							</PendingIcon>
 							{isCheckout ? t('continue') : tAccount('save')}
 						</Button>
 					</div>

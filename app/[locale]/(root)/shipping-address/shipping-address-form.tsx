@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowRight, Check, Loader } from 'lucide-react'
+import { ArrowRight, Check } from 'lucide-react'
 import { useRouter } from '@/i18n/navigation'
 import { ShippingAddress } from '@/types'
 import { shippingAddressSchema } from '@/lib/validators'
@@ -12,23 +12,17 @@ import {
 	CHECKOUT_FORM_ID,
 	CheckoutBackButton,
 	getCheckoutTarget,
-} from '@/components/shared/checkout-steps'
+} from '@/components/shared/checkout/checkout-steps'
 import {
 	useCheckout,
 	useCheckoutTransition,
 	useLeaveHandler,
-} from '@/components/shared/checkout-provider'
+} from '@/components/shared/checkout/checkout-provider'
 import { toast } from '@/components/ui/toast'
+import PendingIcon from '@/components/shared/pending-icon'
+import TextField from '@/components/shared/text-field'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import {
-	Form,
-	FormControl,
-	FormField,
-	FormItem,
-	FormLabel,
-	FormMessage,
-} from '@/components/ui/form'
+import { Form } from '@/components/ui/form'
 import { useErrorMessage } from '@/lib/use-error-message'
 
 // Message keys from shippingAddressSchema and updateUserAddress (ShippingAddress.errors.*)
@@ -113,89 +107,50 @@ const ShippingAddressForm = ({ address, variant = 'checkout' }: Props) => {
 					// If it's sent before React has loaded, the entries must not end up in the URL
 					method='post'
 				>
-					<FormField
+					<TextField
 						control={form.control}
 						name='fullName'
-						render={({ field }) => (
-							<FormItem>
-								<FormLabel>{t('fullName')}</FormLabel>
-								<FormControl>
-									<Input placeholder={t('fullNamePlaceholder')} autoComplete='name' {...field} />
-								</FormControl>
-								<FormMessage formatMessage={translateError} />
-							</FormItem>
-						)}
+						label={t('fullName')}
+						translateError={translateError}
+						placeholder={t('fullNamePlaceholder')}
+						autoComplete='name'
 					/>
-					<FormField
+					<TextField
 						control={form.control}
 						name='streetAddress'
-						render={({ field }) => (
-							<FormItem>
-								<FormLabel>{t('streetAddress')}</FormLabel>
-								<FormControl>
-									<Input
-										placeholder={t('streetAddressPlaceholder')}
-										autoComplete='street-address'
-										{...field}
-									/>
-								</FormControl>
-								<FormMessage formatMessage={translateError} />
-							</FormItem>
-						)}
+						label={t('streetAddress')}
+						translateError={translateError}
+						placeholder={t('streetAddressPlaceholder')}
+						autoComplete='street-address'
 					/>
 					{/* City and postal code share a row on wider screens */}
 					<div className='flex flex-col md:flex-row gap-5'>
-						<FormField
+						<TextField
 							control={form.control}
 							name='city'
-							render={({ field }) => (
-								<FormItem className='w-full'>
-									<FormLabel>{t('city')}</FormLabel>
-									<FormControl>
-										<Input
-											placeholder={t('cityPlaceholder')}
-											autoComplete='address-level2'
-											{...field}
-										/>
-									</FormControl>
-									<FormMessage formatMessage={translateError} />
-								</FormItem>
-							)}
+							label={t('city')}
+							translateError={translateError}
+							className='w-full'
+							placeholder={t('cityPlaceholder')}
+							autoComplete='address-level2'
 						/>
-						<FormField
+						<TextField
 							control={form.control}
 							name='postalCode'
-							render={({ field }) => (
-								<FormItem className='w-full'>
-									<FormLabel>{t('postalCode')}</FormLabel>
-									<FormControl>
-										<Input
-											placeholder={t('postalCodePlaceholder')}
-											autoComplete='postal-code'
-											{...field}
-										/>
-									</FormControl>
-									<FormMessage formatMessage={translateError} />
-								</FormItem>
-							)}
+							label={t('postalCode')}
+							translateError={translateError}
+							className='w-full'
+							placeholder={t('postalCodePlaceholder')}
+							autoComplete='postal-code'
 						/>
 					</div>
-					<FormField
+					<TextField
 						control={form.control}
 						name='country'
-						render={({ field }) => (
-							<FormItem>
-								<FormLabel>{t('country')}</FormLabel>
-								<FormControl>
-									<Input
-										placeholder={t('countryPlaceholder')}
-										autoComplete='country-name'
-										{...field}
-									/>
-								</FormControl>
-								<FormMessage formatMessage={translateError} />
-							</FormItem>
-						)}
+						label={t('country')}
+						translateError={translateError}
+						placeholder={t('countryPlaceholder')}
+						autoComplete='country-name'
 					/>
 					<div className='flex flex-wrap gap-3 pt-3'>
 						{isCheckout && <CheckoutBackButton href='/cart' />}
@@ -204,13 +159,9 @@ const ShippingAddressForm = ({ address, variant = 'checkout' }: Props) => {
 							// On the profile page, Save waits until something was changed
 							disabled={isPending || (!isCheckout && !isDirty)}
 						>
-							{isPending ? (
-								<Loader className='w-4 h-4 animate-spin' />
-							) : isCheckout ? (
-								<ArrowRight className='w-4 h-4' />
-							) : (
-								<Check className='w-4 h-4' />
-							)}
+							<PendingIcon pending={isPending}>
+								{isCheckout ? <ArrowRight /> : <Check />}
+							</PendingIcon>
 							{isCheckout ? t('continue') : tAccount('save')}
 						</Button>
 					</div>

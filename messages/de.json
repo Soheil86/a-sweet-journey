@@ -174,14 +174,10 @@
 		"checkout": "Zur Kasse",
 		"removeOne": "Eins entfernen",
 		"addOne": "Eins hinzufügen",
-		"orderSummary": "Bestellübersicht",
-		"shipping": "Versand",
-		"free": "Kostenlos",
 		"total": "Gesamt",
 		"freeShippingHint": "Noch {amount} bis zum kostenlosen Versand",
 		"freeShippingReached": "Dein Versand ist kostenlos!",
 		"each": "{price} pro Stück",
-		"vatIncluded": "inkl. {rate} MwSt.",
 		"items": "Artikel ({count})"
 	},
 	"ShippingAddress": {

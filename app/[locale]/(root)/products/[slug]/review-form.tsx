@@ -5,13 +5,14 @@ import { useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Check, Loader } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { useRouter } from '@/i18n/navigation'
 import { REVIEW_COMMENT_MAX } from '@/lib/constants'
 import { reviewSchema } from '@/lib/validators'
 import { saveReview } from '@/lib/actions/review.actions'
 import { useErrorMessage } from '@/lib/use-error-message'
 import { toast } from '@/components/ui/toast'
+import PendingIcon from '@/components/shared/pending-icon'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import {
@@ -95,7 +96,9 @@ const ReviewForm = ({ productId, review }: { productId: string; review?: ReviewV
 					/>
 					<p className='text-xs text-muted-foreground'>{t('nameNote')}</p>
 					<Button type='submit' className='self-start' disabled={!form.formState.isDirty}>
-						{isPending ? <Loader className='animate-spin' /> : <Check />}
+						<PendingIcon pending={isPending}>
+							<Check />
+						</PendingIcon>
 						{review ? t('update') : t('submit')}
 					</Button>
 				</fieldset>

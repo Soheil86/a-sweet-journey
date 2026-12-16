@@ -5,7 +5,7 @@ import type {
 	insertOrderItemSchema,
 	paymentResultSchema,
 } from '@/lib/validators'
-import type { getProducts } from '@/lib/actions/product.actions'
+import type { getProducts } from '@/lib/products'
 import type { getMyCart } from '@/lib/actions/cart.actions'
 import type { getOrderById } from '@/lib/actions/order.actions'
 

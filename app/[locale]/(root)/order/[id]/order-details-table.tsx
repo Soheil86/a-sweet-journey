@@ -11,7 +11,8 @@ import {
 	ShippingAddressDetails,
 } from '@/components/shared/order/order-parts'
 import CopyButton from '@/components/shared/copy-button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import SectionCard from '@/components/shared/section-card'
+import { Card, CardContent } from '@/components/ui/card'
 import PayPalPayment from './paypal-payment'
 import StripePayment from './stripe-payment'
 import AdminOrderActions from './admin-order-actions'
@@ -190,36 +191,21 @@ const OrderDetailsTable = ({
 
 			<div className='grid grid-cols-1 gap-6 md:grid-cols-3'>
 				<div className='flex flex-col gap-6 md:col-span-2'>
-					<Card>
-						<CardHeader>
-							<CardTitle className='text-lg font-semibold'>{tOrder('paymentMethod')}</CardTitle>
-						</CardHeader>
-						<CardContent>
-							<PaymentMethodDetails method={order.paymentMethod} />
-						</CardContent>
-					</Card>
+					<SectionCard title={tOrder('paymentMethod')}>
+						<PaymentMethodDetails method={order.paymentMethod} />
+					</SectionCard>
 
-					<Card>
-						<CardHeader>
-							<CardTitle className='text-lg font-semibold'>{tOrder('shippingAddress')}</CardTitle>
-						</CardHeader>
-						<CardContent>
-							<ShippingAddressDetails address={order.shippingAddress} />
-						</CardContent>
-					</Card>
+					<SectionCard title={tOrder('shippingAddress')}>
+						<ShippingAddressDetails address={order.shippingAddress} />
+					</SectionCard>
 
-					<Card>
-						<CardHeader>
-							<CardTitle className='text-lg font-semibold'>{tOrder('orderItems')}</CardTitle>
-						</CardHeader>
-						<CardContent className='overflow-x-auto'>
-							{/* Reviews open once it's paid and delivered (the server checks again) */}
-							<OrderItemsTable
-								items={order.orderItems}
-								reviewLinks={isOwner && order.isPaid && order.isDelivered && !order.cancelledAt}
-							/>
-						</CardContent>
-					</Card>
+					<SectionCard title={tOrder('orderItems')} contentClassName='overflow-x-auto'>
+						{/* Reviews open once it's paid and delivered (the server checks again) */}
+						<OrderItemsTable
+							items={order.orderItems}
+							reviewLinks={isOwner && order.isPaid && order.isDelivered && !order.cancelledAt}
+						/>
+					</SectionCard>
 				</div>
 
 				<div className='md:sticky md:top-6 md:self-start'>

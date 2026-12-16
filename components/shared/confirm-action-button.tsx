@@ -1,12 +1,12 @@
 'use client'
 
 import { useState, useTransition, type ReactNode } from 'react'
-import { Loader } from 'lucide-react'
 import { useRouter } from '@/i18n/navigation'
 import type { ActionResult, ErrorSection } from '@/lib/action-result'
 import { useErrorMessage } from '@/lib/use-error-message'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import PendingIcon from '@/components/shared/pending-icon'
 import { toast } from '@/components/ui/toast'
 import {
 	AlertDialog,
@@ -20,7 +20,7 @@ import {
 	AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 
-// Every admin action that can't be undone: a button that asks "Are you sure?"
+// Every action that can't be undone (in the admin area, and deleting a review): a button that asks "Are you sure?"
 // in a dialog, then runs the server action, shows a message (success or the
 // translated error) and reloads the page's data (or goes to `redirectTo`).
 //
@@ -115,7 +115,7 @@ const ConfirmActionButton = ({
 						onClick={handleConfirm}
 						disabled={isPending}
 					>
-						{isPending ? <Loader className='animate-spin' /> : icon}
+						<PendingIcon pending={isPending}>{icon}</PendingIcon>
 						{confirmLabel}
 					</AlertDialogAction>
 				</AlertDialogFooter>

@@ -13,7 +13,7 @@ import {
 	TableHeader,
 	TableRow,
 } from '@/components/ui/table'
-import ConfirmActionButton from './confirm-action-button'
+import ConfirmActionButton from '@/components/shared/confirm-action-button'
 
 // The admin users list: name, email, role, number of orders, sign-up date, and
 // the actions (none on the admin's own row): Delete for customers without orders

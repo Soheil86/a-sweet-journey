@@ -1,11 +1,12 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { Check, Loader } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { useRouter } from '@/i18n/navigation'
 import { createOrder } from '@/lib/actions/order.actions'
-import { useCheckoutTransition } from '@/components/shared/checkout-provider'
+import { useCheckoutTransition } from '@/components/shared/checkout/checkout-provider'
 import { toast } from '@/components/ui/toast'
+import PendingIcon from '@/components/shared/pending-icon'
 import { Button } from '@/components/ui/button'
 
 // The "Place Order" button: creates the order from the cart, then opens it
@@ -37,7 +38,9 @@ const PlaceOrderForm = () => {
 
 	return (
 		<Button size='lg' className='mt-2 w-full' disabled={isPending} onClick={placeOrder}>
-			{isPending ? <Loader className='size-4 animate-spin' /> : <Check className='size-4' />}
+			<PendingIcon pending={isPending}>
+				<Check />
+			</PendingIcon>
 			{t('placeOrder')}
 		</Button>
 	)

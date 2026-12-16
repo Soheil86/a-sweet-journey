@@ -10,7 +10,7 @@ import {
 	markCashOrderPaid,
 	markOrderDelivered,
 } from '@/lib/actions/admin-order.actions'
-import ConfirmActionButton from '@/components/admin/confirm-action-button'
+import ConfirmActionButton from '@/components/shared/confirm-action-button'
 
 // Admins only: "Mark as paid" (unpaid cash on delivery), "Mark as delivered" (paid or
 // cash), "Cancel order" (not paid) and "Delete order" (cancelled). None can be
