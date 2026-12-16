@@ -1,11 +1,12 @@
 // Tests for the order page's "what happens next" box and status steps: what the
 // customer sees for each kind of order. Rendered to HTML on the server, like the
-// real page; the PayPal and admin buttons are stand-ins.
+// real page; the PayPal buttons, card form and admin buttons are stand-ins.
 import { describe, expect, jest, test } from '@jest/globals'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { NextIntlClientProvider } from 'next-intl'
 import en from '@/messages/en.json'
 import type { Order } from '@/types'
+import type { StripeCheckout } from '@/lib/order-payment'
 
 jest.mock('@/i18n/navigation', () => ({
 	Link: ({ href, children, ...props }: { href: string; children?: React.ReactNode }) => (
@@ -18,6 +19,10 @@ jest.mock('next/image', () => ({ __esModule: true, default: () => null }))
 jest.mock('@/app/[locale]/(root)/order/[id]/paypal-payment', () => ({
 	__esModule: true,
 	default: () => <div>PAYPAL_BUTTONS</div>,
+}))
+jest.mock('@/app/[locale]/(root)/order/[id]/stripe-payment', () => ({
+	__esModule: true,
+	default: () => <div>CARD_FORM</div>,
 }))
 jest.mock('@/app/[locale]/(root)/order/[id]/admin-order-actions', () => ({
 	__esModule: true,
@@ -54,7 +59,10 @@ function fakeOrder(overrides: Partial<Order> = {}) {
 	} as unknown as Order
 }
 
-const render = (order: Order, props: { isOwner?: boolean; paypalClientId?: string } = {}) =>
+const render = (
+	order: Order,
+	props: { isOwner?: boolean; paypalClientId?: string; stripeCheckout?: StripeCheckout } = {},
+) =>
 	renderToStaticMarkup(
 		<NextIntlClientProvider locale='en' messages={en} timeZone='Europe/Berlin'>
 			<OrderDetailsTable order={order} isOwner {...props} />
@@ -73,6 +81,18 @@ describe('order page: what happens next', () => {
 		// Nothing is prepared before the payment
 		expect(html).not.toContain('In preparation')
 		expect(html).not.toContain('Continue shopping')
+	})
+
+	test('unpaid card order: one step left, with the card form', () => {
+		const html = render(fakeOrder({ paymentMethod: 'Stripe' }), {
+			stripeCheckout: { state: 'pay', clientSecret: 'secret' },
+		})
+
+		expect(html).toContain('One step left: pay for your order')
+		expect(html).toContain('Pay by credit card to confirm your order.')
+		expect(html.split('CARD_FORM')).toHaveLength(2)
+		expect(html).not.toContain('PAYPAL_BUTTONS')
+		expect(html).not.toContain('In preparation')
 	})
 
 	test('paid: thank you, where it goes, and links on', () => {

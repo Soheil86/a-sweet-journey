@@ -101,7 +101,7 @@ export default function OrderEmail({
 	const number = formatOrderNumber(order.id)
 	const orderUrl = `${SERVER_URL}/${locale}/order/${order.id}`
 	const method = order.paymentMethod
-	const needsPayPal = kind === 'placed' && method === 'PayPal' && !order.isPaid
+	const needsPayment = kind === 'placed' && method !== 'CashOnDelivery' && !order.isPaid
 
 	// The line under the intro that says how payment works (new orders only)
 	const paymentNote =
@@ -109,9 +109,9 @@ export default function OrderEmail({
 			? null
 			: method === 'PayPal'
 				? t('placed.payPayPal')
-				: method === 'CashOnDelivery'
-					? t('placed.payCash')
-					: t('placed.payLater')
+				: method === 'Stripe'
+					? t('placed.payCard')
+					: t('placed.payCash')
 
 	const address = order.shippingAddress
 	// Accounts made without a name get "NO_NAME" (schema default): greet them by
@@ -169,7 +169,7 @@ export default function OrderEmail({
 							</Text>
 						)}
 						<Button href={orderUrl} style={button}>
-							{needsPayPal ? t('payNow') : t('viewOrder')}
+							{needsPayment ? t('payNow') : t('viewOrder')}
 						</Button>
 					</Section>
 

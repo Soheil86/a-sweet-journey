@@ -1,6 +1,7 @@
 import { useFormatter, useTranslations } from 'next-intl'
 import { Ban, CircleCheck, Clock } from 'lucide-react'
 import type { Order } from '@/types'
+import type { StripeCheckout } from '@/lib/order-payment'
 import { cn, formatOrderNumber } from '@/lib/utils'
 import { isPaymentMethodName } from '@/lib/constants'
 import {
@@ -12,6 +13,7 @@ import {
 import CopyButton from '@/components/shared/copy-button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import PayPalPayment from './paypal-payment'
+import StripePayment from './stripe-payment'
 import AdminOrderActions from './admin-order-actions'
 import OrderNextSteps from './order-next-steps'
 
@@ -72,12 +74,14 @@ const OrderStatusTimeline = ({
 // The details of one order: status, payment, delivery, items and totals.
 // paypalClientId is only set when the viewer can pay this order with PayPal
 // (the page decides: own order, not paid yet, paid with PayPal).
+// stripeCheckout is the same for orders paid by card.
 // canMarkPaid / canMarkDelivered / canCancel / canDelete show the admin-only buttons (the page decides).
 // isOwner: the viewer placed this order (admins can open other people's orders,
 // but the thank you and "what happens next" box is for the customer).
 const OrderDetailsTable = ({
 	order,
 	paypalClientId,
+	stripeCheckout,
 	isOwner = false,
 	canMarkPaid = false,
 	canMarkDelivered = false,
@@ -86,6 +90,7 @@ const OrderDetailsTable = ({
 }: {
 	order: Order
 	paypalClientId?: string
+	stripeCheckout?: StripeCheckout
 	isOwner?: boolean
 	canMarkPaid?: boolean
 	canMarkDelivered?: boolean
@@ -111,7 +116,7 @@ const OrderDetailsTable = ({
 			? order.user.name
 			: order.shippingAddress.fullName
 
-	// What a waiting step says: an unpaid PayPal order waits for its payment
+	// What a waiting step says: an unpaid online order waits for its payment
 	// (and nothing is prepared yet); paid and cash orders are being prepared
 	const paidPending = isCash && !order.isDelivered ? t('waiting.onDelivery') : t('waiting.payment')
 	const deliveredPending = order.isPaid || isCash ? t('waiting.preparing') : t('pending')
@@ -136,6 +141,13 @@ const OrderDetailsTable = ({
 					isPaid={order.isPaid}
 				>
 					{paypalClientId && <PayPalPayment orderId={order.id} paypalClientId={paypalClientId} />}
+					{stripeCheckout && (
+						<StripePayment
+							orderId={order.id}
+							totalPrice={order.totalPrice}
+							checkout={stripeCheckout}
+						/>
+					)}
 				</OrderNextSteps>
 			)}
 

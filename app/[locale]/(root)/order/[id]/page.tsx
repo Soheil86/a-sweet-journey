@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { getAdminId, requireUser } from '@/lib/auth-guard'
 import { getOrderById } from '@/lib/actions/order.actions'
+import { getStripeCheckout } from '@/lib/order-payment'
 import OrderDetailsTable from './order-details-table'
 
 type Props = {
@@ -58,9 +59,18 @@ const OrderDetailsPage = async ({ params }: Props) => {
 		throw new Error('PAYPAL_CLIENT_ID is missing')
 	}
 
+	// The card form, with the same rules as the PayPal buttons
+	const canPayWithStripe =
+		order.userId === sessionUser.id &&
+		!order.isPaid &&
+		!order.cancelledAt &&
+		order.paymentMethod === 'Stripe'
+	const stripeCheckout = canPayWithStripe ? await getStripeCheckout(order) : undefined
+
 	return (
 		<OrderDetailsTable
 			order={order}
+			stripeCheckout={stripeCheckout}
 			paypalClientId={canPayWithPayPal ? paypalClientId : undefined}
 			isOwner={order.userId === sessionUser.id}
 			canMarkPaid={canMarkPaid}

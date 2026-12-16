@@ -156,7 +156,7 @@ export const paymentResultSchema = z.object({
 	pricePaid: z.string(),
 })
 
-// Before the payment, paymentResult only holds the PayPal order id
+// Before the payment, paymentResult only holds the id of the PayPal order or Stripe payment
 export const pendingPaymentSchema = paymentResultSchema.pick({ id: true })
 
 // Schema for the "Personal details" card on the profile page. Only the name:

@@ -271,7 +271,7 @@
 			"thanks": "Danke, {name}!",
 			"paid": "Deine Zahlung ist eingegangen. Wir bereiten deine Bestellung jetzt vor und liefern sie nach {city}.",
 			"cash": "Deine Bestellung ist bestätigt. Wir bereiten sie vor und liefern sie nach {city}. Du bezahlst bar bei der Lieferung.",
-			"payLater": "Deine Bestellung ist bestätigt. Wir beginnen mit der Zubereitung, sobald deine Zahlung eingegangen ist.",
+			"payTextCard": "Bezahle mit Kreditkarte, um deine Bestellung abzuschließen. Wir beginnen mit der Zubereitung, sobald deine Zahlung eingegangen ist.",
 			"emailSent": "Wir haben dir eine Bestätigung per E-Mail geschickt.",
 			"continueShopping": "Weiter einkaufen",
 			"myOrders": "Meine Bestellungen"
@@ -281,6 +281,14 @@
 		"paid": "Danke! Deine Bestellung wurde bezahlt.",
 		"loading": "PayPal wird geladen…",
 		"loadError": "PayPal konnte nicht geladen werden. Bitte lade die Seite neu.",
+		"card": {
+			"loading": "Kartenformular wird geladen…",
+			"loadError": "Das Kartenformular konnte nicht geladen werden. Bitte lade die Seite neu.",
+			"pay": "{amount} bezahlen",
+			"paying": "Zahlung läuft…",
+			"connectionLost": "Die Verbindung wurde unterbrochen. Bitte lade die Seite neu, um zu sehen, ob deine Zahlung angekommen ist.",
+			"checkLater": "Wir prüfen deine Zahlung noch. Bitte lade die Seite in ein paar Minuten neu. Du musst nicht noch einmal bezahlen."
+		},
 		"errors": {
 			"notSignedIn": "Bitte melde dich an, um fortzufahren",
 			"orderNotFound": "Bestellung nicht gefunden",
@@ -288,7 +296,9 @@
 			"notPayPal": "Diese Bestellung wird nicht mit PayPal bezahlt",
 			"paymentFailed": "Die Zahlung konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
 			"unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
-			"orderCancelled": "Diese Bestellung wurde storniert"
+			"orderCancelled": "Diese Bestellung wurde storniert",
+			"notStripe": "Diese Bestellung wird nicht mit Kreditkarte bezahlt",
+			"processing": "Deine Zahlung wird gerade verarbeitet. Sobald sie abgeschlossen ist, siehst du es auf dieser Seite."
 		}
 	},
 	"AdminOrder": {
@@ -310,7 +320,9 @@
 			"orderChanged": "Die Bestellung wurde gerade geändert. Bitte lade die Seite neu.",
 			"onlyCancelledCanBeDeleted": "Nur stornierte Bestellungen können gelöscht werden. Storniere die Bestellung zuerst.",
 			"alreadyDelivered": "Diese Bestellung ist bereits als geliefert markiert",
-			"notPaidYet": "Diese Bestellung ist noch nicht bezahlt und kann nicht als geliefert markiert werden"
+			"notPaidYet": "Diese Bestellung ist noch nicht bezahlt und kann nicht als geliefert markiert werden",
+			"paymentProcessing": "Die Zahlung des Kunden wird noch verarbeitet. Bitte versuche es in ein paar Minuten erneut.",
+			"paymentMismatch": "Die Zahlung bei Stripe passt nicht zu dieser Bestellung. Erstatte sie im Stripe-Dashboard und storniere dann die Bestellung."
 		},
 		"cancelConfirm": "Diese Bestellung stornieren? Die Artikel kommen zurück ins Lager. Das kann nicht rückgängig gemacht werden.",
 		"cancelYes": "Ja, stornieren",
@@ -574,7 +586,7 @@
 			"intro": "Wir haben deine Bestellung erhalten und freuen uns schon darauf, sie für dich zu backen.",
 			"payPayPal": "Bitte bezahle sie auf deiner Bestellseite mit PayPal, damit wir mit der Zubereitung beginnen können.",
 			"payCash": "Du bezahlst bar bei der Lieferung.",
-			"payLater": "Wir melden uns, sobald deine Zahlung eingegangen ist."
+			"payCard": "Bitte bezahle sie auf deiner Bestellseite mit Kreditkarte, damit wir mit der Zubereitung beginnen können."
 		},
 		"paid": {
 			"subject": "Zahlung für Bestellung #{number} erhalten",

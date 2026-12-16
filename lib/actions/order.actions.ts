@@ -12,13 +12,19 @@ import {
 	insertOrderSchema,
 	paymentMethodSchema,
 	paymentResultSchema,
-	pendingPaymentSchema,
 	shippingAddressSchema,
 } from '../validators'
 import { paypal } from '../paypal'
+import {
+	closeStripePayment,
+	OrderNotPayableError,
+	savedPaymentId,
+	settleStripePayment,
+	updateOrderToPaid,
+} from '../order-payment'
+import { stripePayments } from '../stripe'
 import { CURRENCY } from '../constants'
 import { cleanSearch, findPage } from '../db-helpers'
-import type { PaymentResult } from '@/types'
 import type { Prisma } from '@/lib/generated/prisma/client'
 import { getAdminId } from '@/lib/auth-guard'
 import { getSignedInUser, getUserId } from '@/lib/session'
@@ -113,7 +119,7 @@ export async function createOrder(): Promise<CreateOrderResult> {
 		// Emails go out after the response, so the customer doesn't wait for them
 		after(() => sendOrderEmail(created.id, 'placed'))
 		// Tell the admins there is something to bake. Only cash orders: online payments do
-		// it once they are paid (see approvePayPalOrder), because some never are.
+		// it once they are paid (see approvePayPalOrder and settleStripePayment), because some never are.
 		if (order.data.paymentMethod === 'CashOnDelivery') {
 			after(() => sendOrderEmail(created.id, 'newOrder'))
 		}
@@ -240,7 +246,7 @@ export async function getAllOrders({ page, query }: { page: number; query?: stri
 }
 
 // ---------------------------------------------------------------------------
-// PayPal payment
+// Online payment: PayPal and Stripe
 // ---------------------------------------------------------------------------
 
 type PaymentError = ErrorKeyOf<'Payment'>
@@ -248,19 +254,12 @@ type PaymentError = ErrorKeyOf<'Payment'>
 // On failure, message is a translation key (Payment.errors.*)
 export type CreatePayPalOrderResult = ActionResult<PaymentError, { paypalOrderId: string }>
 export type ApprovePayPalOrderResult = ActionResult<PaymentError>
+export type ConfirmStripePaymentResult = ActionResult<PaymentError>
 
-// Thrown when the order can't be marked paid anymore: another request already
-// did it, or an admin cancelled the order in the meantime
-class OrderNotPayableError extends Error {
-	constructor(readonly reason: 'alreadyPaid' | 'orderCancelled') {
-		super(reason)
-	}
-}
-
-// The checks both PayPal actions need. Server actions can be called directly
+// The checks all payment actions need. Server actions can be called directly
 // from the browser, so we never trust the orderId alone: the caller must be
-// signed in, own the order, and the order must be an unpaid PayPal order.
-async function getPayableOrder(orderId: string) {
+// signed in, own the order, and the order must be unpaid, with this method.
+async function getPayableOrder(orderId: string, method: 'PayPal' | 'Stripe') {
 	if (!z.uuid().safeParse(orderId).success) {
 		return { success: false, message: 'orderNotFound' } as const
 	}
@@ -275,8 +274,8 @@ async function getPayableOrder(orderId: string) {
 	}
 	if (order.isPaid) return { success: false, message: 'alreadyPaid' } as const
 	if (order.cancelledAt) return { success: false, message: 'orderCancelled' } as const
-	if (order.paymentMethod !== 'PayPal') {
-		return { success: false, message: 'notPayPal' } as const
+	if (order.paymentMethod !== method) {
+		return { success: false, message: method === 'PayPal' ? 'notPayPal' : 'notStripe' } as const
 	}
 
 	return { success: true, order } as const
@@ -285,7 +284,7 @@ async function getPayableOrder(orderId: string) {
 // Step 1 (customer clicks the PayPal button): create the PayPal order for this
 // order's total and remember its id, so step 2 can check it is the same payment.
 export async function createPayPalOrder(orderId: string): Promise<CreatePayPalOrderResult> {
-	const payable = await getPayableOrder(orderId)
+	const payable = await getPayableOrder(orderId, 'PayPal')
 	if (!payable.success) return payable
 	const { order } = payable
 
@@ -311,13 +310,12 @@ export async function approvePayPalOrder(
 	orderId: string,
 	paypalOrderId: string,
 ): Promise<ApprovePayPalOrderResult> {
-	const payable = await getPayableOrder(orderId)
+	const payable = await getPayableOrder(orderId, 'PayPal')
 	if (!payable.success) return payable
 	const { order } = payable
 
 	// The PayPal order must be the one we created for this order in step 1
-	const pending = pendingPaymentSchema.safeParse(order.paymentResult)
-	if (!pending.success || pending.data.id !== paypalOrderId) {
+	if (savedPaymentId(order.paymentResult) !== paypalOrderId) {
 		return { success: false, message: 'paymentFailed' }
 	}
 
@@ -376,6 +374,30 @@ export async function approvePayPalOrder(
 	return { success: true }
 }
 
+// The customer paid in the card form: ask Stripe whether that's true, then mark the
+// order paid. Stripe's webhook does the same, for customers who close the page too early.
+export async function confirmStripePayment(orderId: string): Promise<ConfirmStripePaymentResult> {
+	const payable = await getPayableOrder(orderId, 'Stripe')
+	if (!payable.success) {
+		// The webhook was faster: that's a success, the page only has to show it
+		if (payable.message === 'alreadyPaid') {
+			revalidatePath('/[locale]/order/[id]', 'page')
+			return { success: true }
+		}
+		return payable
+	}
+
+	try {
+		const paymentId = savedPaymentId(payable.order.paymentResult)
+		const payment = paymentId ? await stripePayments.find(paymentId) : null
+		if (!payment) return { success: false, message: 'paymentFailed' }
+		return await settleStripePayment(payment)
+	} catch (error) {
+		console.error('Checking the Stripe payment failed:', { orderId, error })
+		return { success: false, message: 'unknown' }
+	}
+}
+
 // ---------------------------------------------------------------------------
 // Admin: cash on delivery
 // ---------------------------------------------------------------------------
@@ -384,8 +406,8 @@ export async function approvePayPalOrder(
 export type AdminOrderActionResult = ActionResult<ErrorKeyOf<'AdminOrder'>>
 
 // An admin confirms that a cash-on-delivery order was paid (the customer paid
-// the driver). Only admins, only unpaid cash-on-delivery orders: PayPal orders
-// are marked paid by the PayPal capture, never by hand.
+// the driver). Only admins, only unpaid cash-on-delivery orders: online orders
+// are marked paid by PayPal or Stripe, never by hand.
 export async function markCashOrderPaid(orderId: string): Promise<AdminOrderActionResult> {
 	const adminId = await getAdminId()
 	if (!adminId) return { success: false, message: 'notAllowed' }
@@ -427,7 +449,7 @@ export async function markCashOrderPaid(orderId: string): Promise<AdminOrderActi
 
 // An admin confirms that the customer has the order. Paid orders, or cash on delivery
 // (also before it's marked as paid: the money is handed over at the door).
-// An unpaid PayPal order isn't prepared, so it can't be delivered.
+// An unpaid online order isn't prepared, so it can't be delivered.
 export async function markOrderDelivered(orderId: string): Promise<AdminOrderActionResult> {
 	if (!(await getAdminId())) return { success: false, message: 'notAllowed' }
 
@@ -463,6 +485,28 @@ export async function markOrderDelivered(orderId: string): Promise<AdminOrderAct
 	return { success: true }
 }
 
+// The customer may have opened the order page while it was being cancelled, which creates
+// a new payment. From now on the page doesn't create any, so closing that one is enough.
+// Never throws: the order is already cancelled.
+async function closeNewerStripePayment(orderId: string, closedPaymentId: string | null) {
+	try {
+		const order = await prisma.order.findUnique({
+			where: { id: orderId },
+			select: { paymentResult: true },
+		})
+		const paymentId = savedPaymentId(order?.paymentResult)
+		if (!paymentId || paymentId === closedPaymentId) return
+
+		const reason = await closeStripePayment(paymentId)
+		if (reason) throw new Error(reason)
+	} catch (error) {
+		console.error('A cancelled order may still have an open Stripe payment, check it:', {
+			orderId,
+			error,
+		})
+	}
+}
+
 // Thrown inside the cancel transaction when the order changed after we read it
 class OrderChangedError extends Error {}
 
@@ -485,6 +529,14 @@ export async function cancelOrder(orderId: string): Promise<AdminOrderActionResu
 		if (order.cancelledAt) return { success: false, message: 'alreadyCancelled' }
 		if (order.isPaid) return { success: false, message: 'cannotCancelPaid' }
 
+		// First at Stripe, so the customer can't pay for an order that is already cancelled
+		const isStripe = order.paymentMethod === 'Stripe'
+		const closedPaymentId = savedPaymentId(order.paymentResult)
+		if (isStripe) {
+			const reason = await closeStripePayment(closedPaymentId)
+			if (reason) return { success: false, message: reason }
+		}
+
 		await prisma.$transaction(async (tx) => {
 			// Only if nothing changed since we read it (paid, delivered or cancelled by
 			// someone else at the same moment): then the items aren't put back twice
@@ -502,6 +554,8 @@ export async function cancelOrder(orderId: string): Promise<AdminOrderActionResu
 				})
 			}
 		})
+
+		if (isStripe) await closeNewerStripePayment(orderId, closedPaymentId)
 	} catch (error) {
 		if (error instanceof OrderChangedError) return { success: false, message: 'orderChanged' }
 		console.error('Cancelling the order failed:', { orderId, error })
@@ -514,25 +568,6 @@ export async function cancelOrder(orderId: string): Promise<AdminOrderActionResu
 	revalidatePath('/[locale]/admin/orders', 'page')
 	revalidatePath('/[locale]/user/orders', 'page')
 	return { success: true }
-}
-
-// Mark an order as paid. (Stock was already taken when the order was placed.)
-// NOT exported on purpose: every export of a 'use server' file can be called
-// from the browser, and this function does no permission checks itself.
-async function updateOrderToPaid(orderId: string, paymentResult: PaymentResult) {
-	// The conditions in the where make this safe against double clicks and against
-	// a cancel at the same moment: only an unpaid, not cancelled order is changed
-	const marked = await prisma.order.updateMany({
-		where: { id: orderId, isPaid: false, cancelledAt: null },
-		data: { isPaid: true, paidAt: new Date(), paymentResult },
-	})
-	if (marked.count === 0) {
-		const current = await prisma.order.findUnique({
-			where: { id: orderId },
-			select: { cancelledAt: true },
-		})
-		throw new OrderNotPayableError(current?.cancelledAt ? 'orderCancelled' : 'alreadyPaid')
-	}
 }
 
 // ---------------------------------------------------------------------------

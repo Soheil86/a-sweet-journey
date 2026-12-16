@@ -1,7 +1,7 @@
 # Arezoo's Sweet Journey
 
 The online shop for Arezoo's cakes and pastries, in German and English.
-Customers browse, fill a cart and pay with PayPal or cash on delivery; admins
+Customers browse, fill a cart and pay with PayPal, by credit card or in cash on delivery; admins
 manage products (with photo upload), orders and users. Customers can review the
 products they bought.
 
@@ -25,7 +25,7 @@ products they bought.
 - **next-intl** for German and English (`messages/de.json`, `messages/en.json`)
 - **Prisma 7** on a **Neon** Postgres database
 - **Auth.js v5** (email + password, sessions in a signed cookie)
-- **PayPal** for payments, **Vercel Blob** for product photos
+- **PayPal** and **Stripe** for payments, **Vercel Blob** for product photos
 - **Resend** and **React Email** for order emails
 - **Tailwind CSS v4** and shadcn components (on Base UI)
 - **Jest** for tests; hosted on **Vercel**
@@ -51,16 +51,16 @@ npm run db:seed
 
 ## Scripts
 
-| Command             | What it does                                                    |
-| ------------------- | --------------------------------------------------------------- |
-| `npm run dev`       | Starts the shop locally                                         |
-| `npm run build`     | Builds it like Vercel does                                      |
-| `npm test`          | Runs the tests (fake database and PayPal: nothing real changes) |
-| `npm run typecheck` | Checks the TypeScript types                                     |
-| `npm run lint`      | ESLint, then checks that both languages have the same texts     |
-| `npm run format`    | Formats all files with Prettier (`format:check` only checks)    |
-| `npm run db:seed`   | Sample data, see the warning above                              |
-| `npm run email:dev` | Previews the order emails at http://localhost:3001              |
+| Command             | What it does                                                      |
+| ------------------- | ----------------------------------------------------------------- |
+| `npm run dev`       | Starts the shop locally                                           |
+| `npm run build`     | Builds it like Vercel does                                        |
+| `npm test`          | Runs the tests (fake database and payments: nothing real changes) |
+| `npm run typecheck` | Checks the TypeScript types                                       |
+| `npm run lint`      | ESLint, then checks that both languages have the same texts       |
+| `npm run format`    | Formats all files with Prettier (`format:check` only checks)      |
+| `npm run db:seed`   | Sample data, see the warning above                                |
+| `npm run email:dev` | Previews the order emails at http://localhost:3001                |
 
 GitHub runs typecheck, lint, format check and tests on every push
 (`.github/workflows/ci.yml`).
@@ -72,7 +72,7 @@ app/[locale]/        Pages, by language (/de/..., /en/...)
   (root)/            The shop: home, products, cart, checkout, orders, profile
   (auth)/            Sign in and sign up
   admin/             Admin area: overview, products, orders, users
-app/api/             Auth.js and the photo upload endpoint
+app/api/             Auth.js, the photo upload endpoint and the Stripe webhook
 emails/              Order email templates (customer: placed, paid, cancelled; admins: new order); npm run email:dev
 components/
   ui/                shadcn components (kept as generated)
@@ -85,6 +85,7 @@ lib/
   session.ts         getUserId / getSignedInUser (server-only)
   validators.ts      Zod schemas for forms and stored data
   pricing.ts         Prices: all include VAT (7%), free shipping from 100 €
+  order-payment.ts   Marks orders as paid, and the Stripe payment of an order
   order-emails.tsx   Sends the order emails through Resend: customers in the order's
                      language, admins in the shop's default language
 messages/            The texts in English and German
@@ -107,5 +108,9 @@ needs it goes live.
 ## Deploying
 
 Vercel deploys every push: `main` goes live, other branches get a preview
-address. Settings (database, PayPal, sign-in secret, Blob) are set in the Vercel
+address. Settings (database, PayPal, Stripe, sign-in secret, Blob) are set in the Vercel
 project under Environment Variables; `.env.example` lists them all.
+
+Stripe reports payments to `/api/webhooks/stripe`. Create that webhook in the
+Stripe dashboard (event `payment_intent.succeeded`) and save its signing secret as
+`STRIPE_WEBHOOK_SECRET`.

@@ -9,7 +9,6 @@ export const TAX_RATE = 0.07
 export const LATEST_PRODUCTS_LIMIT = Number(process.env.LATEST_PRODUCTS_LIMIT) || 8
 
 // Every payment method the shop knows (each has a text in PaymentMethod.methods).
-// Stripe is listed but not built yet: customers who choose it can't pay online.
 export const PAYMENT_METHOD_NAMES = ['PayPal', 'Stripe', 'CashOnDelivery'] as const
 export type PaymentMethodName = (typeof PAYMENT_METHOD_NAMES)[number]
 

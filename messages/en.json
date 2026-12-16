@@ -271,7 +271,7 @@
 			"thanks": "Thank you, {name}!",
 			"paid": "Your payment was received. We're now preparing your order and will deliver it to {city}.",
 			"cash": "Your order is confirmed. We're preparing it and will deliver it to {city}. You pay in cash on delivery.",
-			"payLater": "Your order is confirmed. We'll start preparing it as soon as your payment has arrived.",
+			"payTextCard": "Pay by credit card to confirm your order. We start preparing it as soon as your payment has arrived.",
 			"emailSent": "We've sent you a confirmation by email.",
 			"continueShopping": "Continue shopping",
 			"myOrders": "My orders"
@@ -281,6 +281,14 @@
 		"paid": "Thank you! Your order has been paid.",
 		"loading": "Loading PayPal…",
 		"loadError": "PayPal could not be loaded. Please refresh the page.",
+		"card": {
+			"loading": "Loading the card form…",
+			"loadError": "The card form could not be loaded. Please refresh the page.",
+			"pay": "Pay {amount}",
+			"paying": "Paying…",
+			"connectionLost": "The connection was lost. Please refresh the page to see whether your payment went through.",
+			"checkLater": "We’re still checking your payment. Please reload the page in a few minutes. You don’t need to pay again."
+		},
 		"errors": {
 			"notSignedIn": "Please sign in to continue",
 			"orderNotFound": "Order not found",
@@ -288,7 +296,9 @@
 			"notPayPal": "This order is not paid with PayPal",
 			"paymentFailed": "The payment could not be completed. Please try again.",
 			"unknown": "Something went wrong. Please try again.",
-			"orderCancelled": "This order was cancelled"
+			"orderCancelled": "This order was cancelled",
+			"notStripe": "This order is not paid by credit card",
+			"processing": "Your payment is being processed. This page will show it as paid as soon as it’s done."
 		}
 	},
 	"AdminOrder": {
@@ -310,7 +320,9 @@
 			"orderChanged": "The order has just changed. Please reload the page.",
 			"onlyCancelledCanBeDeleted": "Only cancelled orders can be deleted. Cancel the order first.",
 			"alreadyDelivered": "This order is already marked as delivered",
-			"notPaidYet": "This order isn’t paid yet, so it can’t be marked as delivered"
+			"notPaidYet": "This order isn’t paid yet, so it can’t be marked as delivered",
+			"paymentProcessing": "The customer’s payment is still being processed. Please try again in a few minutes.",
+			"paymentMismatch": "The payment at Stripe doesn’t match this order. Refund it in the Stripe dashboard, then cancel the order."
 		},
 		"cancelConfirm": "Cancel this order? Its items go back into stock. This can’t be undone.",
 		"cancelYes": "Yes, cancel order",
@@ -574,7 +586,7 @@
 			"intro": "We've received your order and can't wait to bake it for you.",
 			"payPayPal": "Please pay with PayPal on your order page, so we can start preparing it.",
 			"payCash": "You pay in cash when your order is delivered.",
-			"payLater": "We'll let you know as soon as your payment has arrived."
+			"payCard": "Please pay by credit card on your order page, so we can start preparing it."
 		},
 		"paid": {
 			"subject": "Payment received for order #{number}",

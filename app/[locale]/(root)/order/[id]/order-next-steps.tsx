@@ -4,7 +4,8 @@ import { Link } from '@/i18n/navigation'
 import { Button } from '@/components/ui/button'
 
 // The box at the top of an open order, for its owner: what happens next.
-// - PayPal, not paid yet: the one step left, with the PayPal buttons (children)
+// - PayPal or card, not paid yet: the one step left, with the PayPal buttons or
+//   the card form (children)
 // - otherwise: a thank you, where the order goes and how it's paid, and links on
 // Not shown for cancelled or delivered orders (the page decides).
 const OrderNextSteps = ({
@@ -22,7 +23,7 @@ const OrderNextSteps = ({
 }) => {
 	const t = useTranslations('OrderDetails.next')
 
-	if (!isPaid && paymentMethod === 'PayPal') {
+	if (!isPaid && paymentMethod !== 'CashOnDelivery') {
 		return (
 			<section
 				aria-labelledby='next-steps'
@@ -34,7 +35,9 @@ const OrderNextSteps = ({
 						<h2 id='next-steps' className='font-semibold'>
 							{t('payHeading')}
 						</h2>
-						<p className='text-sm text-muted-foreground'>{t('payText')}</p>
+						<p className='text-sm text-muted-foreground'>
+							{paymentMethod === 'Stripe' ? t('payTextCard') : t('payText')}
+						</p>
 					</div>
 				</div>
 				{children && <div className='w-full md:max-w-xs'>{children}</div>}
@@ -42,11 +45,7 @@ const OrderNextSteps = ({
 		)
 	}
 
-	const message = isPaid
-		? t('paid', { city })
-		: paymentMethod === 'CashOnDelivery'
-			? t('cash', { city })
-			: t('payLater')
+	const message = isPaid ? t('paid', { city }) : t('cash', { city })
 
 	return (
 		<section
