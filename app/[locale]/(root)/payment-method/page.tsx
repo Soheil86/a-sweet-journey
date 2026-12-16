@@ -2,6 +2,7 @@ import { Metadata } from 'next'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { redirect } from '@/i18n/navigation'
 import { getCheckoutData } from '@/lib/checkout'
+import { CheckoutProvider } from '@/components/shared/checkout-provider'
 import CheckoutSteps from '@/components/shared/checkout-steps'
 import PaymentMethodForm from './payment-method-form'
 
@@ -22,10 +23,10 @@ const PaymentMethodPage = async () => {
 	}
 
 	return (
-		<>
+		<CheckoutProvider>
 			<CheckoutSteps current={2} />
 			<PaymentMethodForm preferredPaymentMethod={user.paymentMethod} />
-		</>
+		</CheckoutProvider>
 	)
 }
 

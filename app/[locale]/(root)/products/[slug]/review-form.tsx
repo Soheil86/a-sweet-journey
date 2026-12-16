@@ -56,7 +56,7 @@ const ReviewForm = ({ productId, review }: { productId: string; review?: ReviewV
 
 	return (
 		<Form {...form}>
-			<form onSubmit={form.handleSubmit(onSubmit)}>
+			<form method='post' onSubmit={form.handleSubmit(onSubmit)}>
 				{/* Locked while saving, so nothing typed meanwhile gets lost */}
 				<fieldset disabled={isPending} className='flex min-w-0 flex-col gap-4'>
 					<FormField

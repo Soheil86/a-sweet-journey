@@ -53,7 +53,7 @@ const ProfileForm = ({ name, email }: { name: string; email: string }) => {
 
 	return (
 		<Form {...form}>
-			<form className='space-y-5' onSubmit={form.handleSubmit(onSubmit)}>
+			<form className='space-y-5' method='post' onSubmit={form.handleSubmit(onSubmit)}>
 				<FormField
 					control={form.control}
 					name='name'

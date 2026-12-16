@@ -1,10 +1,10 @@
 'use client'
 
-import { useTransition } from 'react'
 import { useTranslations } from 'next-intl'
 import { Check, Loader } from 'lucide-react'
 import { useRouter } from '@/i18n/navigation'
 import { createOrder } from '@/lib/actions/order.actions'
+import { useCheckoutTransition } from '@/components/shared/checkout-provider'
 import { toast } from '@/components/ui/toast'
 import { Button } from '@/components/ui/button'
 
@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button'
 const PlaceOrderForm = () => {
 	const t = useTranslations('PlaceOrder')
 	const router = useRouter()
-	const [isPending, startTransition] = useTransition()
+	const [isPending, startTransition] = useCheckoutTransition()
 
 	const placeOrder = () => {
 		startTransition(async () => {

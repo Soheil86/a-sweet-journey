@@ -4,7 +4,8 @@ import { Pencil } from 'lucide-react'
 import { Link, redirect } from '@/i18n/navigation'
 import { getCheckoutData } from '@/lib/checkout'
 import { paymentMethodSchema } from '@/lib/validators'
-import CheckoutSteps from '@/components/shared/checkout-steps'
+import { CheckoutProvider } from '@/components/shared/checkout-provider'
+import CheckoutSteps, { CheckoutBackButton } from '@/components/shared/checkout-steps'
 import {
 	OrderItemsTable,
 	OrderSummaryCard,
@@ -48,7 +49,7 @@ const PlaceOrderPage = async () => {
 	const t = await getTranslations('PlaceOrder')
 
 	return (
-		<>
+		<CheckoutProvider>
 			<CheckoutSteps current={3} />
 			<h1 className='h2-bold mb-6'>{t('title')}</h1>
 			<div className='grid grid-cols-1 gap-6 md:grid-cols-3'>
@@ -87,10 +88,11 @@ const PlaceOrderPage = async () => {
 				<div className='md:sticky md:top-6 md:self-start'>
 					<OrderSummaryCard prices={cart}>
 						<PlaceOrderForm />
+						<CheckoutBackButton href='/payment-method' className='w-full' />
 					</OrderSummaryCard>
 				</div>
 			</div>
-		</>
+		</CheckoutProvider>
 	)
 }
 

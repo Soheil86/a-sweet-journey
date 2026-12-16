@@ -1,6 +1,5 @@
 'use client'
 
-import { useTransition } from 'react'
 import { useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -9,6 +8,16 @@ import { useRouter } from '@/i18n/navigation'
 import { ShippingAddress } from '@/types'
 import { shippingAddressSchema } from '@/lib/validators'
 import { updateUserAddress } from '@/lib/actions/user.actions'
+import {
+	CHECKOUT_FORM_ID,
+	CheckoutBackButton,
+	getCheckoutTarget,
+} from '@/components/shared/checkout-steps'
+import {
+	useCheckout,
+	useCheckoutTransition,
+	useLeaveHandler,
+} from '@/components/shared/checkout-provider'
 import { toast } from '@/components/ui/toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -51,9 +60,12 @@ const ShippingAddressForm = ({ address, variant = 'checkout' }: Props) => {
 		},
 	})
 
-	const [isPending, startTransition] = useTransition()
+	const checkout = useCheckout()
+	const [isPending, startTransition] = useCheckoutTransition()
 
-	const onSubmit = (values: ShippingAddress) => {
+	// Saves, then goes to `target` (on the profile page: stays)
+	const save = (values: ShippingAddress, target: string) => {
+		if (isPending) return
 		startTransition(async () => {
 			const res = await updateUserAddress(values)
 
@@ -63,13 +75,24 @@ const ShippingAddressForm = ({ address, variant = 'checkout' }: Props) => {
 			}
 
 			if (isCheckout) {
-				router.push('/payment-method')
+				router.push(target)
 			} else {
 				toast.add({ type: 'success', description: tAccount('saved') })
 				form.reset(values) // The saved values are the new starting point
 			}
 		})
 	}
+
+	const { isDirty } = form.formState
+	// Going back: complete entries are saved first. Incomplete ones can't be, so ask.
+	useLeaveHandler((href) => {
+		if (isDirty) {
+			form.handleSubmit(
+				(values) => save(values, href),
+				() => checkout?.askToLeave(href),
+			)()
+		} else router.push(href)
+	})
 
 	return (
 		<div className={isCheckout ? 'max-w-md mx-auto space-y-6' : undefined}>
@@ -80,7 +103,16 @@ const ShippingAddressForm = ({ address, variant = 'checkout' }: Props) => {
 				</div>
 			)}
 			<Form {...form}>
-				<form className='space-y-5' onSubmit={form.handleSubmit(onSubmit)}>
+				<form
+					id={isCheckout ? CHECKOUT_FORM_ID : undefined}
+					className='space-y-5'
+					// Continue, or a step at the top of the page
+					onSubmit={form.handleSubmit((values, event) =>
+						save(values, getCheckoutTarget(event, '/payment-method')),
+					)}
+					// If it's sent before React has loaded, the entries must not end up in the URL
+					method='post'
+				>
 					<FormField
 						control={form.control}
 						name='fullName'
@@ -165,21 +197,23 @@ const ShippingAddressForm = ({ address, variant = 'checkout' }: Props) => {
 							</FormItem>
 						)}
 					/>
-					<Button
-						type='submit'
-						// On the profile page, Save waits until something was changed
-						disabled={isPending || (!isCheckout && !form.formState.isDirty)}
-						className='mt-3'
-					>
-						{isPending ? (
-							<Loader className='w-4 h-4 animate-spin' />
-						) : isCheckout ? (
-							<ArrowRight className='w-4 h-4' />
-						) : (
-							<Check className='w-4 h-4' />
-						)}
-						{isCheckout ? t('continue') : tAccount('save')}
-					</Button>
+					<div className='flex flex-wrap gap-3 pt-3'>
+						{isCheckout && <CheckoutBackButton href='/cart' />}
+						<Button
+							type='submit'
+							// On the profile page, Save waits until something was changed
+							disabled={isPending || (!isCheckout && !isDirty)}
+						>
+							{isPending ? (
+								<Loader className='w-4 h-4 animate-spin' />
+							) : isCheckout ? (
+								<ArrowRight className='w-4 h-4' />
+							) : (
+								<Check className='w-4 h-4' />
+							)}
+							{isCheckout ? t('continue') : tAccount('save')}
+						</Button>
+					</div>
 				</form>
 			</Form>
 		</div>

@@ -105,7 +105,11 @@ const ProductForm = ({
 
 	return (
 		<Form {...form}>
-			<form className='grid gap-6 lg:grid-cols-3' onSubmit={form.handleSubmit(onSubmit)}>
+			<form
+				className='grid gap-6 lg:grid-cols-3'
+				method='post'
+				onSubmit={form.handleSubmit(onSubmit)}
+			>
 				<Card className='lg:col-span-2'>
 					<CardContent className='grid gap-5 sm:grid-cols-2'>
 						<FormField

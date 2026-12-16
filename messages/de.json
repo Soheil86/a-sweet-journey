@@ -216,7 +216,14 @@
 		"userLogin": "Anmeldung",
 		"shippingAddress": "Lieferadresse",
 		"paymentMethod": "Zahlungsart",
-		"placeOrder": "Bestellung aufgeben"
+		"placeOrder": "Bestellung aufgeben",
+		"label": "Bestellschritte",
+		"done": "erledigt",
+		"back": "Zurück",
+		"leaveTitle": "Ohne Speichern verlassen?",
+		"leaveText": "Deine Angaben sind noch nicht vollständig und können deshalb nicht gespeichert werden.",
+		"stay": "Hier bleiben",
+		"leave": "Ohne Speichern verlassen"
 	},
 	"PlaceOrder": {
 		"title": "Bestellung aufgeben",
@@ -229,7 +236,7 @@
 		"itemsPrice": "Zwischensumme",
 		"shipping": "Versand",
 		"total": "Gesamt",
-		"placeOrder": "Bestellung aufgeben",
+		"placeOrder": "Zahlungspflichtig bestellen",
 		"orderSummary": "Bestellübersicht",
 		"errors": {
 			"notSignedIn": "Bitte melde dich an, um fortzufahren",

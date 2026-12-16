@@ -62,7 +62,8 @@ const PasswordForm = () => {
 
 	return (
 		<Form {...form}>
-			<form className='space-y-5' onSubmit={form.handleSubmit(onSubmit)}>
+			{/* method: if it's sent before React has loaded, the passwords must not end up in the URL */}
+			<form className='space-y-5' method='post' onSubmit={form.handleSubmit(onSubmit)}>
 				{FIELDS.map(({ name, autoComplete }) => (
 					<FormField
 						key={name}

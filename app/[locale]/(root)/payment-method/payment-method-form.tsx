@@ -1,6 +1,5 @@
 'use client'
 
-import { useTransition } from 'react'
 import { useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -10,6 +9,16 @@ import { useRouter } from '@/i18n/navigation'
 import { paymentMethodSchema } from '@/lib/validators'
 import { DEFAULT_PAYMENT_METHOD, PAYMENT_METHODS } from '@/lib/constants'
 import { updateUserPaymentMethod } from '@/lib/actions/user.actions'
+import {
+	CHECKOUT_FORM_ID,
+	CheckoutBackButton,
+	getCheckoutTarget,
+} from '@/components/shared/checkout-steps'
+import {
+	useCheckout,
+	useCheckoutTransition,
+	useLeaveHandler,
+} from '@/components/shared/checkout-provider'
 import { toast } from '@/components/ui/toast'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -41,7 +50,8 @@ const PaymentMethodForm = ({ preferredPaymentMethod, variant = 'checkout' }: Pro
 	const tAccount = useTranslations('Account')
 	const isCheckout = variant === 'checkout'
 	const translateError = useErrorMessage('PaymentMethod')
-	const [isPending, startTransition] = useTransition()
+	const checkout = useCheckout()
+	const [isPending, startTransition] = useCheckoutTransition()
 
 	const form = useForm<PaymentMethodValues>({
 		resolver: zodResolver(paymentMethodSchema),
@@ -53,7 +63,9 @@ const PaymentMethodForm = ({ preferredPaymentMethod, variant = 'checkout' }: Pro
 		},
 	})
 
-	const onSubmit = (values: PaymentMethodValues) => {
+	// Saves, then goes to `target` (on the profile page: stays)
+	const save = (values: PaymentMethodValues, target: string) => {
+		if (isPending) return
 		startTransition(async () => {
 			const res = await updateUserPaymentMethod(values)
 
@@ -63,13 +75,24 @@ const PaymentMethodForm = ({ preferredPaymentMethod, variant = 'checkout' }: Pro
 			}
 
 			if (isCheckout) {
-				router.push('/place-order')
+				router.push(target)
 			} else {
 				toast.add({ type: 'success', description: tAccount('saved') })
 				form.reset(values)
 			}
 		})
 	}
+
+	const { isDirty } = form.formState
+	// Going back: complete entries are saved first. Incomplete ones can't be, so ask.
+	useLeaveHandler((href) => {
+		if (isDirty) {
+			form.handleSubmit(
+				(values) => save(values, href),
+				() => checkout?.askToLeave(href),
+			)()
+		} else router.push(href)
+	})
 
 	return (
 		<div className={isCheckout ? 'max-w-md mx-auto space-y-6' : undefined}>
@@ -80,7 +103,16 @@ const PaymentMethodForm = ({ preferredPaymentMethod, variant = 'checkout' }: Pro
 				</div>
 			)}
 			<Form {...form}>
-				<form className='space-y-8' onSubmit={form.handleSubmit(onSubmit)}>
+				<form
+					id={isCheckout ? CHECKOUT_FORM_ID : undefined}
+					className='space-y-8'
+					// Continue, or a step at the top of the page
+					onSubmit={form.handleSubmit((values, event) =>
+						save(values, getCheckoutTarget(event, '/place-order')),
+					)}
+					// If it's sent before React has loaded, the entries must not end up in the URL
+					method='post'
+				>
 					<FormField
 						control={form.control}
 						name='type'
@@ -112,20 +144,23 @@ const PaymentMethodForm = ({ preferredPaymentMethod, variant = 'checkout' }: Pro
 							</FormItem>
 						)}
 					/>
-					<Button
-						type='submit'
-						// On the profile page, Save waits until something was changed
-						disabled={isPending || (!isCheckout && !form.formState.isDirty)}
-					>
-						{isPending ? (
-							<Loader className='w-4 h-4 animate-spin' />
-						) : isCheckout ? (
-							<ArrowRight className='w-4 h-4' />
-						) : (
-							<Check className='w-4 h-4' />
-						)}
-						{isCheckout ? t('continue') : tAccount('save')}
-					</Button>
+					<div className='flex flex-wrap gap-3'>
+						{isCheckout && <CheckoutBackButton href='/shipping-address' />}
+						<Button
+							type='submit'
+							// On the profile page, Save waits until something was changed
+							disabled={isPending || (!isCheckout && !isDirty)}
+						>
+							{isPending ? (
+								<Loader className='w-4 h-4 animate-spin' />
+							) : isCheckout ? (
+								<ArrowRight className='w-4 h-4' />
+							) : (
+								<Check className='w-4 h-4' />
+							)}
+							{isCheckout ? t('continue') : tAccount('save')}
+						</Button>
+					</div>
 				</form>
 			</Form>
 		</div>

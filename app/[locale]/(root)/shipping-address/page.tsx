@@ -1,7 +1,9 @@
 import { Metadata } from 'next'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { getCheckoutData } from '@/lib/checkout'
+import { paymentMethodSchema } from '@/lib/validators'
 import ShippingAddressForm from './shipping-address-form'
+import { CheckoutProvider } from '@/components/shared/checkout-provider'
 import CheckoutSteps from '@/components/shared/checkout-steps'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,13 +15,16 @@ export async function generateMetadata(): Promise<Metadata> {
 const ShippingAddressPage = async () => {
 	const locale = await getLocale()
 
-	const { address } = await getCheckoutData(locale, '/shipping-address')
+	const { user, address } = await getCheckoutData(locale, '/shipping-address')
 
 	return (
-		<>
-			<CheckoutSteps current={1} />
+		<CheckoutProvider>
+			<CheckoutSteps
+				current={1}
+				hasPaymentMethod={paymentMethodSchema.safeParse({ type: user.paymentMethod }).success}
+			/>
 			<ShippingAddressForm address={address} />
-		</>
+		</CheckoutProvider>
 	)
 }
 

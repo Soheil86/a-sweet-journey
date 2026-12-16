@@ -216,7 +216,14 @@
 		"userLogin": "User Login",
 		"shippingAddress": "Shipping Address",
 		"paymentMethod": "Payment Method",
-		"placeOrder": "Place Order"
+		"placeOrder": "Place Order",
+		"label": "Checkout steps",
+		"done": "done",
+		"back": "Back",
+		"leaveTitle": "Leave without saving?",
+		"leaveText": "Your entries aren’t complete yet, so they can’t be saved.",
+		"stay": "Stay here",
+		"leave": "Leave without saving"
 	},
 	"PlaceOrder": {
 		"title": "Place Order",
@@ -229,7 +236,7 @@
 		"itemsPrice": "Subtotal",
 		"shipping": "Shipping",
 		"total": "Total",
-		"placeOrder": "Place Order",
+		"placeOrder": "Order and pay",
 		"orderSummary": "Order Summary",
 		"errors": {
 			"notSignedIn": "Please sign in to continue",
