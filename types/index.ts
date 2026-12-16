@@ -5,12 +5,12 @@ import type {
 	insertOrderItemSchema,
 	paymentResultSchema,
 } from '@/lib/validators'
-import type { getLatestProducts } from '@/lib/actions/product.actions'
+import type { getProducts } from '@/lib/actions/product.actions'
 import type { getMyCart } from '@/lib/actions/cart.actions'
 import type { getOrderById } from '@/lib/actions/order.actions'
 
 // A product read from the database (price and rating as numbers)
-export type Product = Awaited<ReturnType<typeof getLatestProducts>>[number]
+export type Product = Awaited<ReturnType<typeof getProducts>>[number]
 
 // One line in the cart (price as a number, like Product)
 export type CartItem = z.infer<typeof cartItemSchema>

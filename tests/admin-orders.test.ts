@@ -27,7 +27,8 @@ jest.mock('@/db/prisma', () => {
 import { auth } from '@/auth'
 import { prisma } from '@/db/prisma'
 import { getAdminId } from '@/lib/auth-guard'
-import { getAllOrders, getOrderById, getOrderSummary } from '@/lib/actions/order.actions'
+import { getAllOrders, getOrderSummary } from '@/lib/actions/admin-order.actions'
+import { getOrderById } from '@/lib/actions/order.actions'
 import { PAGE_SIZE } from '@/lib/constants'
 import { type AnyMock, asMock } from './helpers'
 

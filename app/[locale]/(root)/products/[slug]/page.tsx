@@ -68,7 +68,7 @@ const ProductDetailsPage = async ({ params, searchParams }: Props) => {
 	return (
 		<section className='py-6'>
 			<Link
-				href='/'
+				href='/products'
 				className='mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground'
 			>
 				<ArrowLeft className='size-4' />

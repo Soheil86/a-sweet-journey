@@ -10,7 +10,6 @@ jest.mock('next-intl/server', () => ({ getLocale: jest.fn(async () => 'de') }))
 jest.mock('@/lib/order-emails', () => ({ sendOrderEmail: jest.fn() }))
 jest.mock('@/lib/auth-guard', () => ({ getAdminId: jest.fn() }))
 jest.mock('@/lib/paypal', () => ({ paypal: {} }))
-jest.mock('@/lib/actions/cart.actions', () => ({}))
 jest.mock('@/lib/stripe', () => ({
 	...jest.requireActual<typeof import('@/lib/stripe')>('@/lib/stripe'),
 	stripePayments: { create: jest.fn(), find: jest.fn(), cancel: jest.fn() },
@@ -32,7 +31,8 @@ import { getAdminId } from '@/lib/auth-guard'
 import { sendOrderEmail } from '@/lib/order-emails'
 import { stripePayments } from '@/lib/stripe'
 import { getStripeCheckout, settleStripePayment } from '@/lib/order-payment'
-import { cancelOrder, confirmStripePayment } from '@/lib/actions/order.actions'
+import { cancelOrder } from '@/lib/actions/admin-order.actions'
+import { confirmStripePayment } from '@/lib/actions/payment.actions'
 import { POST } from '@/app/api/webhooks/stripe/route'
 import { type AnyMock, asMock } from './helpers'
 

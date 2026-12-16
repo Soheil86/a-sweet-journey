@@ -63,7 +63,7 @@ const OrderNextSteps = ({
 					</p>
 				</div>
 				<div className='flex flex-wrap gap-2'>
-					<Button size='sm' nativeButton={false} render={<Link href='/' />}>
+					<Button size='sm' nativeButton={false} render={<Link href='/products' />}>
 						{t('continueShopping')}
 					</Button>
 					<Button

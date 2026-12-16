@@ -101,7 +101,7 @@ describe('order page: what happens next', () => {
 		expect(html).toContain('Thank you, Lena!')
 		expect(html).toContain('deliver it to Ladenburg')
 		expect(html).toContain('In preparation')
-		expect(html).toContain('href="/"')
+		expect(html).toContain('href="/products"')
 		expect(html).toContain('href="/user/orders"')
 		expect(html).not.toContain('One step left')
 	})

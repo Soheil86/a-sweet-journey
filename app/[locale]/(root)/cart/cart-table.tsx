@@ -96,7 +96,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
 			{!cart || cart.items.length === 0 ? (
 				<div>
 					{t('empty')}{' '}
-					<Link href='/' className='underline'>
+					<Link href='/products' className='underline'>
 						{t('goShopping')}
 					</Link>
 				</div>

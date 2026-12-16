@@ -1,7 +1,6 @@
 import 'server-only'
 import { cache } from 'react'
 import { prisma } from '@/db/prisma'
-import { LATEST_PRODUCTS_LIMIT } from '@/lib/constants'
 import type { Product as PrismaProduct } from '@/lib/generated/prisma/client'
 
 // Prisma returns Decimal objects for price/rating; convert them to plain numbers
@@ -14,15 +13,13 @@ function toPlainProduct(product: PrismaProduct) {
 	}
 }
 
-// Get the latest products from the database
-export async function getLatestProducts(limit = LATEST_PRODUCTS_LIMIT) {
-	const products = await prisma.product.findMany({
-		orderBy: { createdAt: 'desc' },
-		take: limit,
-	})
+// All products, newest first.
+// cache(): like getProductBySlug below, one query per request for page and title
+export const getProducts = cache(async () => {
+	const products = await prisma.product.findMany({ orderBy: { createdAt: 'desc' } })
 
 	return products.map(toPlainProduct)
-}
+})
 
 // Get a product by its slug from the database.
 // Wrapped in cache() so calling it from both generateMetadata and the page

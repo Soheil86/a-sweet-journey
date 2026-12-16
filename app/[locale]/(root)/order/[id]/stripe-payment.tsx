@@ -12,7 +12,7 @@ import { loadStripe } from '@stripe/stripe-js/pure'
 import type { Stripe } from '@stripe/stripe-js'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
-import { confirmStripePayment } from '@/lib/actions/order.actions'
+import { confirmStripePayment } from '@/lib/actions/payment.actions'
 import { CURRENCY } from '@/lib/constants'
 import type { StripeCheckout } from '@/lib/order-payment'
 

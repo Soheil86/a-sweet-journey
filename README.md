@@ -80,11 +80,13 @@ components/
   admin/             Admin tables, list page frame, confirm button
 lib/
   actions/           Server actions ('use server'): each one checks who is calling
+                     (order: the customer's orders, payment: paying online, admin-*: admins only)
   auth-guard.ts      requireUser / requireAdmin for pages, getAdminId for actions
   reviews.ts         Reads product reviews; only customers with a paid, delivered order can write one
   session.ts         getUserId / getSignedInUser (server-only)
   validators.ts      Zod schemas for forms and stored data
   pricing.ts         Prices: all include VAT (7%), free shipping from 100 €
+  orders.ts          The order list query, for the customer's and the admin's list
   order-payment.ts   Marks orders as paid, and the Stripe payment of an order
   order-emails.tsx   Sends the order emails through Resend: customers in the order's
                      language, admins in the shop's default language

@@ -5,7 +5,7 @@ import { ChevronRight, Euro, Package, ShoppingBag, Users, type LucideIcon } from
 import { Link } from '@/i18n/navigation'
 import { CURRENCY } from '@/lib/constants'
 import { requireAdmin } from '@/lib/auth-guard'
-import { getOrderSummary } from '@/lib/actions/order.actions'
+import { getOrderSummary } from '@/lib/actions/admin-order.actions'
 import OrdersTable from '@/components/shared/order/orders-table'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'

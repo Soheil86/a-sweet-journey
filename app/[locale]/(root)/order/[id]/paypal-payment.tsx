@@ -9,7 +9,7 @@ import {
 } from '@paypal/react-paypal-js'
 import { useTranslations } from 'next-intl'
 import { toast } from '@/components/ui/toast'
-import { approvePayPalOrder, createPayPalOrder } from '@/lib/actions/order.actions'
+import { approvePayPalOrder, createPayPalOrder } from '@/lib/actions/payment.actions'
 import { CURRENCY } from '@/lib/constants'
 
 // "Loading…" while PayPal's script downloads, an error if it can't load.

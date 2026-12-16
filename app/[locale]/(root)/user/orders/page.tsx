@@ -49,7 +49,7 @@ const OrdersPage = async ({ searchParams }: Props) => {
 			{/* Empty here means no orders at all: past the last page was redirected above */}
 			{orders.length === 0 ? (
 				<EmptyState icon={Package} text={t('empty')}>
-					<Button nativeButton={false} render={<Link href='/' />}>
+					<Button nativeButton={false} render={<Link href='/products' />}>
 						{t('goShopping')}
 					</Button>
 				</EmptyState>

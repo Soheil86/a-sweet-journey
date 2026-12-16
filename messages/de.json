@@ -1,6 +1,6 @@
 {
 	"Metadata": {
-		"description": "Onlineshop"
+		"description": "Handgemachtes persisches Gebäck und Torten mit Safran, Pistazie und Rosenwasser. Jetzt online bestellen bei Arezoo’s Sweet Journey."
 	},
 	"Header": {
 		"logoAlt": "{appName} Logo",
@@ -38,7 +38,21 @@
 		"prices": "Alle Preise inkl. MwSt., zzgl. <shipping>Versand</shipping>"
 	},
 	"Home": {
-		"newestArrivals": "Neuheiten"
+		"hero": {
+			"eyebrow": "Handgemacht in unserer Küche",
+			"title": "Persisches Gebäck und Torten, von Hand gebacken",
+			"text": "Safran, Pistazie, Kardamom und Rosenwasser: die Aromen Persiens, für dich gebacken und zu dir an den Tisch gebracht.",
+			"button": "Jetzt entdecken",
+			"imageAlt": "Goldgelbes Safrangebäck mit Pistazien und Kardamom auf einem Holzbrett"
+		},
+		"favourites": "Unsere Lieblinge",
+		"allProducts": "Alle Produkte ansehen",
+		"categories": "Worauf hast du Lust?"
+	},
+	"Products": {
+		"title": "Alle Produkte",
+		"all": "Alle",
+		"filter": "Nach Kategorie filtern"
 	},
 	"ProductList": {
 		"empty": "Keine Produkte verfügbar."

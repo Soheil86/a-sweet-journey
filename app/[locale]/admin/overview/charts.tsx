@@ -3,7 +3,7 @@
 import { useFormatter, useTranslations } from 'next-intl'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { CURRENCY } from '@/lib/constants'
-import type { SalesByMonth } from '@/lib/actions/order.actions'
+import type { SalesByMonth } from '@/lib/actions/admin-order.actions'
 
 // Revenue per month as bars (one series: no legend needed).
 // Colours come from the theme (--chart-1: copper in light, a deeper gold in

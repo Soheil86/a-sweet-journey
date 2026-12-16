@@ -1,6 +1,6 @@
 {
 	"Metadata": {
-		"description": "Online Store"
+		"description": "Handmade Persian sweets and cakes with saffron, pistachio and rose water. Order online at Arezoo’s Sweet Journey."
 	},
 	"Header": {
 		"logoAlt": "{appName} logo",
@@ -38,7 +38,21 @@
 		"prices": "All prices include VAT, plus <shipping>shipping</shipping>"
 	},
 	"Home": {
-		"newestArrivals": "Newest Arrivals"
+		"hero": {
+			"eyebrow": "Handmade in our kitchen",
+			"title": "Persian sweets and cakes, baked by hand",
+			"text": "Saffron, pistachio, cardamom and rose water: the flavours of Persia, baked for you and brought to your table.",
+			"button": "Discover our sweets",
+			"imageAlt": "Golden saffron pastries with pistachios and cardamom on a wooden board"
+		},
+		"favourites": "Our favourites",
+		"allProducts": "View all products",
+		"categories": "Find your sweet"
+	},
+	"Products": {
+		"title": "All products",
+		"all": "All",
+		"filter": "Filter by category"
 	},
 	"ProductList": {
 		"empty": "No products available."

@@ -13,9 +13,6 @@ jest.mock('@/lib/auth-guard', () => ({ getAdminId: jest.fn() }))
 jest.mock('@/lib/paypal', () => ({
 	paypal: { createOrder: jest.fn(), capturePayment: jest.fn() },
 }))
-// order.actions imports these, but the PayPal actions don't use them
-jest.mock('@/lib/actions/cart.actions', () => ({}))
-jest.mock('@/lib/actions/user.actions', () => ({}))
 jest.mock('@/db/prisma', () => {
 	const prisma = {
 		order: {
@@ -36,13 +33,12 @@ import { prisma } from '@/db/prisma'
 import { paypal } from '@/lib/paypal'
 import { getAdminId } from '@/lib/auth-guard'
 import {
-	approvePayPalOrder,
 	cancelOrder,
-	createPayPalOrder,
 	deleteOrder,
 	markCashOrderPaid,
 	markOrderDelivered,
-} from '@/lib/actions/order.actions'
+} from '@/lib/actions/admin-order.actions'
+import { approvePayPalOrder, createPayPalOrder } from '@/lib/actions/payment.actions'
 import { sendOrderEmail } from '@/lib/order-emails'
 import { type AnyMock, asMock } from './helpers'
 

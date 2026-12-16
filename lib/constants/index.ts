@@ -6,7 +6,8 @@ export const FREE_SHIPPING_THRESHOLD = 100
 export const SHIPPING_PRICE = 10
 // VAT included in all prices (7%: reduced German rate for food such as cakes)
 export const TAX_RATE = 0.07
-export const LATEST_PRODUCTS_LIMIT = Number(process.env.LATEST_PRODUCTS_LIMIT) || 8
+// How many favourites the home page shows (one row on a wide screen)
+export const HOME_FAVOURITES = 4
 
 // Every payment method the shop knows (each has a text in PaymentMethod.methods).
 export const PAYMENT_METHOD_NAMES = ['PayPal', 'Stripe', 'CashOnDelivery'] as const
