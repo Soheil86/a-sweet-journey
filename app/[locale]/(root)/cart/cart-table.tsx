@@ -135,7 +135,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
 						</Table>
 					</SectionCard>
 					{/* Order summary: stays in view while scrolling on wider screens */}
-					<div className='md:sticky md:top-6 md:self-start'>
+					<div className='md:sticky-below-header md:self-start'>
 						<OrderSummaryCard prices={cart} subtotalLabel={t('subtotal', { count: itemCount })}>
 							{/* How far the cart is from free shipping */}
 							<div className='flex flex-col gap-2 rounded-lg bg-muted p-3 text-sm'>

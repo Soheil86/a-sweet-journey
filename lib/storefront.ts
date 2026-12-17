@@ -38,3 +38,38 @@ export function getCategories(
 			return { name, image: cover?.images[0] ?? null }
 		})
 }
+
+// How a text is compared in the search: lower case, without accents ("Gebäck" → "geback")
+const foldAccents = (text: string) =>
+	text.toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/\p{M}/gu, '')
+
+// The same, with umlauts spelled out ("Gebäck" → "gebaeck"), for keyboards without them
+const spellUmlauts = (text: string) =>
+	foldAccents(
+		text.toLowerCase().normalize('NFC').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue'),
+	)
+
+// The products that contain every word of the search in their name, category or
+// description. "gebäck", "gebaeck" and "geback" all find "Gebäck". Products with
+// all the words in their name come first; otherwise the order stays the same.
+export function searchProducts<P extends Pick<Product, 'name' | 'category' | 'description'>>(
+	products: P[],
+	query: string,
+) {
+	// Only letters and digits count: "Safran-Torte" and "safran, torte" are the same two words
+	const words = foldAccents(query)
+		.split(/[^\p{L}\p{N}]+/u)
+		.filter(Boolean)
+	// Nothing to search for (e.g. "%")
+	if (words.length === 0) return []
+
+	const matches = (text: string) => {
+		const searchable = `${foldAccents(text)} ${spellUmlauts(text)}`
+		return words.every((word) => searchable.includes(word))
+	}
+	const inName = (product: P) => (matches(product.name) ? 0 : 1)
+
+	return products
+		.filter((product) => matches(`${product.name} ${product.category} ${product.description}`))
+		.sort((a, b) => inName(a) - inName(b))
+}

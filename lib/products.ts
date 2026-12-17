@@ -21,6 +21,17 @@ export const getProducts = cache(async () => {
 	return products.map(toPlainProduct)
 })
 
+// The names of all categories, for the search box in the header. Its own small query:
+// the header is on every page, and most pages don't need all products.
+export const getCategoryNames = cache(async () => {
+	const rows = await prisma.product.findMany({
+		distinct: ['category'],
+		select: { category: true },
+	})
+
+	return rows.map((row) => row.category).sort((a, b) => a.localeCompare(b, 'de'))
+})
+
 // Get a product by its slug from the database.
 // Wrapped in cache() so calling it from both generateMetadata and the page
 // in the same request only queries the database once.

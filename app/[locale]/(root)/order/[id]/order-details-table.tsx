@@ -208,7 +208,7 @@ const OrderDetailsTable = ({
 					</SectionCard>
 				</div>
 
-				<div className='md:sticky md:top-6 md:self-start'>
+				<div className='md:sticky-below-header md:self-start'>
 					<OrderSummaryCard prices={order}>
 						{/* Paid: a short confirmation instead of the pay buttons */}
 						{order.isPaid && (

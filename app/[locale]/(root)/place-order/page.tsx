@@ -72,7 +72,7 @@ const PlaceOrderPage = async () => {
 				</div>
 
 				{/* The summary stays in view while scrolling on wider screens */}
-				<div className='md:sticky md:top-6 md:self-start'>
+				<div className='md:sticky-below-header md:self-start'>
 					<OrderSummaryCard prices={cart}>
 						<PlaceOrderForm />
 						<CheckoutBackButton href='/payment-method' className='w-full' />

@@ -80,10 +80,33 @@
 	@apply font-bold text-xl lg:text-2xl;
 }
 
+/* Stays in view while scrolling, with a small gap below the header */
+@utility sticky-below-header {
+	position: sticky;
+	top: calc(var(--header-height) + 1.5rem);
+}
+
 /* A link inside a table or text: a light underline shows it's clickable,
    and it gets darker on hover */
 @utility link-subtle {
 	@apply underline decoration-muted-foreground/40 underline-offset-4 hover:decoration-current;
+}
+
+/* The height of the sticky header (components/shared/header), so that nothing hides behind
+   it: sticky cards (sticky-below-header) and the targets of links like #reviews.
+   Below lg the search has its own row. */
+:root {
+	--header-height: 8.625rem;
+}
+@media (width >= 48rem) {
+	:root {
+		--header-height: 9.125rem;
+	}
+}
+@media (width >= 64rem) {
+	:root {
+		--header-height: 7.125rem;
+	}
 }
 
 /* Color tokens: warm palette taken from the logo (copper lettering on cream paper).
@@ -172,6 +195,7 @@
 	}
 	html {
 		@apply font-sans;
+		scroll-padding-top: var(--header-height);
 	}
 	/* Hand cursor on everything clickable, like links. Tailwind v4 shows the normal
      arrow on buttons, which made buttons (language, theme, account) feel not clickable. */

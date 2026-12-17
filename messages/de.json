@@ -12,6 +12,11 @@
 		"profile": "Mein Profil",
 		"myOrders": "Meine Bestellungen",
 		"admin": "Admin",
+		"search": "Suchen",
+		"searchLabel": "Produkte suchen",
+		"searchPlaceholder": "Produkte suchen…",
+		"searchCategory": "Kategorie",
+		"allCategories": "Alle",
 		"cartWithCount": "Warenkorb, {count, plural, =0 {leer} one {# Artikel} other {# Artikel}}"
 	},
 	"ModeToggle": {
@@ -52,7 +57,11 @@
 	"Products": {
 		"title": "Alle Produkte",
 		"all": "Alle",
-		"filter": "Nach Kategorie filtern"
+		"filter": "Nach Kategorie filtern",
+		"resultsFor": "Ergebnisse für „{query}“",
+		"noResults": "Keine Produkte für „{query}“ gefunden.",
+		"noResultsInCategory": "Keine Produkte für „{query}“ in {category} gefunden.",
+		"showAll": "Alle Produkte ansehen"
 	},
 	"ProductList": {
 		"empty": "Keine Produkte verfügbar."

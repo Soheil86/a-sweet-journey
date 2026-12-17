@@ -123,7 +123,7 @@ const ProductDetailsPage = async ({ params, searchParams }: Props) => {
 				</div>
 
 				{/* Action column: stays visible while scrolling on desktop */}
-				<div className='md:sticky md:top-6 md:self-start'>
+				<div className='md:sticky-below-header md:self-start'>
 					<Card>
 						<CardContent className='flex flex-col gap-3'>
 							<div className='flex items-center justify-between'>

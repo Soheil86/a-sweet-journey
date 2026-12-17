@@ -1,7 +1,7 @@
-// Tests for what the home page shows: favourites and category tiles
+// Tests for what the home page shows (favourites and category tiles) and the product search
 import { describe, expect, test } from '@jest/globals'
 import { PRODUCT_PLACEHOLDER_IMAGE } from '@/lib/constants'
-import { getCategories, pickFavourites } from '@/lib/storefront'
+import { getCategories, pickFavourites, searchProducts } from '@/lib/storefront'
 
 const product = (name: string, overrides = {}) => ({
 	name,
@@ -58,5 +58,50 @@ describe('getCategories', () => {
 
 	test('no products: no categories', () => {
 		expect(getCategories([])).toEqual([])
+	})
+})
+
+describe('searchProducts', () => {
+	const products = [
+		{ name: 'Baklava-Geschenkbox', category: 'Geschenkboxen', description: 'Mit Safran.' },
+		{ name: 'Safran-Pistazien-Torte', category: 'Torten', description: 'Saftig und süß.' },
+		{ name: 'Reismehlkekse', category: 'Gebäck', description: 'Mit Kardamom.' },
+	]
+	const search = (query: string) => names(searchProducts(products, query))
+
+	test('finds the name, the category and the description, in any case', () => {
+		expect(search('REISMEHL')).toEqual(['Reismehlkekse'])
+		expect(search('torten')).toEqual(['Safran-Pistazien-Torte'])
+		expect(search('kardamom')).toEqual(['Reismehlkekse'])
+	})
+
+	test('products with the word in their name come first', () => {
+		expect(search('safran')).toEqual(['Safran-Pistazien-Torte', 'Baklava-Geschenkbox'])
+	})
+
+	test('every word must match, in any order and field', () => {
+		expect(search('  torte   safran ')).toEqual(['Safran-Pistazien-Torte'])
+		expect(search('safran kardamom')).toEqual([])
+	})
+
+	test.each(['gebäck', 'geback', 'gebaeck', 'gebäck'.normalize('NFD')])('umlauts: %s', (query) => {
+		expect(search(query)).toEqual(['Reismehlkekse'])
+	})
+
+	test.each(['süß', 'suss', 'suess'])('ß: %s', (query) => {
+		expect(search(query)).toEqual(['Safran-Pistazien-Torte'])
+	})
+
+	test.each([
+		'Safran-Torte',
+		'safran, pistazien',
+		'Safran & Pistazien',
+		'„Safran-Pistazien-Torte“',
+	])('punctuation separates words: %s', (query) => {
+		expect(search(query)).toEqual(['Safran-Pistazien-Torte'])
+	})
+
+	test.each(['%', '.*', '-', ' '])('only punctuation finds nothing: "%s"', (query) => {
+		expect(search(query)).toEqual([])
 	})
 })
