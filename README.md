@@ -1,13 +1,20 @@
 # Arezoo's Sweet Journey
 
 The online shop for Arezoo's cakes and pastries, in German and English.
-Customers browse, fill a cart and pay with PayPal, by credit card or in cash on delivery; admins
-manage products (with photo upload), orders and users. Customers can review the
-products they bought.
+
+- **Customers** browse by category or search, fill a cart and pay with PayPal, credit card or
+  cash on delivery. They follow their orders in their account and can review the
+  products they bought.
+- **Admins** manage products (with photo upload), orders and users, and see the revenue on a
+  dashboard.
 
 **Live:** [asweetjourney.de](https://asweetjourney.de)
 
-![Product page](docs/screenshots/product.jpg)
+![Home page](docs/screenshots/home.jpg)
+
+| Search, with category filter                   | Product page                                  |
+| ---------------------------------------------- | --------------------------------------------- |
+| ![Search results](docs/screenshots/search.jpg) | ![Product page](docs/screenshots/product.jpg) |
 
 | After paying: what happens next                         | On a phone, in German                                       |
 | ------------------------------------------------------- | ----------------------------------------------------------- |
@@ -17,7 +24,7 @@ products they bought.
 | ------------------------------------------------------------- | -------------------------------------------------------- |
 | ![Order confirmation email](docs/screenshots/order-email.png) | ![Admin dashboard](docs/screenshots/admin-dashboard.png) |
 
-<sub>Screenshots use a sample customer (Lena Schmidt, Hamburg).</sub>
+<sub>The customers, orders and revenue in the screenshots are made up.</sub>
 
 ## Tech
 
@@ -83,6 +90,7 @@ lib/
                      (order: the customer's orders, payment: paying online, admin-*: admins only)
   auth-guard.ts      requireUser / requireAdmin for pages, getAdminId for actions
   products.ts        Reads products
+  storefront.ts      What the home page shows (favourites, categories) and the product search
   reviews.ts         Reads product reviews; only customers with a paid, delivered order can write one
   session.ts         getUserId / getSignedInUser (server-only)
   validators.ts      Zod schemas for forms and stored data
