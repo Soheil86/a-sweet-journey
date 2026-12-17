@@ -52,7 +52,23 @@
 		},
 		"favourites": "Unsere Lieblinge",
 		"allProducts": "Alle Produkte ansehen",
-		"categories": "Worauf hast du Lust?"
+		"categories": "Worauf hast du Lust?",
+		"features": {
+			"coffeeBreak": {
+				"eyebrow": "Zur Kaffeezeit",
+				"title": "Zeit für eine süße Pause",
+				"text": "Eine Tasse Tee oder Kaffee und etwas Süßes dazu: Mehr braucht ein schöner Nachmittag nicht.",
+				"button": "Gebäck entdecken",
+				"imageAlt": "Eine Hand hält einen halbierten Berliner mit Beerenfüllung, daneben weiteres Zuckergebäck auf einem Teller"
+			},
+			"sharing": {
+				"eyebrow": "Gemeinsam genießen",
+				"title": "Gutes Gebäck ist zum Teilen da",
+				"text": "Für die Kaffeetafel, für Gäste am Wochenende oder einfach für alle zu Hause.",
+				"button": "Alle Produkte ansehen",
+				"imageAlt": "Ein aufgeschnittenes goldgelbes Kürbisbrot mit Körnerkruste, daneben ein Kürbis und Herbstblätter"
+			}
+		}
 	},
 	"Products": {
 		"title": "Alle Produkte",

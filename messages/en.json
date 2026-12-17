@@ -52,7 +52,23 @@
 		},
 		"favourites": "Our favourites",
 		"allProducts": "View all products",
-		"categories": "Find your sweet"
+		"categories": "Find your sweet",
+		"features": {
+			"coffeeBreak": {
+				"eyebrow": "Coffee time",
+				"title": "Time for a sweet break",
+				"text": "A cup of tea or coffee and something sweet beside it: a good afternoon needs nothing more.",
+				"button": "Discover our pastries",
+				"imageAlt": "A hand holding a halved doughnut with berry jam, next to more sugared doughnuts on a plate"
+			},
+			"sharing": {
+				"eyebrow": "Enjoy together",
+				"title": "Good baking is made for sharing",
+				"text": "For the coffee table, for guests at the weekend, or simply for everyone at home.",
+				"button": "View all products",
+				"imageAlt": "A sliced golden pumpkin bread with a seed crust, next to a pumpkin and autumn leaves"
+			}
+		}
 	},
 	"Products": {
 		"title": "All products",

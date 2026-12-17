@@ -6,6 +6,10 @@ import { getCategories, pickFavourites } from '@/lib/storefront'
 import ProductList from '@/components/shared/product/product-list'
 import CategoryTiles from './category-tiles'
 import Hero from './hero'
+import PhotoFeature from './photo-feature'
+// Imported (not a path), like the hero photo: Next.js knows the size and shows a blurred preview
+import coffeeBreakImage from '@/public/images/coffee-break.jpg'
+import sharingImage from '@/public/images/sharing.jpg'
 
 const HomePage = async () => {
 	const t = await getTranslations('Home')
@@ -31,6 +35,16 @@ const HomePage = async () => {
 				</section>
 			)}
 
+			{/* hideBottom: temporary, hides the "Mit KI & Liebe kreiert" label on this photo.
+			    Remove it when the photo is replaced.
+			    If the shop renames this category, the link shows all products. */}
+			<PhotoFeature
+				name='coffeeBreak'
+				image={coffeeBreakImage}
+				hideBottom
+				href={{ pathname: '/products', query: { category: 'Gebäck' } }}
+			/>
+
 			{categories.length > 1 && (
 				<section aria-labelledby='categories' className='flex flex-col gap-6 md:gap-8'>
 					<h2 id='categories' className='h2-bold'>
@@ -39,6 +53,8 @@ const HomePage = async () => {
 					<CategoryTiles categories={categories} />
 				</section>
 			)}
+
+			<PhotoFeature name='sharing' image={sharingImage} href='/products' photoRight />
 		</div>
 	)
 }
