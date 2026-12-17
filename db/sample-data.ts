@@ -8,7 +8,7 @@ const sampleData = {
 	users: [
 		{
 			name: 'Soheil Ghanbari',
-			email: 'soheilghanbari1365@gmail.com',
+			email: 'admin@example.com',
 			password: hashSync('123456', 10),
 			roles: ['USER', 'ADMIN'] as UserRole[],
 		},
