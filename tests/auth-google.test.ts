@@ -8,11 +8,12 @@ import { afterEach, beforeEach, describe, expect, jest, test } from '@jest/globa
 
 jest.mock('next-auth', () => jest.fn(() => ({ handlers: {}, auth: jest.fn() })))
 jest.mock('next-auth/providers/credentials', () => jest.fn(() => ({ id: 'credentials' })))
-jest.mock('next-auth/providers/google', () => ({ id: 'google' }))
 jest.mock('@auth/prisma-adapter', () => ({ PrismaAdapter: jest.fn() }))
 jest.mock('bcrypt-ts-edge', () => ({ compare: jest.fn() }))
 jest.mock('next/headers', () => ({ cookies: jest.fn() }))
 // Outside the factories, so the same fakes are seen after jest.isolateModules
+const mockGoogle = jest.fn((options: unknown) => ({ id: 'google', options }))
+jest.mock('next-auth/providers/google', () => (options: unknown) => mockGoogle(options))
 const mockTakeGoogleLink = jest.fn<(userId: string) => Promise<boolean>>()
 const mockFindAccount = jest.fn<(args: unknown) => Promise<{ userId: string } | null>>()
 jest.mock('@/db/prisma', () => ({
@@ -47,6 +48,13 @@ describe('which sign-in options are offered', () => {
 		const mod = loadAuth({ AUTH_GOOGLE_ID: 'id', AUTH_GOOGLE_SECRET: 'secret' })
 		expect(mod.isGoogleSignInEnabled).toBe(true)
 		expect(providerIds(mod)).toEqual(['credentials', 'google'])
+	})
+
+	test('Google always shows its account chooser, so another account can be picked', () => {
+		loadAuth({ AUTH_GOOGLE_ID: 'id', AUTH_GOOGLE_SECRET: 'secret' })
+		expect(mockGoogle).toHaveBeenLastCalledWith({
+			authorization: { params: { prompt: 'select_account' } },
+		})
 	})
 
 	test.each([

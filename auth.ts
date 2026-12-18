@@ -90,7 +90,16 @@ export const config = {
 		// verify emails, so whoever registered that address may not own it, and linking
 		// would let them into the Google user's account. The sign-in page explains it.
 		// Signed-in users connect Google on the profile page instead (signIn below).
-		...(isGoogleSignInEnabled ? [Google] : []),
+		...(isGoogleSignInEnabled
+			? [
+					Google({
+						// Always show Google's account chooser. Without it, a browser signed in
+						// to one Google account that has used the shop before comes straight
+						// back with that account, and nobody can pick another one.
+						authorization: { params: { prompt: 'select_account' } },
+					}),
+				]
+			: []),
 	],
 	callbacks: {
 		// Runs before every sign-in. A path returned instead of true stops it there

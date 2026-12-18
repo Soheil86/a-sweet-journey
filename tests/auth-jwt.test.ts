@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, jest, test } from '@jest/globa
 
 jest.mock('next-auth', () => jest.fn(() => ({ handlers: {}, auth: jest.fn() })))
 jest.mock('next-auth/providers/credentials', () => jest.fn((options: unknown) => options))
-jest.mock('next-auth/providers/google', () => ({ id: 'google' }))
+jest.mock('next-auth/providers/google', () => jest.fn(() => ({ id: 'google' })))
 jest.mock('@/lib/google-link', () => ({ takeGoogleLink: jest.fn() }))
 jest.mock('@auth/prisma-adapter', () => ({ PrismaAdapter: jest.fn() }))
 jest.mock('bcrypt-ts-edge', () => ({ compare: jest.fn() }))
