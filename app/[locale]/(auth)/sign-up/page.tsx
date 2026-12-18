@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { auth } from '@/auth'
+import { auth, isGoogleSignInEnabled } from '@/auth'
 import { toLocalPath } from '@/lib/utils'
 import AuthCard from '../auth-card'
+import GoogleSignIn from '../google-sign-in'
 import SignUpForm from './sign-up-form'
 
 type Props = {
@@ -29,6 +30,8 @@ const SignUpPage = async ({ searchParams }: Props) => {
 
 	return (
 		<AuthCard title={t('title')} description={t('description')}>
+			{/* A Google user's account is made on their first sign-in: no form needed */}
+			{isGoogleSignInEnabled && <GoogleSignIn callbackUrl={callbackUrl} />}
 			<SignUpForm callbackUrl={callbackUrl} />
 		</AuthCard>
 	)

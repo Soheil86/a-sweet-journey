@@ -1,6 +1,7 @@
 import NextAuth from 'next-auth'
 import type { NextAuthConfig } from 'next-auth'
 import Credentials from 'next-auth/providers/credentials'
+import Google from 'next-auth/providers/google'
 import { PrismaAdapter } from '@auth/prisma-adapter'
 import { compare } from 'bcrypt-ts-edge'
 import { cookies } from 'next/headers'
@@ -28,6 +29,12 @@ async function claimGuestCart(userId: string) {
 		console.error('Moving the guest cart to the user failed:', error)
 	}
 }
+
+// "Continue with Google" is offered only when its keys are set (.env.example).
+// Google reads them itself from AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET.
+export const isGoogleSignInEnabled = Boolean(
+	process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET,
+)
 
 // How often a signed-in user is checked against the database (in seconds):
 // a deleted user is signed out, and changed roles reach the login cookie.
@@ -73,6 +80,12 @@ export const config = {
 				}
 			},
 		}),
+		// The first Google sign-in creates the user (with no password) and an Account
+		// row that links them to Google. If the email already has an account (signed up
+		// with a password), Google is refused with OAuthAccountNotLinked: sign-up doesn't
+		// verify emails, so whoever registered that address may not own it, and linking
+		// would let them into the Google user's account. The sign-in page explains it.
+		...(isGoogleSignInEnabled ? [Google] : []),
 	],
 	callbacks: {
 		// Runs when the login token is created or updated.

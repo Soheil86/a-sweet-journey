@@ -189,6 +189,15 @@
 			"unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
 		}
 	},
+	"GoogleSignIn": {
+		"button": "Weiter mit Google",
+		"redirecting": "Weiterleitung zu Google...",
+		"or": "oder",
+		"errors": {
+			"emailTaken": "Für diese E-Mail gibt es bereits ein Konto. Bitte melde dich mit E-Mail und Passwort an.",
+			"failed": "Die Anmeldung mit Google hat nicht geklappt. Bitte versuche es erneut."
+		}
+	},
 	"Cart": {
 		"title": "Warenkorb",
 		"empty": "Ihr Warenkorb ist leer.",

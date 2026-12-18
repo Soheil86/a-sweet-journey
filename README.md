@@ -122,6 +122,10 @@ Vercel deploys every push: `main` goes live, other branches get a preview
 address. Settings (database, PayPal, Stripe, sign-in secret, Blob) are set in the Vercel
 project under Environment Variables; `.env.example` lists them all.
 
+Sign in with Google is on when `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` are set.
+Add `https://<your-domain>/api/auth/callback/google` to the OAuth client's
+Authorized redirect URIs in Google Cloud Console.
+
 Stripe reports payments to `/api/webhooks/stripe`. Create that webhook in the
 Stripe dashboard (event `payment_intent.succeeded`) and save its signing secret as
 `STRIPE_WEBHOOK_SECRET`.

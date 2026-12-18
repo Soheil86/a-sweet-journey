@@ -189,6 +189,15 @@
 			"unknown": "Something went wrong. Please try again."
 		}
 	},
+	"GoogleSignIn": {
+		"button": "Continue with Google",
+		"redirecting": "Redirecting to Google...",
+		"or": "or",
+		"errors": {
+			"emailTaken": "This email already has an account. Please sign in with your email and password.",
+			"failed": "Signing in with Google didn't work. Please try again."
+		}
+	},
 	"Cart": {
 		"title": "Shopping Cart",
 		"empty": "Your cart is empty.",

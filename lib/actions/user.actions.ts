@@ -60,6 +60,13 @@ export async function signInUser(
 	return {}
 }
 
+// Sign in (or sign up) with Google: sends the browser to Google, which sends it
+// back to /api/auth/callback/google and from there to callbackUrl.
+// Problems come back as /sign-in?error=... (pages.error in auth.ts).
+export async function signInWithGoogle(formData: FormData) {
+	await signIn('google', { redirectTo: toLocalPath(formData.get('callbackUrl')) })
+}
+
 // Sign out and go back to the home page
 export async function signOutUser() {
 	await signOut({ redirectTo: '/' })
