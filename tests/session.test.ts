@@ -1,4 +1,5 @@
-// Tests for getSignedInUser: the signed-in user's account, never the password hash.
+// Tests for getSignedInUser: the signed-in user's account, never the password hash
+// or the Google tokens.
 // Sign-in and database are fakes.
 import { beforeEach, describe, expect, jest, test } from '@jest/globals'
 
@@ -23,19 +24,38 @@ const account = {
 
 beforeEach(() => {
 	authMock.mockResolvedValue({ user: { id: 'user-1' } })
-	findUserMock.mockResolvedValue({ ...account, password: '$2a$10$hash' })
+	findUserMock.mockResolvedValue({ ...account, password: '$2a$10$hash', accounts: [] })
 })
 
 describe('getSignedInUser', () => {
 	test('the account with "has a password", but never the hash itself', async () => {
 		const user = await getSignedInUser()
-		expect(user).toEqual({ ...account, hasPassword: true })
+		expect(user).toEqual({ ...account, hasPassword: true, hasGoogle: false })
 		expect(user).not.toHaveProperty('password')
 	})
 
 	test('an account without a password', async () => {
-		findUserMock.mockResolvedValue({ ...account, password: null })
+		findUserMock.mockResolvedValue({ ...account, password: null, accounts: [] })
 		expect(await getSignedInUser()).toMatchObject({ hasPassword: false })
+	})
+
+	test('Google connected: "has Google", but never the Google account rows', async () => {
+		findUserMock.mockResolvedValue({
+			...account,
+			password: null,
+			accounts: [{ provider: 'google' }],
+		})
+		const user = await getSignedInUser()
+		expect(user).toMatchObject({ hasPassword: false, hasGoogle: true })
+		expect(user).not.toHaveProperty('accounts')
+		// Only Google's rows are read, and only their provider (no tokens)
+		expect(findUserMock).toHaveBeenCalledWith(
+			expect.objectContaining({
+				select: expect.objectContaining({
+					accounts: { where: { provider: 'google' }, select: { provider: true } },
+				}),
+			}),
+		)
 	})
 
 	test('nobody signed in: null, without asking the database', async () => {

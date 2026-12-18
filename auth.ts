@@ -6,6 +6,7 @@ import { PrismaAdapter } from '@auth/prisma-adapter'
 import { compare } from 'bcrypt-ts-edge'
 import { cookies } from 'next/headers'
 import { prisma } from '@/db/prisma'
+import { takeGoogleLink } from '@/lib/google-link'
 
 // After signing in, the guest cart (found by the sessionCartId cookie) becomes the user's cart.
 // If the guest cart is empty or missing, the user's saved cart is kept as it is.
@@ -41,9 +42,12 @@ export const isGoogleSignInEnabled = Boolean(
 const USER_CHECK_INTERVAL = 5 * 60
 
 export const config = {
+	// Auth.js sends the browser here (with ?error=... when something went wrong).
+	// The route passes it on to /sign-in, or back to the profile page after a
+	// failed "Connect Google".
 	pages: {
-		signIn: '/sign-in',
-		error: '/sign-in',
+		signIn: '/api/auth-pages',
+		error: '/api/auth-pages',
 	},
 	session: {
 		strategy: 'jwt',
@@ -85,9 +89,43 @@ export const config = {
 		// with a password), Google is refused with OAuthAccountNotLinked: sign-up doesn't
 		// verify emails, so whoever registered that address may not own it, and linking
 		// would let them into the Google user's account. The sign-in page explains it.
+		// Signed-in users connect Google on the profile page instead (signIn below).
 		...(isGoogleSignInEnabled ? [Google] : []),
 	],
 	callbacks: {
+		// Runs before every sign-in. A path returned instead of true stops it there
+		// and sends the browser to that path.
+		async signIn({ account }) {
+			if (account?.provider !== 'google') return true
+
+			// Signed out: an ordinary Google sign-in (the first one makes the account)
+			const userId = (await auth())?.user?.id
+			if (!userId) return true
+
+			// Signed in: Auth.js would link this Google account to the signed-in one.
+			// Only right after "Connect Google" checked the password (also when that
+			// was too long ago, the user hears about it on the profile page).
+			if (!(await takeGoogleLink(userId))) {
+				return '/user/profile?googleError=AccessDenied'
+			}
+
+			// This Google account already signs in to another account
+			const linked = await prisma.account.findUnique({
+				where: {
+					provider_providerAccountId: {
+						provider: 'google',
+						providerAccountId: account.providerAccountId,
+					},
+				},
+				select: { userId: true },
+			})
+			if (linked && linked.userId !== userId) {
+				return '/user/profile?googleError=OAuthAccountNotLinked'
+			}
+
+			return true
+		},
+
 		// Runs when the login token is created or updated.
 		// With the JWT strategy, the token is where we keep extra data like roles.
 		async jwt({ token, user, trigger }) {

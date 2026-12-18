@@ -5,8 +5,11 @@ import { AuthError } from 'next-auth'
 import type { ActionResult, ErrorKeyOf } from '../action-result'
 import { signIn, signOut, updateSession } from '@/auth'
 import { getUserId } from '@/lib/session'
+import { allowGoogleLink } from '@/lib/google-link'
+import { getLocale } from 'next-intl/server'
 import {
 	changePasswordSchema,
+	connectGoogleSchema,
 	paymentMethodSchema,
 	shippingAddressSchema,
 	signInUserSchema,
@@ -237,6 +240,65 @@ export async function changePassword(
 		return { success: true }
 	} catch (error) {
 		console.error('Changing the password failed:', error)
+		return { success: false, message: 'unknown' }
+	}
+}
+
+// "Connect Google" on the profile page: checks the password, then sends the
+// browser to Google. When it comes back, Auth.js links that Google account to
+// this one (the signIn callback in auth.ts checks the cookie set here).
+// On success it redirects, so it only returns on failure.
+export async function connectGoogle(
+	data: z.infer<typeof connectGoogleSchema>,
+): Promise<AccountActionResult> {
+	const userId = await getUserId()
+	if (!userId) return { success: false, message: 'notSignedIn' }
+
+	const parsed = connectGoogleSchema.safeParse(data)
+	if (!parsed.success) {
+		return { success: false, message: 'currentPasswordRequired', field: 'currentPassword' }
+	}
+
+	try {
+		const user = await prisma.user.findUnique({
+			where: { id: userId },
+			select: { password: true },
+		})
+		// A Google-only account is already connected
+		if (!user?.password) return { success: false, message: 'noPassword' }
+
+		if (!(await compare(parsed.data.currentPassword, user.password))) {
+			return { success: false, message: 'wrongPassword', field: 'currentPassword' }
+		}
+
+		await allowGoogleLink(userId)
+	} catch (error) {
+		console.error('Connecting Google failed:', error)
+		return { success: false, message: 'unknown' }
+	}
+
+	// Redirects by throwing, so it must stay outside the try/catch
+	await signIn('google', { redirectTo: `/${await getLocale()}/user/profile` })
+	return { success: true }
+}
+
+// "Disconnect" on the profile page. Only for accounts with a password: for the
+// others Google is the only way to sign in.
+export async function disconnectGoogle(): Promise<AccountActionResult> {
+	const userId = await getUserId()
+	if (!userId) return { success: false, message: 'notSignedIn' }
+
+	try {
+		const user = await prisma.user.findUnique({
+			where: { id: userId },
+			select: { password: true },
+		})
+		if (!user?.password) return { success: false, message: 'googleOnly' }
+
+		await prisma.account.deleteMany({ where: { userId, provider: 'google' } })
+		return { success: true }
+	} catch (error) {
+		console.error('Disconnecting Google failed:', error)
 		return { success: false, message: 'unknown' }
 	}
 }

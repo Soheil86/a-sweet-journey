@@ -447,6 +447,17 @@
 		"confirmPassword": "Confirm new password",
 		"changePassword": "Change password",
 		"passwordChanged": "Your password has been changed",
+		"google": "Google",
+		"googleDescription": "Sign in with one click using your Google account.",
+		"connectGoogle": "Connect Google",
+		"connectGoogleHint": "To connect your Google account, please confirm your current password.",
+		"disconnectGoogle": "Disconnect",
+		"googleDisconnected": "Google has been disconnected",
+		"googleConnected": "Connected: you can sign in with Google.",
+		"googleErrors": {
+			"inUse": "This Google account is already used by another account.",
+			"failed": "Connecting Google didn't work. Please try again."
+		},
 		"errors": {
 			"nameTooShort": "Name must be at least 3 characters",
 			"currentPasswordRequired": "Please enter your current password",
@@ -456,6 +467,7 @@
 			"wrongPassword": "Your current password is not correct",
 			"invalidPassword": "Please check the password fields",
 			"noPassword": "Your account has no password to change",
+			"googleOnly": "Your account signs in only with Google, so it can't be disconnected",
 			"notSignedIn": "Please sign in to continue",
 			"unknown": "Something went wrong. Please try again."
 		}

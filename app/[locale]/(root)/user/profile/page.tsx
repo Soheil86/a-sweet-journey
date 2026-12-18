@@ -1,22 +1,33 @@
 import { Metadata } from 'next'
 import { getLocale, getTranslations } from 'next-intl/server'
+import { CircleCheck } from 'lucide-react'
+import { isGoogleSignInEnabled } from '@/auth'
 import { requireSignedInUser } from '@/lib/auth-guard'
 import { shippingAddressSchema } from '@/lib/validators'
+import { googleConnectError } from '@/lib/google-errors'
 import SectionCard from '@/components/shared/section-card'
 import ShippingAddressForm from '../../shipping-address/shipping-address-form'
 import PaymentMethodForm from '../../payment-method/payment-method-form'
 import ProfileForm from './profile-form'
 import PasswordForm from './password-form'
+import ConnectGoogleForm from './connect-google-form'
+import DisconnectGoogleButton from './disconnect-google-button'
 
 export async function generateMetadata(): Promise<Metadata> {
 	const t = await getTranslations('Account')
 	return { title: t('profile') }
 }
 
-// "Profile": personal details, shipping address, payment method and password.
+type Props = {
+	// ?googleError=... when connecting Google failed (passed on by the sign-in page)
+	searchParams: Promise<{ googleError?: string | string[] }>
+}
+
+// "Profile": personal details, shipping address, payment method, password and Google.
 // Each card saves on its own.
-const ProfilePage = async () => {
+const ProfilePage = async ({ searchParams }: Props) => {
 	const locale = await getLocale()
+	const googleError = googleConnectError((await searchParams).googleError)
 
 	// From the database, not the session: the session only has name and email
 	const user = await requireSignedInUser(locale, '/user/profile')
@@ -46,6 +57,24 @@ const ProfilePage = async () => {
 				{user.hasPassword && (
 					<SectionCard title={t('password')} description={t('passwordDescription')}>
 						<PasswordForm />
+					</SectionCard>
+				)}
+
+				{/* Google: connect it (with the password), or see it's connected.
+				    Disconnect only with a password: otherwise Google is the only way in. */}
+				{isGoogleSignInEnabled && (user.hasGoogle || user.hasPassword) && (
+					<SectionCard title={t('google')} description={t('googleDescription')}>
+						{user.hasGoogle ? (
+							<div className='flex flex-wrap items-center justify-between gap-3'>
+								<p className='flex items-center gap-2 text-sm'>
+									<CircleCheck className='size-4 shrink-0 text-success' />
+									{t('googleConnected')}
+								</p>
+								{user.hasPassword && <DisconnectGoogleButton />}
+							</div>
+						) : (
+							<ConnectGoogleForm error={googleError && t(`googleErrors.${googleError}`)} />
+						)}
 					</SectionCard>
 				)}
 			</div>

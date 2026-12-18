@@ -4,22 +4,14 @@ import { getTranslations } from 'next-intl/server'
 import { auth, isGoogleSignInEnabled } from '@/auth'
 import { toLocalPath } from '@/lib/utils'
 import AuthCard from '../auth-card'
-import GoogleSignIn, { type GoogleSignInError } from '../google-sign-in'
+import { googleSignInError } from '@/lib/google-errors'
+import GoogleSignIn from '../google-sign-in'
 import CredentialsSignInForm from './credentials-signin-form'
 
 type Props = {
 	// e.g. /en/sign-in?callbackUrl=/en/cart
-	// Auth.js adds ?error=... when a Google sign-in failed (pages.error in auth.ts)
+	// ?error=... when a Google sign-in failed (passed on by app/api/auth-pages)
 	searchParams: Promise<{ callbackUrl?: string | string[]; error?: string | string[] }>
-}
-
-// The error codes Auth.js sends, turned into our two messages
-function googleError(error: string | string[] | undefined): GoogleSignInError | undefined {
-	if (!error) return undefined
-	// The email already has an account that signs in with a password
-	if (error === 'OAuthAccountNotLinked') return 'emailTaken'
-	// Cancelled on Google's page, Google not reachable, ...
-	return 'failed'
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -42,7 +34,7 @@ const SignInPage = async ({ searchParams }: Props) => {
 	return (
 		<AuthCard title={t('title')} description={t('description')}>
 			{isGoogleSignInEnabled && (
-				<GoogleSignIn callbackUrl={callbackUrl} error={googleError(params.error)} />
+				<GoogleSignIn callbackUrl={callbackUrl} error={googleSignInError(params.error)} />
 			)}
 			<CredentialsSignInForm callbackUrl={callbackUrl} />
 		</AuthCard>

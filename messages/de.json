@@ -447,6 +447,17 @@
 		"confirmPassword": "Neues Passwort bestätigen",
 		"changePassword": "Passwort ändern",
 		"passwordChanged": "Dein Passwort wurde geändert",
+		"google": "Google",
+		"googleDescription": "Melde dich mit einem Klick über dein Google-Konto an.",
+		"connectGoogle": "Mit Google verbinden",
+		"connectGoogleHint": "Um dein Google-Konto zu verbinden, bestätige bitte dein aktuelles Passwort.",
+		"disconnectGoogle": "Trennen",
+		"googleDisconnected": "Google wurde getrennt",
+		"googleConnected": "Verbunden: Du kannst dich mit Google anmelden.",
+		"googleErrors": {
+			"inUse": "Dieses Google-Konto wird bereits von einem anderen Konto verwendet.",
+			"failed": "Die Verbindung mit Google hat nicht geklappt. Bitte versuche es erneut."
+		},
 		"errors": {
 			"nameTooShort": "Der Name muss mindestens 3 Zeichen lang sein",
 			"currentPasswordRequired": "Bitte gib dein aktuelles Passwort ein",
@@ -456,6 +467,7 @@
 			"wrongPassword": "Dein aktuelles Passwort ist nicht richtig",
 			"invalidPassword": "Bitte prüfe die Passwortfelder",
 			"noPassword": "Dein Konto hat kein Passwort, das geändert werden kann",
+			"googleOnly": "Du meldest dich nur mit Google an, daher kann Google nicht getrennt werden",
 			"notSignedIn": "Bitte melde dich an, um fortzufahren",
 			"unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
 		}

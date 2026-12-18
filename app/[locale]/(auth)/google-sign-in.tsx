@@ -1,26 +1,20 @@
 'use client'
 
-import Image from 'next/image'
 import { useFormStatus } from 'react-dom'
 import { useTranslations } from 'next-intl'
-import { Button } from '@/components/ui/button'
+import GoogleButton from '@/components/shared/google-button'
 import { signInWithGoogle } from '@/lib/actions/user.actions'
-
-// What went wrong with the last Google sign-in (GoogleSignIn.errors.*)
-export type GoogleSignInError = 'emailTaken' | 'failed'
+import type { GoogleSignInError } from '@/lib/google-errors'
 
 // useFormStatus only works in a component rendered INSIDE the <form>
-const GoogleButton = () => {
+const Submit = () => {
 	const t = useTranslations('GoogleSignIn')
 	const { pending } = useFormStatus()
 
 	return (
-		<Button type='submit' variant='outline' disabled={pending} className='w-full'>
-			{/* Google's "G" logo (public/images/google.svg), as its branding guidelines ask for.
-			    alt='' because the button text already says "Google". */}
-			<Image src='/images/google.svg' alt='' width={16} height={16} />
+		<GoogleButton pending={pending} className='w-full'>
 			{pending ? t('redirecting') : t('button')}
-		</Button>
+		</GoogleButton>
 	)
 }
 
@@ -40,7 +34,7 @@ const GoogleSignIn = ({
 		<div className='mb-6 space-y-6'>
 			<form action={signInWithGoogle} className='space-y-3'>
 				<input type='hidden' name='callbackUrl' value={callbackUrl} />
-				<GoogleButton />
+				<Submit />
 				{error && (
 					<p role='alert' className='text-center text-sm text-destructive'>
 						{t(`errors.${error}`)}

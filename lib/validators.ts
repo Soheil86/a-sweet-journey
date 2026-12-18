@@ -179,6 +179,12 @@ export const changePasswordSchema = z
 		path: ['confirmPassword'], // Shows the error under the confirm field
 	})
 
+// "Connect Google" on the profile page: the password, to prove it's the owner.
+// The message is a translation key (Account.errors.*).
+export const connectGoogleSchema = z.object({
+	currentPassword: z.string().min(1, 'currentPasswordRequired'),
+})
+
 // Schema for a product review: 1 to 5 stars, the text is optional.
 // The messages are translation keys (Review.errors.*), translated in the form.
 export const reviewSchema = z.object({
