@@ -3,13 +3,15 @@
 import { z } from 'zod'
 import { AuthError } from 'next-auth'
 import type { ActionResult, ErrorKeyOf } from '../action-result'
-import { signIn, signOut, updateSession } from '@/auth'
+import { auth, signIn, signOut, updateSession } from '@/auth'
 import { getUserId } from '@/lib/session'
 import { allowGoogleLink } from '@/lib/google-link'
+import { isRecentSignIn } from '@/lib/recent-sign-in'
 import { getLocale } from 'next-intl/server'
 import {
 	changePasswordSchema,
 	connectGoogleSchema,
+	setPasswordSchema,
 	paymentMethodSchema,
 	shippingAddressSchema,
 	signInUserSchema,
@@ -299,6 +301,42 @@ export async function disconnectGoogle(): Promise<AccountActionResult> {
 		return { success: true }
 	} catch (error) {
 		console.error('Disconnecting Google failed:', error)
+		return { success: false, message: 'unknown' }
+	}
+}
+
+// "Set a password" on the profile page, for accounts made with Google: then they
+// can also sign in with their email. Only within 10 minutes of signing in (or
+// confirming) with Google, as there is no password to check: a stolen login
+// cookie must not be enough to add one (see lib/recent-sign-in.ts for its limits).
+export async function setPassword(
+	data: z.infer<typeof setPasswordSchema>,
+): Promise<AccountActionResult> {
+	const session = await auth()
+	const userId = session?.user?.id
+	if (!userId) return { success: false, message: 'notSignedIn' }
+
+	const parsed = setPasswordSchema.safeParse(data)
+	if (!parsed.success) return { success: false, message: 'invalidPassword' }
+
+	if (!isRecentSignIn(session.signedInAt)) {
+		return { success: false, message: 'confirmGoogleFirst' }
+	}
+
+	try {
+		// Only while there is no password: changing one needs the current one
+		const { count } = await prisma.user.updateMany({
+			where: { id: userId, password: null },
+			data: { password: await hash(parsed.data.newPassword, 10) },
+		})
+		if (count === 0) {
+			// Nothing changed: either a password exists, or the account is gone
+			const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true } })
+			return { success: false, message: user ? 'alreadyHasPassword' : 'notSignedIn' }
+		}
+		return { success: true }
+	} catch (error) {
+		console.error('Setting the password failed:', error)
 		return { success: false, message: 'unknown' }
 	}
 }

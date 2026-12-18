@@ -12,6 +12,8 @@ declare module 'next-auth' {
 			id: string
 			roles: UserRole[]
 		} & DefaultSession['user']
+		// When the user last signed in or confirmed with Google (seconds since 1970)
+		signedInAt?: number
 	}
 }
 
@@ -20,5 +22,7 @@ declare module '@auth/core/jwt' {
 		roles?: UserRole[]
 		// When the user was last checked against the database (seconds since 1970)
 		checkedAt?: number
+		// When the user last signed in or confirmed with Google (seconds since 1970)
+		signedInAt?: number
 	}
 }

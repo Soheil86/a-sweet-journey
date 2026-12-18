@@ -19,7 +19,7 @@ jest.mock('bcrypt-ts-edge', () => ({
 }))
 jest.mock('@/db/prisma', () => ({
 	prisma: {
-		user: { findUnique: jest.fn(), update: jest.fn() },
+		user: { findUnique: jest.fn(), update: jest.fn(), updateMany: jest.fn() },
 		account: { deleteMany: jest.fn() },
 	},
 }))
@@ -34,6 +34,7 @@ import {
 	changePassword,
 	connectGoogle,
 	disconnectGoogle,
+	setPassword,
 	updateProfile,
 } from '@/lib/actions/user.actions'
 import { type AnyMock, asMock } from './helpers'
@@ -43,7 +44,7 @@ const updateSessionMock = asMock(updateSession)
 const signInMock = asMock(signIn)
 const allowGoogleLinkMock = asMock(allowGoogleLink)
 const db = prisma as unknown as {
-	user: { findUnique: AnyMock; update: AnyMock }
+	user: { findUnique: AnyMock; update: AnyMock; updateMany: AnyMock }
 	account: { deleteMany: AnyMock }
 }
 
@@ -207,5 +208,76 @@ describe('disconnectGoogle', () => {
 		expect(db.account.deleteMany).toHaveBeenCalledWith({
 			where: { userId: USER_ID, provider: 'google' },
 		})
+	})
+})
+
+describe('setPassword (accounts made with Google)', () => {
+	const now = () => Math.floor(Date.now() / 1000)
+	const signedInSecondsAgo = (seconds: number) =>
+		authMock.mockResolvedValue({ user: { id: USER_ID }, signedInAt: now() - seconds })
+	const values = { newPassword: 'new-secret', confirmPassword: 'new-secret' }
+
+	beforeEach(() => {
+		db.user.updateMany.mockResolvedValue({ count: 1 })
+	})
+
+	test('needs a signed-in user', async () => {
+		expect(await setPassword(values)).toEqual({ success: false, message: 'notSignedIn' })
+		expect(db.user.updateMany).not.toHaveBeenCalled()
+	})
+
+	test('the two passwords must match', async () => {
+		signedInSecondsAgo(60)
+		expect(await setPassword({ newPassword: 'new-secret', confirmPassword: 'other' })).toEqual({
+			success: false,
+			message: 'invalidPassword',
+		})
+		expect(db.user.updateMany).not.toHaveBeenCalled()
+	})
+
+	test('a password under 8 characters is refused (6 is enough elsewhere, not here)', async () => {
+		signedInSecondsAgo(60)
+		expect(await setPassword({ newPassword: 'abc1234', confirmPassword: 'abc1234' })).toEqual({
+			success: false,
+			message: 'invalidPassword',
+		})
+		expect(db.user.updateMany).not.toHaveBeenCalled()
+		// Exactly 8 is fine
+		expect(await setPassword({ newPassword: 'abc12345', confirmPassword: 'abc12345' })).toEqual({
+			success: true,
+		})
+	})
+
+	test.each([
+		['signed in 11 minutes ago', 11 * 60],
+		['a login cookie from before this check (no sign-in time)', null],
+	])('%s: confirm with Google first, nothing saved', async (_, secondsAgo) => {
+		if (secondsAgo === null) authMock.mockResolvedValue({ user: { id: USER_ID } })
+		else signedInSecondsAgo(secondsAgo)
+		expect(await setPassword(values)).toEqual({ success: false, message: 'confirmGoogleFirst' })
+		expect(db.user.updateMany).not.toHaveBeenCalled()
+	})
+
+	test('signed in a moment ago: saves the hashed password, only if there is none yet', async () => {
+		signedInSecondsAgo(60)
+		expect(await setPassword(values)).toEqual({ success: true })
+		expect(db.user.updateMany).toHaveBeenCalledWith({
+			where: { id: USER_ID, password: null },
+			data: { password: 'hashed:new-secret' },
+		})
+	})
+
+	test('the account already has a password: not overwritten (changing needs the current one)', async () => {
+		signedInSecondsAgo(60)
+		db.user.updateMany.mockResolvedValue({ count: 0 })
+		db.user.findUnique.mockResolvedValue({ id: USER_ID })
+		expect(await setPassword(values)).toEqual({ success: false, message: 'alreadyHasPassword' })
+	})
+
+	test('the account was deleted meanwhile: not "already has a password"', async () => {
+		signedInSecondsAgo(60)
+		db.user.updateMany.mockResolvedValue({ count: 0 })
+		db.user.findUnique.mockResolvedValue(null)
+		expect(await setPassword(values)).toEqual({ success: false, message: 'notSignedIn' })
 	})
 })

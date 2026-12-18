@@ -82,6 +82,23 @@ describe('jwt callback: checking the user against the database', () => {
 			trigger: 'signIn',
 		})
 		expect(findUserMock).not.toHaveBeenCalled()
-		expect(result).toMatchObject({ roles: ['USER'], checkedAt: NOW })
+		expect(result).toMatchObject({ roles: ['USER'], checkedAt: NOW, signedInAt: NOW })
+	})
+
+	test('a later refresh keeps the sign-in time (it is not renewed by just using the site)', async () => {
+		const result = await jwt({ token: { ...token(NOW - 10 * 60), signedInAt: NOW - 3600 } })
+		expect(result).toMatchObject({ checkedAt: NOW, signedInAt: NOW - 3600 })
+	})
+
+	test('the session gets the sign-in time (for "Set a password")', async () => {
+		const session = config.callbacks.session as unknown as (params: {
+			session: { user: Record<string, unknown> }
+			token: JWT
+		}) => Promise<{ signedInAt?: number }>
+		const result = await session({
+			session: { user: {} },
+			token: { sub: 'user-1', name: 'Max', signedInAt: NOW - 60 },
+		})
+		expect(result.signedInAt).toBe(NOW - 60)
 	})
 })

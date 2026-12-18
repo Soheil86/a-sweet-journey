@@ -179,6 +179,20 @@ export const changePasswordSchema = z
 		path: ['confirmPassword'], // Shows the error under the confirm field
 	})
 
+// "Set a password" for accounts made with Google (they have none to confirm).
+// Longer than the 6 characters of other passwords: before, nobody could guess their
+// way into these accounts with an email and password, as they had none.
+// The messages are translation keys (Account.errors.*).
+export const setPasswordSchema = z
+	.object({
+		newPassword: z.string().min(8, 'newPasswordTooShort'),
+		confirmPassword: z.string().min(1, 'confirmPasswordRequired'),
+	})
+	.refine((data) => data.newPassword === data.confirmPassword, {
+		message: 'passwordsDontMatch',
+		path: ['confirmPassword'],
+	})
+
 // "Connect Google" on the profile page: the password, to prove it's the owner.
 // The message is a translation key (Account.errors.*).
 export const connectGoogleSchema = z.object({

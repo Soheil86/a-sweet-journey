@@ -57,7 +57,7 @@ const ConnectGoogleForm = ({ error }: { error?: string }) => {
 				<GoogleButton pending={isPending}>
 					{isPending ? tGoogle('redirecting') : t('connectGoogle')}
 				</GoogleButton>
-				{/* Why the last attempt failed (passed on by the sign-in page) */}
+				{/* Why the last attempt failed (set by app/api/auth-pages) */}
 				{error && (
 					<p role='alert' className='text-sm text-destructive'>
 						{error}

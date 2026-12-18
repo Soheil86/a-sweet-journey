@@ -1,10 +1,11 @@
 import { Metadata } from 'next'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { CircleCheck } from 'lucide-react'
-import { isGoogleSignInEnabled } from '@/auth'
+import { auth, isGoogleSignInEnabled } from '@/auth'
 import { requireSignedInUser } from '@/lib/auth-guard'
 import { shippingAddressSchema } from '@/lib/validators'
 import { googleConnectError } from '@/lib/google-errors'
+import { isRecentSignIn } from '@/lib/recent-sign-in'
 import SectionCard from '@/components/shared/section-card'
 import ShippingAddressForm from '../../shipping-address/shipping-address-form'
 import PaymentMethodForm from '../../payment-method/payment-method-form'
@@ -12,6 +13,8 @@ import ProfileForm from './profile-form'
 import PasswordForm from './password-form'
 import ConnectGoogleForm from './connect-google-form'
 import DisconnectGoogleButton from './disconnect-google-button'
+import SetPasswordForm from './set-password-form'
+import ConfirmGoogleForm from './confirm-google-form'
 
 export async function generateMetadata(): Promise<Metadata> {
 	const t = await getTranslations('Account')
@@ -19,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 type Props = {
-	// ?googleError=... when connecting Google failed (passed on by the sign-in page)
+	// ?googleError=... when connecting or confirming Google failed (set by app/api/auth-pages)
 	searchParams: Promise<{ googleError?: string | string[] }>
 }
 
@@ -53,11 +56,25 @@ const ProfilePage = async ({ searchParams }: Props) => {
 					<PaymentMethodForm preferredPaymentMethod={user.paymentMethod} variant='profile' />
 				</SectionCard>
 
-				{/* Only for accounts that sign in with a password */}
-				{user.hasPassword && (
+				{/* Accounts with a password change it; accounts made with Google can set one,
+				    shortly after signing in (or confirming) with Google */}
+				{user.hasPassword ? (
 					<SectionCard title={t('password')} description={t('passwordDescription')}>
 						<PasswordForm />
 					</SectionCard>
+				) : (
+					isGoogleSignInEnabled && (
+						<SectionCard title={t('setPassword')} description={t('setPasswordDescription')}>
+							{isRecentSignIn((await auth())?.signedInAt) ? (
+								<SetPasswordForm />
+							) : (
+								<ConfirmGoogleForm
+									callbackUrl={`/${locale}/user/profile`}
+									error={googleError && t('confirmGoogleFailed')}
+								/>
+							)}
+						</SectionCard>
+					)
 				)}
 
 				{/* Google: connect it (with the password), or see it's connected.

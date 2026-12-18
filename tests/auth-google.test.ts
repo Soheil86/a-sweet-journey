@@ -103,7 +103,26 @@ describe('signIn callback: linking Google to a signed-in account', () => {
 		signedInAs('user-1')
 		expect(await signInCallback({ account: google })).toBe('/user/profile?googleError=AccessDenied')
 		expect(mockTakeGoogleLink).toHaveBeenCalledWith('user-1')
-		expect(mockFindAccount).not.toHaveBeenCalled()
+	})
+
+	test('"Confirm with Google" with their own Google account: allowed, no cookie needed', async () => {
+		signedInAs('user-1')
+		mockFindAccount.mockResolvedValue({ userId: 'user-1' })
+		expect(await signInCallback({ account: google })).toBe(true)
+	})
+
+	test('every signed-in Google return uses up a "Connect Google" cookie, even this one', async () => {
+		signedInAs('user-1')
+		mockTakeGoogleLink.mockResolvedValue(true)
+		mockFindAccount.mockResolvedValue({ userId: 'user-1' })
+		expect(await signInCallback({ account: google })).toBe(true)
+		expect(mockTakeGoogleLink).toHaveBeenCalledWith('user-1')
+	})
+
+	test('"Confirm with Google" with a different Google account: back to the profile', async () => {
+		signedInAs('user-1')
+		mockFindAccount.mockResolvedValue({ userId: 'user-2' })
+		expect(await signInCallback({ account: google })).toBe('/user/profile?googleError=AccessDenied')
 	})
 
 	test('right after "Connect Google" checked the password: linked', async () => {
@@ -125,12 +144,5 @@ describe('signIn callback: linking Google to a signed-in account', () => {
 		expect(await signInCallback({ account: google })).toBe(
 			'/user/profile?googleError=OAuthAccountNotLinked',
 		)
-	})
-
-	test('already linked to this same account: nothing to refuse', async () => {
-		signedInAs('user-1')
-		mockTakeGoogleLink.mockResolvedValue(true)
-		mockFindAccount.mockResolvedValue({ userId: 'user-1' })
-		expect(await signInCallback({ account: google })).toBe(true)
 	})
 })

@@ -1,5 +1,5 @@
 // Tests for app/api/auth-pages: where Auth.js sends the browser (with ?error=...).
-// A failed "Connect Google" goes back to the profile page; everything else to sign-in.
+// A failed "Connect Google" or "Confirm with Google" goes back to the profile page; everything else to sign-in.
 import { beforeEach, describe, expect, jest, test } from '@jest/globals'
 import { NextRequest } from 'next/server'
 
@@ -46,6 +46,14 @@ describe('auth-pages route', () => {
 			'https://shop.test/user/profile?googleError=OAuthCallbackError',
 		)
 		expect(takeMock).toHaveBeenCalledWith('user-1')
+	})
+
+	test('a cancelled "Confirm with Google" (no connect cookie at all): back to the profile too', async () => {
+		authMock.mockResolvedValue({ user: { id: 'user-1' } })
+		takeMock.mockResolvedValue(false)
+		expect(await go('?error=AccessDenied')).toBe(
+			'https://shop.test/user/profile?googleError=AccessDenied',
+		)
 	})
 
 	test('a connect that failed after its cookie was used up (database problem): still the profile', async () => {
